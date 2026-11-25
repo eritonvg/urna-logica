@@ -1,0 +1,62 @@
+/* tela.h - P11/P12, RQ01/RQ02: apresentacao ASCII, sem regras do jogo.
+   Cormen nao se aplica. Funcoes inline evitam unidade/link adicionais.
+   Largura externa 72, conteudo 68; textos longos quebram sem truncar. */
+#ifndef TELA_H
+#define TELA_H
+#include <stdio.h>
+#include <string.h>
+/* Formata mensagens limitadas da interface antes de quebrar linhas.
+   O buffer comporta os textos/caminhos limitados do projeto. O(bytes). */
+#define TELA_DIZER(destino, ...) do { \
+    char tela_buffer[4096]; \
+    snprintf(tela_buffer,sizeof tela_buffer,__VA_ARGS__); \
+    tela_linha((destino),tela_buffer); \
+} while (0)
+
+/* Desenha borda de 72 colunas; O(72), sem retorno. */
+static inline void tela_borda(FILE *s)
+{
+    fputs("+======================================================================+\n",s);
+}
+
+/* Enquadra texto multilinha em 72 colunas, quebra em espacos quando possivel.
+   Nao modifica texto; O(bytes), memoria constante. */
+static inline void tela_linha(FILE *s, const char *texto)
+{
+    do {
+        size_t n = 0, corte, i;
+        while (texto[n] && texto[n] != '\n' && n < 68) n++;
+        corte = n;
+        if (n == 68 && texto[n] && texto[n] != '\n' && texto[n] != ' ') {
+            while (corte > 0 && texto[corte] != ' ') corte--;
+            if (corte == 0) corte = n;
+        }
+        fputs("| ",s); fwrite(texto,1,corte,s);
+        for (i = corte; i < 68; i++) fputc(' ',s);
+        fputs(" |\n",s);
+        texto += corte;
+        if (*texto == '\n') texto++;
+        else while (*texto == ' ') texto++;
+    } while (*texto);
+}
+
+/* Centraliza titulo curto, texto maior usa quebra normal; O(bytes). */
+static inline void tela_titulo(FILE *s, const char *titulo)
+{
+    size_t n = strlen(titulo), i, esq;
+    if (n > 68) { tela_linha(s,titulo); return; }
+    esq = (68-n)/2;
+    fputs("| ",s);
+    for (i = 0; i < esq; i++) fputc(' ',s);
+    fputs(titulo,s);
+    for (i = esq+n; i < 68; i++) fputc(' ',s);
+    fputs(" |\n",s);
+}
+
+/* Caixa com titulo e texto, O(bytes); FILE emprestado. */
+static inline void tela_caixa(FILE *s, const char *titulo, const char *texto)
+{
+    tela_borda(s); tela_titulo(s,titulo); tela_borda(s);
+    tela_linha(s,texto); tela_borda(s);
+}
+#endif

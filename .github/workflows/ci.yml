@@ -1,0 +1,33 @@
+name: C99 - testes e demo
+
+on: [push, pull_request]
+
+jobs:
+  verificar:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            shell: bash
+          - os: windows-latest
+            shell: 'msys2 {0}'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar GCC e Make no Windows
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            make
+      - name: Testar modulos
+        shell: ${{ matrix.shell }}
+        run: make test
+      - name: Demonstrar as cinco fases
+        shell: ${{ matrix.shell }}
+        run: make demo

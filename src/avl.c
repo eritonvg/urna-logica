@@ -1,0 +1,187 @@
+/* avl.c - P9/RQ11/Fase 4. Cormen 12.2/12.3 BST, 13.2 rotacoes,
+   Problema 13-3 AVL. EE/DD/ED/DE descrevem o lado do desbalanceamento.
+   Cada evento duplo conta em ED/DE, nao novamente como duas simples. */
+#include <stdlib.h>
+#include "tela.h"
+#include "avl.h"
+
+/* Altura armazenada de um no, NULL=0; O(1). */
+static int altura_no(const NoAvl *no) { return no == NULL ? 0 : no->altura; }
+
+/* Recalcula altura a partir dos filhos validos; sem retorno, O(1). */
+static void atualizar(NoAvl *no)
+{
+    int e = altura_no(no->esq), d = altura_no(no->dir);
+    no->altura = 1 + (e > d ? e : d);
+}
+
+/* Fator do no (esquerda menos direita), NULL=0; O(1). */
+int avl_fator(const NoAvl *no)
+{
+    return no == NULL ? 0 : altura_no(no->esq) - altura_no(no->dir);
+}
+
+/* LEFT-ROTATE: devolve nova raiz, preservando ordem BST. x->dir existe.
+   O(1); primeiro atualiza raiz antiga, depois a nova. */
+static NoAvl *esquerda(NoAvl *x)
+{
+    NoAvl *y = x->dir;
+    x->dir = y->esq; y->esq = x;
+    atualizar(x); atualizar(y);
+    return y;
+}
+
+/* Espelho de LEFT-ROTATE; y->esq existe. Retorna nova raiz, O(1). */
+static NoAvl *direita(NoAvl *y)
+{
+    NoAvl *x = y->esq;
+    y->esq = x->dir; x->dir = y;
+    atualizar(y); atualizar(x);
+    return x;
+}
+
+/* Conta/loga um rebalanceamento; sem retorno, O(1). */
+static void registrar(Avl *a, TipoRotacao tipo, long chave)
+{
+    static const char *nomes[] = {"simples a direita", "simples a esquerda",
+        "dupla esquerda-direita", "dupla direita-esquerda"};
+    a->rotacoes[tipo]++;
+    if (a->log != NULL)
+        TELA_DIZER(a->log, "Rotacao %s no no %ld\n", nomes[tipo], chave);
+}
+
+/* Reequilibra raiz atualizada; retorna raiz nova, O(1). */
+static NoAvl *balancear(Avl *a, NoAvl *no)
+{
+    int fb = avl_fator(no);
+    if (fb > 1) {
+        if (avl_fator(no->esq) < 0) {
+            registrar(a, AVL_ED, no->chave);
+            no->esq = esquerda(no->esq);
+        } else registrar(a, AVL_EE, no->chave);
+        return direita(no);
+    }
+    if (fb < -1) {
+        if (avl_fator(no->dir) > 0) {
+            registrar(a, AVL_DE, no->chave);
+            no->dir = direita(no->dir);
+        } else registrar(a, AVL_DD, no->chave);
+        return esquerda(no);
+    }
+    return no;
+}
+
+/* TREE-INSERT recursivo mais BALANCE; base NULL aloca folha.
+   *ok=0 em erro, *repetido=1 se chave existe. Retorna raiz, O(log n).
+   Nao altera ancestrais enquanto a folha nao tiver sido alocada. */
+static NoAvl *inserir(Avl *a, NoAvl *no, long chave, int dado, int *ok, int *repetido)
+{
+    NoAvl *filho;
+    if (no == NULL) {
+        no = malloc(sizeof *no);
+        if (no == NULL) { *ok = 0; return NULL; }
+        no->chave = chave; no->dado = dado; no->altura = 1;
+        no->esq = no->dir = NULL; a->n++;
+        return no;
+    }
+    if (chave == no->chave) { *repetido = 1; return no; }
+    if (chave < no->chave) {
+        filho = inserir(a, no->esq, chave, dado, ok, repetido);
+        if (!*ok) return no;
+        no->esq = filho;
+    } else {
+        filho = inserir(a, no->dir, chave, dado, ok, repetido);
+        if (!*ok) return no;
+        no->dir = filho;
+    }
+    atualizar(no);
+    return balancear(a, no);
+}
+
+/* Cria AVL vazia com log emprestado opcional; dono/NULL, O(1). */
+Avl *avl_criar(FILE *log)
+{
+    Avl *a = malloc(sizeof *a);
+    int i;
+    if (a == NULL) return NULL;
+    a->raiz = NULL; a->n = 0; a->log = log;
+    for (i = 0; i < 4; i++) a->rotacoes[i] = 0;
+    return a;
+}
+
+/* Interface de insercao; duplicata e sucesso com flag, O(log n). */
+int avl_inserir(Avl *a, long chave, int dado, int *ja_existia)
+{
+    int ok = 1, repetido = 0;
+    if (ja_existia != NULL) *ja_existia = 0;
+    if (a == NULL) return 0;
+    a->raiz = inserir(a, a->raiz, chave, dado, &ok, &repetido);
+    if (ja_existia != NULL) *ja_existia = repetido;
+    return ok;
+}
+
+/* TREE-SEARCH iterativo; retorna no emprestado ou NULL, O(log n). */
+const NoAvl *avl_buscar(const Avl *a, long chave)
+{
+    const NoAvl *no = a == NULL ? NULL : a->raiz;
+    while (no != NULL && no->chave != chave)
+        no = chave < no->chave ? no->esq : no->dir;
+    return no;
+}
+
+/* Altura da AVL; NULL/vazia=0, O(1). */
+int avl_altura(const Avl *a) { return a == NULL ? 0 : altura_no(a->raiz); }
+
+/* Pos-ordem de liberacao; base NULL encerra, O(n), sem retorno. */
+static void liberar(NoAvl *no)
+{
+    if (no == NULL) return;
+    liberar(no->esq); liberar(no->dir); free(no);
+}
+
+/* Libera arvore mas nao log emprestado; NULL permitido, O(n). */
+void avl_destruir(Avl *a)
+{
+    if (a == NULL) return;
+    liberar(a->raiz); free(a);
+}
+
+/* Verificador recursivo de BST/alturas/fatores. Retorna altura ou -1.
+   Limites sao nos ancestrais (sem sentinelas LONG_MIN/MAX); O(n). */
+static int verificar_no(const NoAvl *no, const NoAvl *min, const NoAvl *max,
+                        size_t *contagem)
+{
+    int e, d, h;
+    if (no == NULL) return 0;
+    if ((min != NULL && no->chave <= min->chave) ||
+        (max != NULL && no->chave >= max->chave)) return -1;
+    e = verificar_no(no->esq, min, no, contagem);
+    d = verificar_no(no->dir, no, max, contagem);
+    if (e < 0 || d < 0 || e-d < -1 || e-d > 1) return -1;
+    h = 1 + (e > d ? e : d);
+    if (no->altura != h) return -1;
+    (*contagem)++;
+    return h;
+}
+
+/* Confere invariante completo e contagem; 1/0, O(n). */
+int avl_verificar(const Avl *a)
+{
+    size_t n = 0;
+    return a != NULL && verificar_no(a->raiz, NULL, NULL, &n) >= 0 && n == a->n;
+}
+
+/* Imprime subarvore de lado; NULL base, O(n*h) caracteres, sem retorno. */
+static void imprimir_no(const NoAvl *no, int nivel, FILE *saida)
+{
+    if (no == NULL) return;
+    imprimir_no(no->dir, nivel+1, saida);
+    TELA_DIZER(saida, "%*s%ld(h=%d, fb=%d)",nivel < 8 ? nivel*4 : 32,"",no->chave,no->altura,avl_fator(no));
+    imprimir_no(no->esq, nivel+1, saida);
+}
+
+/* Mostra AVL em saida; NULL no-op, O(n*h) caracteres. */
+void avl_imprimir(const Avl *a, FILE *saida)
+{
+    if (a != NULL && saida != NULL) imprimir_no(a->raiz, 0, saida);
+}

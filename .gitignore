@@ -1,0 +1,13 @@
+/build/
+/build_san/
+/build_win/
+/urna
+/urna.exe
+*.o
+*.obj
+*.exe
+/resultados/*
+!/resultados/.gitkeep
+/verificacao_*.txt
+/dados/usuarios.txt
+/dados/*temporario.txt

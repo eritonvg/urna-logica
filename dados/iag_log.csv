@@ -1,0 +1,7 @@
+ferramenta;data;objetivo;aproveitado;alterado;validacao
+Devin (Cognition AI) MODELO;2026-11-07 MODELO;Estruturar EP em blocos;Mapa RQ01-RQ14 e fases;ALUNO preencher revisoes;ALUNO registrar leitura critica
+Devin (Cognition AI) MODELO;2026-11-17 MODELO;Exemplo didatico P1 biblioteca;Structs vetor e CSV;ALUNO registrar adaptacao ao tema;ALUNO executar teste_registro
+Devin (Cognition AI) MODELO;2026-11-17 MODELO;Correcao do exemplo prog05;Busca linear e recusa de repetidos;ALUNO confirmar alteracoes reais;ALUNO reproduzir caso de id repetido
+Devin (Cognition AI) MODELO;2026-11-25 MODELO;Exemplo P2 biblioteca;Bubble Merge Quick e metricas;ALUNO comparar com Cormen;ALUNO conferir saidas reais
+Devin (Cognition AI) MODELO;2026-11-25 MODELO;Geracao do projeto etapas 1 e 2;Modulos comentados e testes;ALUNO revisar e assumir decisoes;make test e make sanitize executados pelo agente
+Devin (Cognition AI) MODELO;2026-11-25 MODELO;Integrar jogo relatorios e demo;Menu fases benchmark documentacao;ALUNO avaliar jogabilidade e melhorias;ALUNO jogar sem demo e conferir resultado

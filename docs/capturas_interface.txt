@@ -1,0 +1,283 @@
+CAPTURAS REAIS - URNA LOGICA
+
+Linux/GCC; saidas capturadas do executavel, sem redesenho manual.
+Demo: ./urna --usuarios dados/usuarios_demo_temporario.txt < dados/demo_completa.txt
+Cadastro/login incorreto: sessao isolada Captura_demo, senha ficticia demo2042.
+A entrada digitada nao e ecoada nestes streams redirecionados.
+
+=== MENU ===
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|                            MENU PRINCIPAL                            |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                          ESCOLHA UMA OPCAO                           |
++======================================================================+
+| 1) Jogar ............. comece a investigacao fase a fase             |
+| 2) Solver ............ veja o computador procurar uma trilha         |
+| 3) Instrucoes ........ como jogar em 5 minutos                       |
+| 4) Resultados ........ comparar metodos e salvar relatorio           |
+| 5) Registro de IAG ... consultar o uso de inteligencia artificial    |
+| 6) Configurar ........ seed, quantidade e modo avaliador             |
+| 0) Sair / VOLTAR ..... encerrar o jogo                               |
++======================================================================+
+| >                                                                    |
+
+=== FASE2_ABERTURA ===
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][ ][ ][ ][ ] 1/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|                    FASE 2 - A CENTRAL DE TRIAGEM                     |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+| As evidencias chegaram fora da ordem de verificacao.                 |
+| Voce decide o que aceitar, guardar ou descartar.                     |
++======================================================================+
+|                             SEU OBJETIVO                             |
++======================================================================+
+| Montar a LISTA na ordem E2 -> E4 -> E1 -> E6.                        |
++======================================================================+
++======================================================================+
+|                              COMO JOGAR                              |
++======================================================================+
+| 1) Olhe o primeiro item da FILA e o proximo alvo.                    |
+| 2) Digite a acao e o item: por exemplo GUARDAR E1 ou 3 E1.           |
+| 3) Leia o resultado e veja como as estruturas mudaram.               |
++======================================================================+
++======================================================================+
+|                         COMANDOS E EXEMPLOS                          |
++======================================================================+
+| 1 / VER -> mostra as estruturas sem mudar nada.                      |
+| 2 / ACEITAR E<n> -> frente da FILA para a LISTA de custodia.         |
+| 3 / GUARDAR E<n> -> frente da FILA para a PILHA (ate 3).             |
+| 4 / RECUPERAR E<n> -> topo da PILHA para a LISTA.                    |
+| 5 / DESCARTAR E<n> -> frente da FILA para arquivo morto.             |
+| 6 / DESFAZER -> volta uma acao. Ex.: 6 ou DESFAZER.                  |
+| Informe o item nas acoes 2 a 5. Ex.: 2 E2 ou ACEITAR E2.             |
++======================================================================+
+| R -> reiniciar; AJUDA -> uma dica; 0 / VOLTAR -> menu.               |
+
+=== FASE3 ===
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][2][ ][ ][ ] 2/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|                FASE 3 - Chegar a F com AUTENTICACAO.                 |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                       MAPA - * VOCE ESTA AQUI                        |
++======================================================================+
+| [A]*   ---[B]                                                        |
+|  |         |                                                         |
+| [C]    ---[D] [S]                                                    |
+|  |         |                                                         |
+| [E]    ---[F] [A]                                                    |
+|  |         |                                                         |
+| [G] [S]---[H]                                                        |
+| [S] porta: SEQUENCIA | [A] porta: AUTENTICACAO                       |
+| E entrega SEQUENCIA. D entrega AUTENTICACAO.                         |
++======================================================================+
++======================================================================+
+|                             SUA SITUACAO                             |
++======================================================================+
+| Local A: Central de Auditoria                                        |
+| SEQUENCIA=nao | AUTENTICACAO=nao | Energia=8                         |
++======================================================================+
++======================================================================+
+|                         PARA ONDE POSSO IR?                          |
++======================================================================+
+| B / 2 -> LIVRE                                                       |
+| C / 3 -> LIVRE                                                       |
++======================================================================+
++======================================================================+
+|                           TRILHA ATE AGORA                           |
++======================================================================+
+| Caminho: A                                                           |
++======================================================================+
+| Letra do vizinho; DESFAZER; R; AJUDA; 0                              |
+| >                                                                    |
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [OK] Movimento valido.                                               |
++======================================================================+
+
+=== FASE2_ACAO ===
+
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [OK] Acao executada.                                                 |
++======================================================================+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][ ][ ][ ][ ] 1/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|    FASE 2 - Organizar evidencias, sem descartar um item do alvo.     |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                           MESA DE TRIAGEM                            |
++======================================================================+
+| FILA    frente -> fim : E2 E3 E4 E5 E6                               |
+| PILHA   topo -> base  : E1                                           |
+| LISTA   inicio -> fim :                                              |
+| MORTO   fora do alvo  :                                              |
+| ACOES   para desfazer : 1                                            |
+| PROXIMO alvo da lista : E2                                           |
+| IMPASSE               : nao                                          |
++======================================================================+
+
+=== AUTENTICACAO ===
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
++======================================================================+
+|                     BEM-VINDA A VERIDIA - LOGIN                      |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                            ANTES DE JOGAR                            |
++======================================================================+
+| 1) Entrar ...... use uma conta e continue seus selos                 |
+| 2) Cadastrar ... crie uma conta ficticia para comecar                |
+| 0) Sair / VOLTAR ... encerrar sem jogar                              |
+| [DICA] Uso didatico: nao utilize senhas reais.                       |
+| A senha aparece ao digitar no console padrao.                        |
++======================================================================+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
++======================================================================+
+|                        CADASTRAR NOVO USUARIO                        |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+| Usuario (3 a 16 letras, numeros ou _). 0 cancela:                    |
+| Senha (4 a 64 caracteres; maiusculas importam):                      |
+| Confirme a senha:                                                    |
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [OK] Cadastro concluido. Escolha 1) Entrar para jogar.               |
++======================================================================+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
++======================================================================+
+|                     BEM-VINDA A VERIDIA - LOGIN                      |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                            ANTES DE JOGAR                            |
++======================================================================+
+| 1) Entrar ...... use uma conta e continue seus selos                 |
+| 2) Cadastrar ... crie uma conta ficticia para comecar                |
+| 0) Sair / VOLTAR ... encerrar sem jogar                              |
+| [DICA] Uso didatico: nao utilize senhas reais.                       |
+| A senha aparece ao digitar no console padrao.                        |
++======================================================================+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
++======================================================================+
+|                        ENTRAR NA INVESTIGACAO                        |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+| Usuario (3 a 16 letras, numeros ou _). 0 cancela:                    |
+| Senha (4 a 64 caracteres; maiusculas importam):                      |
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [RECUSADO] Usuario ou senha incorretos. Tentativa 1 de 3.            |
++======================================================================+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
++======================================================================+
+|                     BEM-VINDA A VERIDIA - LOGIN                      |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                            ANTES DE JOGAR                            |
++======================================================================+
+| 1) Entrar ...... use uma conta e continue seus selos                 |
+| 2) Cadastrar ... crie uma conta ficticia para comecar                |
+| 0) Sair / VOLTAR ... encerrar sem jogar                              |
+| [DICA] Uso didatico: nao utilize senhas reais.                       |
+| A senha aparece ao digitar no console padrao.                        |
++======================================================================+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
++======================================================================+
+|                        ENTRAR NA INVESTIGACAO                        |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+| Usuario (3 a 16 letras, numeros ou _). 0 cancela:                    |
+| Senha (4 a 64 caracteres; maiusculas importam):                      |
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [OK] Login realizado. Seus selos foram carregados.                   |
++======================================================================+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
+| Jogador: Captura_demo                                                |
++======================================================================+
+|                            MENU PRINCIPAL                            |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                          ESCOLHA UMA OPCAO                           |
++======================================================================+
+| 1) Jogar ............. comece a investigacao fase a fase             |
+| 2) Solver ............ veja o computador procurar uma trilha         |
+| 3) Instrucoes ........ como jogar em 5 minutos                       |
+| 4) Resultados ........ comparar metodos e salvar relatorio           |
+| 5) Registro de IAG ... consultar o uso de inteligencia artificial    |
+| 6) Configurar ........ seed, quantidade e modo avaliador             |
+| 0) Sair / VOLTAR ..... encerrar o jogo                               |
++======================================================================+
+| >                                                                    |
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
+| Jogador: Captura_demo                                                |
++======================================================================+
+|                              Ate logo!                               |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+
+=== FINAL ===
+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][2][3][4][5] 5/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|                              Ate logo!                               |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |

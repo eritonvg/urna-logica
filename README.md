@@ -1,0 +1,887 @@
+# Urna Lógica: O Enigma da Eleição de Verídia
+
+EP acadêmico integrado em **C99**, com cinco fases, estruturas próprias,
+solver e experimentos. **Verídia, locais, registros, códigos e candidatos são
+inteiramente fictícios e apartidários**. Nenhum dado ou resultado é eleitoral
+real. O objetivo é conferir regras e consistência, não favorecer candidatos.
+
+## 1. Narrativa e vitória
+
+Em 2042, uma falha de sincronização embaralhou os arquivos de Verídia e
+interrompeu sua trilha de auditoria. Como Analista de Integridade da Comissão
+Independente de Verificação, recupere cinco selos:
+
+1. **Arquivo Embaralhado:** ordenar e conferir registros.
+2. **Central de Triagem:** reconstruir a cadeia de custódia.
+3. **Mapa das Conexões:** coletar pistas e chegar ao destino autenticado.
+4. **Cofre dos Estados:** distinguir estados e experimentar uma AVL.
+5. **Auditoria Final:** validar a trilha, comparar buscas e salvar o relatório.
+
+Cinco selos abrem o Cofre de Verificação. O topo de cada interação mostra
+selos, por exemplo **Selos: 3/5 [123--]**. Progresso existe apenas na memória
+da execução. Voltar/reiniciar não remove conquistas. Não há conta, rede,
+API, biblioteca externa nem serviço pago.
+
+## 2. Compilar e executar
+
+Execute **na raiz do projeto**: dados/ e resultados/ são caminhos relativos.
+Fontes e console usam ASCII para o Windows; este documento usa acentos.
+Só são usados headers padrão: stdio, stdlib, string, time, ctype.
+
+### Linux
+
+```sh
+make
+./urna
+make test
+make sanitize
+make demo
+make clean
+```
+
+- make: jogo; make testes: compila testes sem rodar.
+- make test: executa todos, retornando erro se qualquer verificação falhar.
+- make sanitize: mesmos testes com ASan/UBSan em build_san/.
+- make demo: usa arquivo de contas isolado, executa dados/demo_completa.txt
+  e conquista cinco selos sem alterar dados/usuarios.txt.
+- make clean: remove build/, build_san/, urna e urna.exe, não relatórios/dados.
+
+Sem make:
+
+```sh
+gcc -Wall -Wextra -std=c99 -pedantic -g -Isrc -o urna src/*.c
+./urna
+```
+
+A pasta resultados/ vazia acompanha o ZIP. Se copiar apenas arquivos,
+recrie-a com mkdir resultados antes de salvar. C99 não tem mkdir portável;
+o programa informa falha de abertura/permissão e permite tentar de novo.
+Os sanitizadores destinam-se ao GCC/Linux; o link usa -no-pie, não
+apropriado ao TDM-GCC antigo.
+
+### Windows por linha de comando
+
+1. Instale Dev-C++ 5.11 com TDM-GCC 4.9.2.
+2. Abra o Prompt na pasta extraída. Coloque a pasta do gcc.exe do Dev-C++
+   no PATH da janela, se necessário (caminho varia com a instalação).
+3. Execute build.bat e depois urna.exe.
+4. Demonstração: urna.exe < dados\demo_completa.txt.
+
+build.bat cria resultados/ se necessário e compila os 14 fontes do jogo,
+com -Wall -Wextra -std=c99 -pedantic, **sem testes**. Não requer make.
+
+### Dev-C++ 5.11, passo a passo
+
+UrnaLogica.dev foi gerado no formato INI do IDE, projeto C/console,
+15 unidades src/*.c (incluindo usuario.c) e flags C99. **Não foi aberto no Dev-C++ neste Linux**;
+confira as opções e use o procedimento manual abaixo se necessário:
+
+1. Arquivo → Abrir projeto → UrnaLogica.dev.
+2. Projeto → Opções: Console, linguagem C, não C++.
+3. Em Parâmetros do compilador C: -Wall -Wextra -std=c99 -pedantic.
+4. Confira que todos os src/*.c estão marcados para compilar/ligar.
+   Nenhum tests/teste_*.c pertence ao jogo: cada teste tem seu próprio main.
+5. Compile com F9. Escolha a raiz do projeto como saída do executável.
+6. Execute pelo Prompt nessa raiz se o botão Executar usar outro diretório.
+
+Se o arquivo não for aceito: Arquivo → Novo → Projeto → Console Application
+→ C Project; salve na raiz; remova o main de exemplo criado pelo IDE;
+Projeto → Adicionar ao projeto → todos os src/*.c. Configure os parâmetros
+acima. Headers estão junto dos fontes e usam includes com aspas.
+Mantenha dados/ e resultados/ ao lado do executável.
+
+**Linux foi testado; Windows/TDM-GCC e abertura do .dev não foram executados.**
+Evitar extensões não substitui validação na máquina de destino.
+
+## 3. Como jogar
+
+### Login e senha
+
+1. Ao abrir, escolha **2) Cadastrar**. Use um nome fictício com **3 a 16
+   caracteres**, somente letras sem acento, números e `_`.
+2. Digite uma senha de **4 a 64 caracteres** e repita exatamente a mesma.
+   A senha diferencia maiúsculas/minúsculas e permite espaços.
+3. Depois de `[OK] Cadastro concluido`, escolha **1) Entrar**, informe o
+   usuário e a senha. Nomes como `Ana` e `ANA` são a mesma conta.
+4. O nome aparece no cabeçalho. Seus selos são carregados ao entrar e
+   salvos automaticamente a cada conquista e ao sair, inclusive por EOF.
+   Reiniciar uma fase não apaga selos. Para trocar de conta, saia e abra o jogo.
+5. **Três logins incorretos encerram o programa**. Voltar ao cadastro ou
+   escolher outra opção não reinicia esse contador. Na tela inicial,
+   `0`/`VOLTAR` sai; no campo de usuário, `0` cancela. `Voltar` também é um
+   nome válido. Durante a senha, todos esses caracteres são dados.
+
+**Somente exercício didático: nunca utilize uma senha real.** A senha aparece
+ao digitar no console padrão (C99 não oferece ocultação portável), mas não
+é impressa pelo programa nem salva em texto puro. O módulo implementa
+**FNV-1a de 32 bits com sal**, gerado pelo LCG próprio de `aleatorio.c`.
+Hash rápido e gerador previsível **não são criptografia forte**. O limite
+de três tentativas vale nesta execução; não existe bloqueio entre execuções.
+
+As contas ficam em `dados/usuarios.txt`, criado no primeiro cadastro.
+Entrega e Git não contêm contas cadastradas. Cada linha segue o formato:
+
+```text
+nome;sal_decimal;hash_decimal;selos_decimal
+```
+
+São quatro campos sem cabeçalho. Sal/hash são inteiros de 32 bits sem sinal;
+`selos` é uma máscara de 0 a 31 (bits 0..4 correspondem às fases 1..5).
+O hash processa primeiro os quatro bytes do sal, do menor para o maior,
+depois os bytes da senha, com multiplicação modular de 32 bits. O vetor de
+contas é próprio, com busca linear e limite de 10000 contas. Arquivo ausente
+ou vazio começa sem contas; arquivo malformado/repetido é recusado sem
+sobrescrita. Faça cópia do arquivo se quiser preservar seu progresso.
+Somente selos persistem; trilha, lote, semente e partida são reiniciados.
+
+Para usar outro arquivo: `./urna --usuarios dados/minhas_contas.txt`
+(Windows: `urna.exe --usuarios dados/minhas_contas.txt`). `make demo`
+cadastra e entra com `Demo_urna`/`demo2042`, credenciais **inteiramente
+fictícias**, usando `dados/usuarios_demo_temporario.txt`; apaga esse arquivo
+antes e depois e não toca nas suas contas. Testes também usam arquivos próprios.
+
+### Como jogar em 5 minutos
+
+**Sem experiência em jogos? Siga uma linha de cada vez.** Digite uma opção
+e pressione ENTER. Cada fase mostra história, **SEU OBJETIVO**, **COMO JOGAR**
+e exemplos. `[OK]` confirma; `[RECUSADO]` explica o que corrigir sem punição;
+`[DICA]` orienta. A moldura ASCII tem 72 colunas e a barra mostra os cinco
+selos. Quando aparecer **Pressione ENTER para continuar**, pressione ENTER.
+
+1. No menu, escolha **1) Jogar**, depois **1) Arquivo Embaralhado**.
+2. Siga os passos de cada fase abaixo. Ganhou selo? Pressione ENTER,
+   escolha **1) Jogar** outra vez e selecione a próxima fase.
+3. Travou? Digite **AJUDA**. Quer tentar do começo? **R**. Quer sair da
+   fase? **0** ou **VOLTAR**. Os comandos não distinguem maiúsculas.
+4. Para a professora testar livremente: menu **6**, informe semente **2042**,
+   quantidade **12** e modo avaliador **1**. Isso libera as fases sem dar selos.
+5. Menu **3) Instrucoes** repete esse guia; menu **2) Solver** mostra como
+   o computador procura caminhos sem mexer nas suas conquistas.
+
+Menu principal:
+
+```text
+1) Jogar ............. comece a investigacao fase a fase
+2) Solver ............ veja o computador procurar uma trilha
+3) Instrucoes ........ como jogar em 5 minutos
+4) Resultados ........ comparar metodos e salvar relatorio
+5) Registro de IAG ... consultar o uso de inteligencia artificial
+6) Configurar ........ seed, quantidade e modo avaliador
+0) Sair / VOLTAR ..... encerrar o jogo
+```
+
+Um comando por linha, sem distinguir caixa. Nas fases: **AJUDA** dá dica,
+**R** reinicia a tentativa sem perder selos, **0** volta.
+Entrada usa fgets; EOF encerra todos os níveis sem loop. Linhas longas,
+números excessivos e comandos desconhecidos são recusados.
+
+Fases são liberadas pela conquista da anterior. No menu 6:
+- seed decimal 0..4294967295, padrão **2042**;
+- N=0..9999 registros, padrão 12 para facilitar leitura;
+- **modo avaliador=1** libera acesso a todas as fases para a professora.
+
+Modo avaliador **não concede selos**: a fase 5 ainda exige os quatro
+anteriores. Solver também não concede selos.
+
+### Fase 1: registros
+
+**Comece assim:** veja a tabela e digite **M 4**. O programa organiza e
+confere os registros; `[OK] Selo 1 conquistado!` confirma a conclusão.
+Também aceita **2 4** (Merge, critério completo). Para comparar, **COMPARAR 4**.
+
+Abre com lote gerado/embaralhado. Comandos: **B criterio**, **M criterio**,
+**Q criterio**, **COMPARAR criterio**, **CSV caminho**, R, AJUDA, 0.
+B/M/Q são Bubble/Merge/Quick. Exemplo: **M 4**.
+
+| Critério | Chave crescente |
+|---|---|
+| 1 | zona |
+| 2 | zona, seção |
+| 3 | zona, seção, horário |
+| 4 | zona, seção, horário, ID |
+
+Cada sort trabalha sobre uma cópia da mesma entrada, sem aproveitar a saída
+de outro algoritmo. Mostra lote e métricas. A auditoria verifica a chave
+**completa** e a integridade de todos os campos/IDs. Critério incompleto
+recusado indica primeiro par invertido na regra completa (índices base zero).
+Pode coincidir com a ordem completa num lote pequeno; vale a ordem real,
+não apenas o número escolhido. Vazio/um elemento são trivialmente ordenados.
+Selo 1 se passa na auditoria.
+
+CSV dados/registros.csv carrega e embaralha com a seed atual. Formato
+estrito separado por vírgula, cabeçalho do exemplo; linhas inválidas/
+repetidas recebem motivo. Sem aspas ou vírgula interna.
+Erro de carga preserva lote anterior. **R regenera N/seed**, inclusive após CSV.
+
+Dados: id[8] VR-0001..VR-9999; zona 1..5; seção 1..20; opção fictícia 1..10;
+horário 08:00:00..17:00:00; PENDENTE/CONFERIDO/DIVERGENTE.
+
+### Fase 2: custódia
+
+**Comece assim:** olhe a frente da **FILA** e o **PROXIMO alvo**. Se não
+combinarem, guarde o item ou descarte se estiver fora do alvo. Por exemplo,
+**GUARDAR E1** (ou **3 E1**) deixa E2 livre para **ACEITAR E2** (ou **2 E2**).
+Depois de cada ação, confira FILA, PILHA, LISTA e MORTO. Errou? **DESFAZER**.
+
+Fila inicial E1 E2 E3 E4 E5 E6, pilha temporária limite 3, lista dupla de
+custódia, arquivo morto e histórico em pilha. Alvo é **dado de entrada**:
+E2 → E4 → E1 → E6.
+
+| Comando | Efeito/regra |
+|---|---|
+| VER | mostra estruturas sem histórico |
+| ACEITAR E<n> | frente da fila → custódia, deve ser próximo alvo |
+| GUARDAR E<n> | frente da fila → topo, precisa haver vaga |
+| RECUPERAR E<n> | topo → custódia, deve ser próximo alvo |
+| DESCARTAR E<n> | frente → morto, somente item fora do alvo |
+| DESFAZER | restaura exatamente a última ação efetiva |
+
+Atalhos: **1=VER, 2=ACEITAR, 3=GUARDAR, 4=RECUPERAR, 5=DESCARTAR,
+6=DESFAZER**. Nas ações 2 a 5, informe o item: `4 E1`, por exemplo.
+
+Validação triagem_pode é separada de triagem_fazer; inválida não muda nada.
+Desfazer reconstrói por replay transacional do histórico, usando operações
+das estruturas, sem cópia rasa de ponteiros. Pode desfazer repetidamente.
+Impasse sugere desfazer/reiniciar. Selo 2 ao completar custódia.
+
+### Fase 3: mapa, portas e pistas
+
+**Comece assim:** `*` marca onde você está. Digite a letra de um vizinho
+livre (por exemplo **C**) ou seu número (**3** para C). Procure a pista em
+E antes da porta em D; D dá a pista de F. **DESFAZER** volta um movimento.
+O quadro explica portas trancadas, pistas, energia e trilha a cada passo.
+
+Mapa grande não dirigido: 8 vértices, 10 arestas, início A, energia 8.
+Cada aresta custa 1. Comandos: **letra do vizinho**, DESFAZER, R, AJUDA, 0.
+Tela mostra local, vizinhos com [TRANCADA: falta X], pistas, energia e caminho.
+
+```text
+ A---B
+ |   |
+ C---D
+ |   |
+ E---F
+ |   |
+ G---H
+```
+
+Arestas: A-B, A-C, B-D, C-D, C-E, D-F, E-F, E-G, G-H, H-F.
+
+| Local | Nome | Exige ao entrar | Dá |
+|---|---|---|---|
+| A | Central de Auditoria, início | — | — |
+| B | Arquivo Norte | — | — |
+| C | Arquivo Sul | — | — |
+| D | Unidade Leste | SEQUENCIA | AUTENTICACAO |
+| E | Unidade Oeste | — | SEQUENCIA |
+| F | Centro de Validacao, destino | AUTENTICACAO | — |
+| G | Arquivo Oeste | SEQUENCIA | — |
+| H | Torre de Sincronizacao | — | — |
+
+Regra única movimento_valido: estado/destino válidos → vizinhança → porta
+liberada → energia positiva. aplicar_movimento gasta uma energia e reúne
+pistas por OR. **Manual e solver chamam a mesma implementação.**
+
+O caminho curto A-B-D-F ignora a porta de D (falta SEQUENCIA).
+A-C-E-F tem três arestas, mas F exige AUTENTICACAO. Precisa visitar E e
+depois D, voltando a C em condições diferentes. Não há sequência-resposta
+comparada pelo código: somente regras.
+
+Desfazer usa pilha de estados anteriores, restaurando local/pistas/energia.
+A AVL guarda memória dos estados já vistos nesta tentativa, inclusive
+desfeitos; refazer pode emitir aviso, mas não bloqueia o manual.
+R limpa caminho/pilha/AVL, mantendo selos. Energia 0 sem vitória recomenda
+desfazer/reiniciar. Selo 3 ao chegar em F com AUTENTICACAO.
+A última trilha **concluída** fica disponível para fase 5.
+
+Mapa pequeno: A..F, 7 arestas, mesmas pistas/portas de D/E/F, energia 6.
+Procedural: cadeia garante conectividade; arestas extras são sorteadas sem
+laços/repetição; uma pista dupla interna e porta no destino. Energia N-1
+garante solução pela cadeia. Rótulos V00..V99. Relatórios usam 20/30 e
+40/60 vértices/arestas.
+
+### Fase 4: estados e laboratório AVL
+
+**Comece assim:** leia os dois estados e compare lugar, pistas e energia.
+Responda **D** para diferentes ou **I** para iguais. Depois experimente
+**I 10**, **I 20**, **I 30** e veja a rotação. Digite **FIM** para concluir.
+
+1. C sem pista vs C com SEQUENCIA, ambos energia 5: responda **D**,
+   diferentes; a pista altera os movimentos possíveis.
+2. Mesmos posição/pistas/energia, vindos de caminhos diferentes:
+   responda **I**, iguais; não expandir novamente.
+   O exemplo usa energias iniciais 8/10 para as duas trilhas realmente
+   terminarem com energia 5.
+3. Laboratório: **I chave** insere, **B chave** busca, **FIM** recebe selo 4.
+   Experimente I 10, I 20, I 30, B 20, B 99 (um comando por linha).
+
+A árvore mostra chave(h,fb), altura, fatores e contadores EE/DD/ED/DE;
+log informa rotações. Duplicata preserva dado. As duas respostas corretas
+habilitam FIM; não é obrigatório usar a sequência sugerida.
+R reinicia perguntas/árvore sem remover selos.
+
+### Fase 5: auditoria integrada
+
+**Comece assim:** com quatro selos, digite **ANTERIOR** para usar a trilha
+que acabou de concluir na fase 3; ou digite **A C E C D F**. Se uma porta
+impedir a passagem, a mensagem aponta o passo. A auditoria compara buscas,
+salva relatório e dá o quinto selo: **Cofre de Verificacao aberto!**
+
+Resume conquistas anteriores. Digite trilha completa com letras separadas
+ou **ANTERIOR** (última fase 3 concluída). **ORDEM 1** escolhe tempo,
+**ORDEM 2** estados expandidos; R reinicia auditoria local.
+
+validar_caminho confere origem, cada movimento e objetivo; erro informa
+**índice base zero** do primeiro passo inválido. Exemplo A B D: passo 2.
+Rótulo desconhecido é recusado antes. Não precisa ser trilha mínima.
+
+BFS e as duas DFS encontram e validam caminhos. Comparativo cobre quatro
+cenários e o vetor de resultados é realmente ordenado por **Merge Sort
+próprio**. Consistência exige trilha válida + quatro selos anteriores.
+Grava **resultados/relatorio_<semente>.txt**, com benchmark, comparativo,
+consistência e IAG/aviso, antes de conceder selo 5. Erro de IO informa e
+permite tentar novamente. Mesma seed sobrescreve relatório anterior.
+
+### Solver e relatórios
+
+Menu 2: cenário, algoritmo, limite de passos 0..100, profundidade da árvore
+(-1 omite, 0..99 limita). Rastro mostra **fronteira real antes de cada
+expansão**: fila frente→fim, pilha topo→base, ou chamadas ativas raiz→atual.
+Índices #n ligam rastro e árvore real com estados/pais/podas.
+Limite interrompe somente a impressão, não a busca.
+
+Menu 4: 1 benchmark de ordenação, 2 comparativo, 3 salvar completo.
+Escolha R=1..20 e critério tempo/estados. Fase 5 usa R=3.
+Salvar sem trilha anterior indica inconsistente, não inventa resultado.
+Tempo com rastro inclui E/S e não deve ser comparado com benchmark sem rastro.
+Menu 5 exibe registro IAG, com aviso se ausente.
+
+### Solução de teste (spoiler)
+
+**O código das regras/jogo/solver não contém a solução.** Apenas
+alvos/restrições são dados. Estas sequências ficam na documentação,
+nos testes e no roteiro de demonstração:
+
+1. M 4.
+2. GUARDAR E1; ACEITAR E2; DESCARTAR E3; ACEITAR E4;
+   RECUPERAR E1; DESCARTAR E5; ACEITAR E6.
+3. C, E, C, D, F. Trilha completa **A C E C D F**: 5 movimentos, sobra 3.
+4. D, I; experimente AVL; FIM.
+5. ANTERIOR ou A C E C D F. Final **Selos: [1][2][3][4][5] 5/5**.
+
+dados/demo_completa.txt contém o roteiro completo com os menus e mostra
+IAG antes de sair. Execute make demo para reproduzir.
+
+### Capturas reais da nova interface
+
+Trechos literais de execução Linux, depois do login da demo. A transcrição
+completa destes trechos, abertura da fase 2, cadastro e login incorreto está
+em [docs/capturas_interface.txt](docs/capturas_interface.txt).
+
+**Menu principal:**
+
+```text
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|                            MENU PRINCIPAL                            |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                          ESCOLHA UMA OPCAO                           |
++======================================================================+
+| 1) Jogar ............. comece a investigacao fase a fase             |
+| 2) Solver ............ veja o computador procurar uma trilha         |
+| 3) Instrucoes ........ como jogar em 5 minutos                       |
+| 4) Resultados ........ comparar metodos e salvar relatorio           |
+| 5) Registro de IAG ... consultar o uso de inteligencia artificial    |
+| 6) Configurar ........ seed, quantidade e modo avaliador             |
+| 0) Sair / VOLTAR ..... encerrar o jogo                               |
++======================================================================+
+| >                                                                    |
+```
+
+**Fase 2, depois de digitar GUARDAR E1:**
+
+```text
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [OK] Acao executada.                                                 |
++======================================================================+
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][ ][ ][ ][ ] 1/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|    FASE 2 - Organizar evidencias, sem descartar um item do alvo.     |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                           MESA DE TRIAGEM                            |
++======================================================================+
+| FILA    frente -> fim : E2 E3 E4 E5 E6                               |
+| PILHA   topo -> base  : E1                                           |
+| LISTA   inicio -> fim :                                              |
+| MORTO   fora do alvo  :                                              |
+| ACOES   para desfazer : 1                                            |
+| PROXIMO alvo da lista : E2                                           |
+| IMPASSE               : nao                                          |
++======================================================================+
+```
+
+**Fase 3, antes do primeiro movimento:**
+
+```text
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][2][ ][ ][ ] 2/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|                FASE 3 - Chegar a F com AUTENTICACAO.                 |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                       MAPA - * VOCE ESTA AQUI                        |
++======================================================================+
+| [A]*   ---[B]                                                        |
+|  |         |                                                         |
+| [C]    ---[D] [S]                                                    |
+|  |         |                                                         |
+| [E]    ---[F] [A]                                                    |
+|  |         |                                                         |
+| [G] [S]---[H]                                                        |
+| [S] porta: SEQUENCIA | [A] porta: AUTENTICACAO                       |
+| E entrega SEQUENCIA. D entrega AUTENTICACAO.                         |
++======================================================================+
++======================================================================+
+|                             SUA SITUACAO                             |
++======================================================================+
+| Local A: Central de Auditoria                                        |
+| SEQUENCIA=nao | AUTENTICACAO=nao | Energia=8                         |
++======================================================================+
++======================================================================+
+|                         PARA ONDE POSSO IR?                          |
++======================================================================+
+| B / 2 -> LIVRE                                                       |
+| C / 3 -> LIVRE                                                       |
++======================================================================+
++======================================================================+
+|                           TRILHA ATE AGORA                           |
++======================================================================+
+| Caminho: A                                                           |
++======================================================================+
+| Letra do vizinho; DESFAZER; R; AJUDA; 0                              |
+| >                                                                    |
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [OK] Movimento valido.                                               |
++======================================================================+
+```
+
+## 4. Arquitetura
+
+Referências por seção/procedimento, sem números de página. Grafos da 3ª
+edição Cormen 22.1–22.3 correspondem a 20.1–20.3 da 4ª.
+
+| Módulo | Arquivos em src/ | Responsabilidade | Fase | RQ | Cormen |
+|---|---|---|---|---|---|
+| aleatorio | aleatorio.h/.c | LCG próprio | 1,5 | 03 | apoio a 5.3 |
+| registro | registro.h/.c | vetor, CSV, cópia, Fisher-Yates | 1 | 03 | 5.3 RANDOMIZE-IN-PLACE |
+| ordenacao | ordenacao.h/.c | sorts genéricos e auditoria | 1,5 | 04,13 | Problema 2-2, 2.3 MERGE, 7.1 PARTITION |
+| pilha | pilha.h/.c | int dinâmico, histórico, DFS | 2,3,5 | 05 | 10.1 PUSH/POP |
+| fila | fila.h/.c | circular dinâmica int, BFS | 2,5 | 06 | 10.1 ENQUEUE/DEQUEUE |
+| lista | lista.h/.c | duplamente ligada int | 2 | 07 | 10.2 LIST-INSERT/DELETE |
+| triagem | triagem.h/.c | validação/replay/impasse | 2 | 08 | 10.1/10.2 + EP |
+| grafo | grafo.h/.c | adjacência e cenários | 3,5 | 09 | 22.1/20.1 |
+| estado | estado.h/.c | chave/regra única | 3,4,5 | 09,11 | grafos + regras EP |
+| avl | avl.h/.c | estados visitados | 3,4,5 | 11 | 12.2/12.3 TREE-SEARCH/INSERT, 13.2 LEFT-ROTATE, Problema 13-3 |
+| busca | busca.h/.c | BFS/DFS/árvore/rastro | 3,5 | 10,12,13 | BFS/PRINT-PATH, DFS/DFS-VISIT |
+| usuario | usuario.h/.c | vetor de contas, sal/hash e selos | todas | complemento 01 | 10/11, busca linear |
+| tela | tela.h | molduras, títulos e quebra de linhas ASCII | todas | 01,02 | não se aplica |
+| relatorio | relatorio.h/.c | benchmark, tabela ordenada, exportação/IAG | 5 | 13,14 | 2.2/3 análise, 2.3 MERGE-SORT |
+| jogo | jogo.h/.c | cinco fases e PartidaMapa | todas | 01,02,08–14 | integração, regras EP |
+| main | main.c | ponto de entrada | todas | 01 | não se aplica |
+
+```text
+main -> jogo -> registro -> aleatorio
+             -> usuario -> aleatorio
+             -> tela (tambem usada pelos modulos que imprimem)
+             -> ordenacao -> registro
+             -> triagem -> fila, pilha, lista
+             -> PartidaMapa -> estado -> grafo -> aleatorio
+                            -> pilha, avl
+             -> busca -> estado, fila, pilha, avl
+             -> relatorio -> registro, ordenacao, busca
+```
+
+### Modelagem e ownership
+
+- **Registro**: id[8], zona/seção/opção, timestamp em segundos, Status enum.
+  **Lote** possui itens/n/capacidade, cresce com malloc/realloc;
+  busca linear recusa IDs duplicados. Cópia é profunda.
+- **Evidência**: inteiro 1..6, exibido E1..E6. Não exige struct vazia.
+  Posição nas estruturas determina custódia e ações possíveis.
+- **Estado**: posição, bitmask pistas (SEQUENCIA=1, AUTENTICACAO=2), energia.
+- **Vértice**: nome[64], letra[8], pista_que_da/pista_exigida, vizinhos.
+  **Aresta** não dirigida = dois nós Vizinho encadeados (destino/prox).
+- **NoAvl**: chave long, dado int, altura, filhos. Avl tem raiz, n,
+  contadores e FILE de log emprestado (não é fechado pela AVL).
+- **NoBusca**: estado, índice pai, destino/ação, profundidade e flags
+  expandido/podado. **ResultadoBusca** possui vetores, ordem de expansão,
+  caminho, AVL e métricas. Liberar por busca_destruir. Sem solução é
+  resultado válido com comprimento -1.
+- **Resultado** privado do relatório: nomes, caminho textual e métricas,
+  sem ponteiros para resultados liberados; esse vetor de structs é ordenado.
+- **PartidaMapa**: grafo possuído, estado, pilha anterior, AVL informativa,
+  caminho até 100 estados. Mesma API usada no jogo e teste_integracao.
+  Selos pertencem ao contexto do jogo, não à partida.
+
+### Chave de estado
+
+```text
+chave = (pistas*100 + energia)*100 + posicao
+posicao 0..99; pistas 0..3; energia 0..99; chave 0..39999
+```
+
+Codificação sem colisão nessas faixas, cabe em long do Windows/Linux.
+C=2, energia 5: sem pista → 502; com SEQUENCIA → 10502.
+Mesmo local não significa mesmo estado. A energia também afeta possibilidades;
+A-B-A não é o estado inicial, pois gastou energia.
+
+Portas não entram separadamente: pertencem ao grafo fixo e são função das
+pistas. Duplicar bits de porta criaria redundância/inconsistência. Se houver
+interruptores independentes de pistas, será preciso ampliar estado/chave.
+
+Lista de adjacência: O(V+E) para mapa esparso, contra O(V²) de matriz.
+Vizinhos em ordem alfabética garantem repetibilidade; consulta custa O(grau).
+Lista dupla: extremos e remover último em O(1), útil ao desfazer custódia;
+buscar/posicionar O(n). O replay transacional da triagem restaura todas
+as estruturas atomicamente: não alegamos desfazer completo em O(1).
+
+## 5. Algoritmos e análise
+
+n=elementos; S=estados únicos descobertos; T=nós gerados incluindo repetidos;
+Δ=grau máximo; d=profundidade; R=repetições.
+
+| Algoritmo / símbolo no código | Ideia | Tempo | Espaço auxiliar |
+|---|---|---|---|
+| Fisher-Yates, registro.c/lote_embaralhar | fixa último do prefixo trocando com posição sorteada | O(n) | O(1) |
+| Bubble, ordenacao.c/bubble_sort | maior restante alcança fim | O(n²), também no já ordenado nesta versão | tamanho do elemento |
+| Merge, ordenacao.c/merge_sort | ordena metades, mescla prefixos ordenados | O(n log n) | O(n) elementos + O(log n) chamadas |
+| Quick, ordenacao.c/quick_sort | Lomuto, pivô final, prefixo <= pivô | O(n log n) médio/O(n²) pior | O(log n) chamadas + pivô/elemento |
+| AVL, avl.c/avl_inserir, avl_buscar | BST, alturas e balanceamento | O(log n) | O(n) nós, O(log n) chamadas |
+| Pilha, pilha.c | topo ao fim do vetor | push O(1) amortizado, pop/topo O(1) | O(n) armazenamento |
+| Fila, fila.c | circular, preserva FIFO ao crescer | enqueue O(1) amortizado, dequeue O(1) | O(n) armazenamento |
+| Lista, lista.c | anterior/prox e extremos | O(1) extremos, O(n) busca/posição | O(n) nós |
+
+Bubble/Merge são estáveis; Quick não. Chave completa com ID único
+desempata, dando mesma ordem final. Sorts usam callback genérico
+int cmp(const void*,const void*,void* contexto), servindo também para
+int e Resultado (testados). Elementos são copiados com memcpy.
+
+Métricas: comparações = chamadas ao comparador; movimento = cópia de
+elemento inteiro; troca=3; Quick conta cópia de pivô. clock() mede somente
+sort, incluindo alocação interna, **sem copiar entrada/verificar**.
+esta_ordenado O(n); conferir_integridade O(n²), confere IDs e todos os campos.
+Geração também usa busca linear para unicidade; não confundir seu custo
+com O(n) do embaralhamento. clock indisponível retorna -1, não tempo inventado.
+
+### BFS, DFS e estados
+
+BFS usa fila própria, expande níveis e acha o menor número de movimentos
+**quando todas as arestas têm custo 1**. Isso **não vale para pesos
+diferentes**: exigiria outro algoritmo, como Dijkstra (não implementado).
+DFS usa pilha própria, insere sucessores ao contrário para retirar menor
+rótulo primeiro. DFS recursiva descobre um sucessor por vez e retoma ao
+retornar; ambas acham uma solução, não necessariamente mínima.
+
+As duas DFS podem ter mesmo caminho mas árvores/contagens/rotações
+diferentes: a iterativa descobre irmãos juntos; a recursiva, sob demanda.
+AVL marca descoberta antes de inserir na fronteira: nenhum estado completo
+é expandido duas vezes. Voltar a um local com pistas/energia diferentes
+é permitido e necessário.
+
+Na formulação clássica com visitados O(1), BFS/DFS custam O(V+E) **do
+grafo pesquisado**. Aqui ele é o espaço de estados, não apenas o mapa;
+há consultas AVL O(log S) e validação de vizinhança repetida por sucessor.
+Limite conservador do código: **O(S·Δ² + T·log S)**, espaço **O(S+T)**.
+Impressão é custo extra. Fronteira da recursiva significa chamadas ativas.
+
+Árvore real guarda cada nó gerado, inclusive repetidos podados, pai, ação
+e profundidade. Reconstruir segue pais até raiz e inverte; imprimir limita
+profundidade sem inventar nós. Sem podas, ramificação b e profundidade d
+produzem 1+b+...+b^d. k pistas independentes dão até 2^k combinações por
+local; energia acrescenta outra dimensão. Limite aqui: 100×4×100=40000
+estados, até 1+S·Δ nós gerados. Energia diminui, limitando profundidade
+a 99 movimentos/100 estados. Mesmo finito, pode consumir muita memória.
+
+### Recursão e rotações
+
+- Merge: caso-base <=1; duas metades menores; retorno mescla.
+  T(n)=2T(n/2)+O(n). Referência 2.3 e recorrências 4.5.
+- Quick: PARTITION fixa pivô; recursa apenas no lado menor, lado maior
+  vira continuação iterativa. Pilha O(log n), mesmo no pior tempo O(n²).
+- DFS recursiva: caso-base objetivo ou nenhum sucessor novo. Chama filho;
+  retorno retoma próximo vizinho ou propaga sucesso/erro. Energia limita
+  chamadas; caso-base não depende do terminal.
+- AVL: retorno de inserção recalcula alturas e rebalanceia. fb=altura(esq)
+  menos altura(dir), sempre -1/0/1 após operação. EE: simples à direita;
+  DD: simples à esquerda; ED/DE: duplas. Evento duplo conta uma ocorrência
+  do seu tipo, não dois eventos simples. Duplicata preserva dado original.
+  Verificador confere BST, contagem, alturas e fatores recursivamente.
+
+## 6. Testes e verificações
+
+tests/apoio.h imprime [OK]/[FALHA]; cada executável retorna 0 se passar.
+tmpfile, fread e streams simulados são C padrão, sem dependência de terminal.
+
+| teste_*.c | Casos principais |
+|---|---|
+| aleatorio | sequência conhecida, seed, limite, inválidos |
+| registro | vazio, um, repetidos, faixas, geração, cópia, CSV válido/inválido |
+| ordenacao | vazio/um, ordenado, inverso, empates, critérios, três iguais, métricas, int/struct genérica |
+| pilha | vazia, topo, push/pop, crescimento, máximo e consultas |
+| fila | vazia, FIFO, circularidade, crescimento, máximo e consultas |
+| lista | inserir/remover início/meio/fim, busca, vazio/ausente |
+| triagem | solução, recusas, limite 3, sete desfazeres exatos, histórico vazio, impasse, outro alvo |
+| grafo | isolado, inalcançável, ciclo, alternativa, repetida/laço, procedural |
+| estado | portas D/F, trilha válida, energia, pista e chaves |
+| avl | 4 rotações, busca, duplicata, 1000 inserções ordenadas/altura/fb |
+| busca | ordem manual conhecida, BFS mínimo, duas DFS válidas, sem expansão repetida, impossível, caminho/árvore |
+| usuario | arquivo ausente/vazio/inválido, cadastro, nomes, confirmação, duplicidade sem caixa, hash/sal, logins, persistência, crescimento, falha de escrita |
+| relatorio | 9 sorts auditados, 12 buscas, ambos critérios ordenados, consistência, IAG presente/ausente/longa/inválida, parâmetros |
+| jogo | comandos reais em streams, quatro selos persistidos, ASCII/72 colunas, três erros encerram, EOF no login/cadastro, nome Voltar/senha com espaços, reinício, inválidas, AVL, solver/árvore, erros da fase 5 |
+| integracao | mesma API manual/solver, A C E C D F, portas/pistas/energia, desfazer, reinício, rastro real, EOF em todos os níveis |
+| dados/demo_completa.txt | cinco fases por menus, relatório salvo, final 5/5 |
+
+Comando final executado na ordem solicitada:
+
+```sh
+make clean && make test && make sanitize && make demo
+```
+
+**make test**, saída real depois de integrar o login:
+
+```text
+Resultado aleatorio: 7 OK, 0 FALHA
+Resultado registro: 30 OK, 0 FALHA
+Resultado ordenacao: 83 OK, 0 FALHA
+Resultado pilha: 14 OK, 0 FALHA
+Resultado fila: 16 OK, 0 FALHA
+Resultado lista: 20 OK, 0 FALHA
+Resultado triagem: 31 OK, 0 FALHA
+Resultado grafo: 19 OK, 0 FALHA
+Resultado estado: 15 OK, 0 FALHA
+Resultado avl: 23 OK, 0 FALHA
+Resultado busca: 44 OK, 0 FALHA
+Resultado usuario: 20 OK, 0 FALHA
+Resultado relatorio: 20 OK, 0 FALHA
+Resultado jogo: 25 OK, 0 FALHA
+Resultado integracao: 34 OK, 0 FALHA
+```
+
+**make sanitize**, saída real:
+
+```text
+Resultado aleatorio: 7 OK, 0 FALHA
+Resultado registro: 30 OK, 0 FALHA
+Resultado ordenacao: 83 OK, 0 FALHA
+Resultado pilha: 14 OK, 0 FALHA
+Resultado fila: 16 OK, 0 FALHA
+Resultado lista: 20 OK, 0 FALHA
+Resultado triagem: 31 OK, 0 FALHA
+Resultado grafo: 19 OK, 0 FALHA
+Resultado estado: 15 OK, 0 FALHA
+Resultado avl: 23 OK, 0 FALHA
+Resultado busca: 44 OK, 0 FALHA
+Resultado usuario: 20 OK, 0 FALHA
+Resultado relatorio: 20 OK, 0 FALHA
+Resultado jogo: 25 OK, 0 FALHA
+Resultado integracao: 34 OK, 0 FALHA
+```
+
+**Zero warnings GCC e zero diagnósticos ASan/UBSan.** Sanitizadores usam
+-fsanitize=address,undefined -fno-omit-frame-pointer, link -no-pie no Linux.
+O redesenho também passou a cadeia completa antes de integrar o login.
+Depois do último ajuste de código, a cadeia foi repetida com os resultados
+acima; em seguida houve apenas documentação, infraestrutura e empacotamento.
+
+Última tela real de `make demo`:
+
+```text
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][2][3][4][5] 5/5                                           |
+| Jogador: Demo_urna                                                   |
++======================================================================+
+|                              Ate logo!                               |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+```
+
+A demo cadastra/entra antes de jogar e termina com cinco selos. O arquivo de
+contas temporário é removido; `dados/usuarios.txt` continua ausente.
+
+## 7. Métricas reais
+
+Ambiente: Ubuntu **22.04.5 LTS x86_64**, kernel **6.8.0-1060-aws**,
+VM KVM, **8 CPUs Intel Xeon family 6/model 94**, gcc **11.4.0**.
+Flags normais: -Wall -Wextra -std=c99 -pedantic -g, **sem -O**.
+Seed **2042**, **R=3** para sorts e buscas, sem rastro.
+Saída abaixo copiada do relatório que make demo realmente produziu.
+
+```text
+ORDENACAO seed=2042 R=3 (-Wall -Wextra -std=c99 -pedantic, sem -O)
+N | Algoritmo | Comparacoes | Movimentos | Tempo_medio_ms
+100 | Bubble | 4950 | 7419 | 0.107667
+100 | Merge | 551 | 1344 | 0.018333
+100 | Quick | 777 | 1498 | 0.019667
+1000 | Bubble | 499500 | 763014 | 10.710333
+1000 | Merge | 8703 | 19952 | 0.274000
+1000 | Quick | 11189 | 19384 | 0.274000
+5000 | Bubble | 12497500 | 18828810 | 259.329667
+5000 | Merge | 55238 | 123616 | 1.721000
+5000 | Quick | 80563 | 143477 | 1.831000
+BUSCAS seed=2042 R=3; tabela ORDENADA por estados expandidos (MERGE-SORT proprio)
+Cenario | Algoritmo | Exp | Ger | Pod | Max | Alt | EE/DD/ED/DE | Passos | Energia | ms
+Pequeno | BFS | 19 | 36 | 11 | 8 | 6 | 3/0/3/6 | 5 | 5 | 0.013333
+  Caminho: A-C-E-C-D-F
+Grande | BFS | 22 | 43 | 14 | 9 | 6 | 5/3/3/4 | 5 | 5 | 0.011000
+  Caminho: A-C-E-C-D-F
+Pequeno | DFS iterativa | 25 | 36 | 11 | 4 | 5 | 4/4/3/2 | 5 | 5 | 0.009667
+  Caminho: A-C-E-C-D-F
+Pequeno | DFS recursiva | 25 | 35 | 10 | 7 | 5 | 5/4/0/3 | 5 | 5 | 0.009667
+  Caminho: A-C-E-C-D-F
+Grande | DFS iterativa | 29 | 43 | 12 | 5 | 6 | 6/6/5/4 | 7 | 7 | 0.011333
+  Caminho: A-B-A-C-E-C-D-F
+Grande | DFS recursiva | 29 | 40 | 11 | 9 | 6 | 6/3/1/4 | 7 | 7 | 0.010000
+  Caminho: A-B-A-C-E-C-D-F
+Procedural20 | BFS | 33 | 111 | 44 | 35 | 7 | 11/14/13/6 | 3 | 3 | 0.032667
+  Caminho: V00-V02-V01-V19
+Procedural20 | DFS iterativa | 40 | 98 | 6 | 59 | 7 | 26/6/27/8 | 19 | 19 | 0.029667
+  Caminho: V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V02-V01-V19
+Procedural20 | DFS recursiva | 40 | 46 | 6 | 20 | 6 | 15/3/4/3 | 19 | 19 | 0.016000
+  Caminho: V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V02-V01-V19
+Procedural40 | BFS | 67 | 255 | 129 | 60 | 8 | 17/25/27/7 | 4 | 4 | 0.061000
+  Caminho: V00-V01-V02-V01-V39
+Procedural40 | DFS iterativa | 102 | 293 | 46 | 156 | 9 | 73/28/85/9 | 38 | 38 | 0.090667
+  Caminho: V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V02-V01-V39
+Procedural40 | DFS recursiva | 102 | 148 | 46 | 40 | 8 | 42/14/11/5 | 38 | 38 | 0.047333
+  Caminho: V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V02-V01-V39
+```
+
+Exp=expandidos incluindo objetivo; Ger=gerados incluindo raiz/repetidos;
+Pod=repetidos na descoberta; Max=máximo de fila/pilha/chamadas recursivas
+(inclui raiz); Alt=altura final AVL; Passos=arestas; Energia=gasto.
+Descobertos na fronteira contam na AVL, não como expandidos.
+Buscas incluem alocações internas; impressão e destruição das execuções
+anteriores ficam fora da média. Sem solução: comprimento -1.
+
+Todas as repetições usam cópias do mesmo lote embaralhado por tamanho.
+Contadores devem coincidir a cada repetição; ordenação e integridade são
+conferidas após cada sort, fora do tempo. Não se misturam tempos normais
+e sanitizados. clock() mede CPU; não promete velocidade em outro ambiente.
+
+Bubble 1000→5000 cresce ~25 vezes em comparações, coerente com n².
+Merge/Quick crescem muito menos nesta entrada, sem eliminar pior caso
+quadrático do Quick com pivô final. BFS grande acha 5 movimentos, DFS 7;
+procedurais ampliam a diferença. Isso não prova que BFS sempre gaste menos
+tempo/memória. DFS procedural alterna locais com energias diferentes:
+são estados diferentes e caminhos legais.
+
+R=3 ainda é pouco para os tempos submilissegundo das buscas: há ruído e
+resolução limitada. Aumente R no menu 4, faça várias rodadas e anote
+flags/ambiente. Ordenar por estados é reprodutível, por tempo depende da
+medição. O cabeçalho descreve o build padrão; se mudar flags, registre.
+N=10000 era opcional e não foi implementado (ID suporta até 9999).
+
+## 8. Checklist da seção 19 do enunciado
+
+| Item | Onde verificar |
+|---|---|
+| Narrativa fictícia/apartidária | seção 1, instruções, dados/ |
+| Cinco fases integradas | jogo.c/fase1..fase5, demo |
+| Manual com feedback | jogo.c, triagem_pode, movimento_valido |
+| Solver explora estados reais | busca_executar, menu 2 |
+| Registros em struct/vetor | Registro/Lote, registro.h/.c |
+| Seed reproduzível | aleatorio.c, lote_embaralhar, testes |
+| Bubble/Merge/Quick implementados/testados | ordenacao.c, teste_ordenacao |
+| Pilha/fila/lista próprias e utilizadas | módulos, triagem, busca, partida |
+| Recursão implementada/explicada | seção 5, Merge/Quick/DFS/AVL |
+| Grafo modelado/documentado | grafo.h/.c, seção 3 |
+| BFS/DFS implementadas/comparadas | busca.c, relatorio_comparativo, seção 7 |
+| Árvore de busca apresentada | NoBusca, busca_imprimir_arvore, solver |
+| AVL usada para estados | avl.c, busca.c, PartidaMapa |
+| Estados distinguem posição/pistas/portas/energia | estado.c, chave e portas derivadas na seção 4 |
+| Casos-limite/integração | tests/, seção 6, demo |
+| Métricas/análise | relatorio.c, seções 5/7, exportação |
+| IAG documentada e validada pelo aluno | modelo dados/iag_log.csv, revisão humana **pendente** |
+| Professora consegue executar/jogar | instruções/build.bat/.dev/demo; Windows **não executado** |
+
+Avaliação da professora e validação pessoal do aluno não podem ser declaradas
+concluídas pela IA. Testes automáticos não substituem compreensão e revisão.
+
+## 9. Uso de IAG e responsabilidade
+
+Projeto e exemplos tiveram apoio substancial de **Devin (Cognition AI)**.
+O agente gerou código/testes/documentação e executou verificações Linux.
+Isso não equivale a revisão independente do aluno: ele deve compreender,
+conferir com enunciado/livro, alterar e reproduzir testes antes de apresentar.
+
+dados/iag_log.csv tem seis linhas **MODELO**, com campos:
+ferramenta;data;objetivo;aproveitado;alterado;validacao.
+As datas solicitadas 2026-11-07/17/25 são **ilustrativas**, não comprovam
+datas reais das interações. Temas correspondem à colaboração (estruturação,
+P1, revisão prog05, P2, etapas e integração); detalhes/revisões/validações
+pelo aluno devem ser preenchidos por ele. Não alegue validação não realizada.
+Menu 5 e relatório identificam modelo; ausência avisa sem travar.
+
+Cormen fundamenta algoritmos, não as regras específicas de pistas/portas
+ou desfazer deste jogo. Estas vêm do enunciado/design e estão explicadas aqui.
+
+## 10. Limitações e entrega
+
+- Sem GUI ou rede. Console verificado por capturas textuais reais, roteiros
+  e largura ASCII; não houve avaliação interativa pela professora.
+- Login, hash com sal e persistência são didáticos, sem criptografia forte,
+  ocultação de digitação, recuperação de senha ou proteção contra edição
+  manual do arquivo. Três tentativas por execução, não bloqueio permanente.
+- Windows/Dev-C++/.dev ainda não executados; instruções alternativas fornecidas.
+- Falhas de malloc/realloc tratadas, mas não injetadas sistematicamente.
+  Pasta inexistente para usuários é testada; falha real de disco não foi injetada.
+  Exportação direta pode deixar arquivo parcial em erro, sinalizado ao usuário;
+  preserve cópia se precisar de histórico. Salvamento atômico é melhoria futura.
+- Sem solver de triagem nem carregador textual de mapa (bônus opcionais).
+- LCG determinístico de 32 bits, não criptográfico; módulo tem pequeno viés.
+  Adequado a dados didáticos, não a sistemas reais.
+- Limites: 9999 IDs, 100 vértices, duas pistas, energia 0..99,
+  caminho de até 100 estados. Laboratório limita inteiros para evitar overflow.
+- Geração/integridade usam buscas lineares; benchmarks com Bubble podem demorar.
+  Zero tempo medido não significa operação gratuita; -1 indica indisponibilidade.
+- CSV simples sem escape; IAG valida seis campos/tamanho, sem ; interno.
+- Selos anteriores evidenciam validações na conta; auditoria final não
+  recarrega lotes nem reencena triagem, valida trilha e pré-requisitos.
+
+projeto_urna_entrega.zip inclui fontes/headers, testes, dados, Makefile,
+UrnaLogica.dev, build.bat, README, capturas em docs/, configurações Git/CI/
+devcontainer e resultados/ vazia. Nenhuma conta cadastrada acompanha a entrega.
+**Sem binários, build/, build_san/ e verificacao_*.txt**.
+Relatórios são recriados ao jogar a demo ou pelo menu 4. Saídas e métricas
+úteis estão neste README, sem depender de logs externos.
+
+O projeto possui um commit Git local único, sem push. `.gitignore` exclui
+binários, objetos, relatórios, logs de verificação e contas locais.
+Para abrir no VS Code com Dev Containers, use **Reopen in Container**;
+`.devcontainer/devcontainer.json` seleciona uma imagem C++ com GCC e Make,
+mas os fontes continuam compilados como C99. O contêiner não foi iniciado aqui.
+
+`.github/workflows/ci.yml` configura `make test` e `make demo` em
+`ubuntu-latest` e `windows-latest` (MSYS2/MINGW64 com GCC e Make).
+O workflow não foi executado remotamente: não houve push. Isso não equivale
+a validação do Dev-C++/TDM-GCC antigo; teste esse ambiente antes da apresentação.

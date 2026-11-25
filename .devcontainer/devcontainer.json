@@ -1,0 +1,5 @@
+{
+  "name": "Urna Logica - C99",
+  "image": "mcr.microsoft.com/devcontainers/cpp:1-debian-12",
+  "postCreateCommand": "gcc --version && make --version"
+}
