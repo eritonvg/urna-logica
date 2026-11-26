@@ -272,6 +272,10 @@ static void abertura(Jogo *j, int fase)
     };
     topo(j,titulos[fase-1]);
     tela_linha(j->saida,historias[fase-1]);
+    if (fase == 1) tela_caixa(j->saida,"CRITERIOS DE ORDENACAO",
+        "1 | zona\n2 | zona -> secao\n3 | zona -> secao -> horario\n"
+        "4 | zona -> secao -> horario -> id\n"
+        "Somente o criterio 4 vale selo. Experimente: M 4.");
     tela_caixa(j->saida,"SEU OBJETIVO",objetivos[fase-1]);
     tela_caixa(j->saida,"COMO JOGAR",passos[fase-1]);
     tela_caixa(j->saida,"COMANDOS E EXEMPLOS",comandos[fase-1]);
@@ -301,6 +305,24 @@ static Lote *gerar_lote(const Jogo *j)
         lote_destruir(l); return NULL;
     }
     lote_embaralhar(l, j->semente); return l;
+}
+
+/* Explica primeira inversao com os registros reais; O(1), sem retorno.
+   A comparacao segue a mesma prioridade da chave completa da auditoria. */
+static void explicar_recusa(Jogo *j, const Registro *a, const Registro *b, int criterio)
+{
+    const char *campos[] = {"", "zona", "zona e secao", "zona, secao e horario", "zona, secao, horario e id"};
+    const char *campo = a->zona != b->zona ? "zona" :
+        a->secao != b->secao ? "secao" : a->timestamp != b->timestamp ? "horario" : "id";
+    TELA_DIZER(j->saida,"[RECUSADO] Ordem incompleta: %s (zona %d, secao %d) aparece antes de %s (zona %d, secao %d).",
+        a->id,a->zona,a->secao,b->id,b->zona,b->secao);
+    TELA_DIZER(j->saida,"Campo que causou a quebra: %s.",campo);
+    if (strcmp(campo,"horario") == 0)
+        TELA_DIZER(j->saida,"Horarios: %02d:%02d:%02d > %02d:%02d:%02d.",
+            a->timestamp/3600,a->timestamp/60%60,a->timestamp%60,
+            b->timestamp/3600,b->timestamp/60%60,b->timestamp%60);
+    TELA_DIZER(j->saida,"[DICA] O criterio %d so compara %s.",criterio,campos[criterio]);
+    tela_linha(j->saida,"[DICA] Para ganhar o selo use o criterio 4 (zona -> secao -> horario -> id). Ex.: M 4.");
 }
 
 /* Fase1: sorts em copias da mesma entrada e auditoria pela chave completa.
@@ -354,9 +376,15 @@ static void fase1(Jogo *j)
             TELA_DIZER(j->saida,"Algoritmo=%d Comparacoes=%ld Movimentos=%ld Tempo_ms=%.6f\n",
                     a,m.comparacoes,m.movimentos,m.tempo_ms);
             pos = esta_ordenado(c->itens,c->n,4);
-            if (pos != -1 || !conferir_integridade(l->itens,l->n,c->itens,c->n)) {
+            if (!conferir_integridade(l->itens,l->n,c->itens,c->n)) {
                 auditoria = 0;
-                TELA_DIZER(j->saida,"Auditoria recusou: primeiro par fora de ordem completa = %d/%d (base 0).\n",pos,pos+1);
+                feedback(j,0,"Integridade dos registros falhou; nenhum selo concedido.");
+            } else if (pos != -1) {
+                auditoria = 0; explicar_recusa(j,&c->itens[pos],&c->itens[pos+1],criterio);
+            } else if (criterio != 4) {
+                auditoria = 0;
+                feedback(j,0,"Neste lote a ordem coincidiu, mas somente o criterio 4 vale selo.");
+                tela_linha(j->saida,"[DICA] Use M 4 para conferir todos os campos e ganhar o selo.");
             }
             lote_destruir(c);
         }
@@ -655,27 +683,131 @@ static void fase5(Jogo *j)
     grafo_destruir(g);
 }
 
-/* Menu solver: parametros limitados, fronteira real opcional e arvore.
-   Busca continua apos limite do rastro. EOF retorna. Custo da busca. */
+/* Nome curto das pistas do estado, sem alocacao; O(1). */
+static const char *pistas_solver(unsigned int pistas)
+{
+    return pistas == 0 ? "nenhuma" : pistas == 1 ? "SEQUENCIA" :
+        pistas == 2 ? "AUTENTICACAO" : "SEQUENCIA + AUTENTICACAO";
+}
+
+/* Rele a ordem de expansao e os filhos reais da arvore ja produzida.
+   Bloqueios consultam movimento_valido, nunca reimplementam portas/energia.
+   Limita a 15 eventos; O(limite*T*Delta), sem alterar a busca ou sua AVL. */
+static void narrar_solver(Jogo *j, const Grafo *g, const ResultadoBusca *r, int limite)
+{
+    int i, eventos = 0;
+    if (limite > 15) limite = 15;
+    tela_caixa(j->saida,"PASSO A PASSO - RELEITURA DA BUSCA",
+        "Vamos reler a ordem de expansao e os filhos da arvore real.\n"
+        "Cada evento explica um estado ou tentativa, nao um passo da trilha.\n"
+        "Na DFS, os filhos sao reunidos aqui por pai para facilitar a leitura.");
+    for (i = 0; i < r->metricas.expandidos && eventos < limite; i++) {
+        int id = r->ordem[i];
+        Estado e = r->nos[id].estado;
+        const Vizinho *v;
+        TELA_DIZER(j->saida,"Evento %d: estou em %s | pistas: %s | energia %d.",
+            ++eventos,g->vertices[e.posicao].letra,pistas_solver(e.pistas),e.energia);
+        if (eh_objetivo(g,e)) { tela_linha(j->saida,"[OK] Destino com AUTENTICACAO: caminho encontrado!"); continue; }
+        for (v = g->vertices[e.posicao].vizinhos; v != NULL && eventos < limite; v = v->prox) {
+            char motivo[180];
+            int filho;
+            if (!movimento_valido(g,e,v->vertice,motivo,sizeof motivo)) {
+                TELA_DIZER(j->saida,"Evento %d: [DESCARTADO] %s: %s",++eventos,
+                    g->vertices[v->vertice].letra,motivo);
+                continue;
+            }
+            for (filho = 1; filho < r->n; filho++)
+                if (r->nos[filho].pai == id && r->nos[filho].destino == v->vertice) break;
+            if (filho == r->n) continue;
+            TELA_DIZER(j->saida,"Evento %d: %s -> %s: %s",++eventos,
+                g->vertices[e.posicao].letra,g->vertices[v->vertice].letra,
+                r->nos[filho].podado_repetido ? "[DESCARTADO] estado ja visto (AVL)." : "vou explorar este estado.");
+        }
+    }
+    TELA_DIZER(j->saida,"Fim da previa (%d eventos). A busca completa ja terminou: %ld estados expandidos, %ld gerados, %ld repetidos podados.",
+        eventos,r->metricas.expandidos,r->metricas.gerados,r->metricas.podados);
+}
+
+/* Explica as pistas efetivamente coletadas na trilha; O(caminho). */
+static void pistas_caminho(Jogo *j, const Grafo *g, const ResultadoBusca *r)
+{
+    unsigned int coletadas = 0;
+    int i;
+    if (!r->encontrou) { tela_linha(j->saida,"[DICA] Sem solucao neste mapa/energia. Nao existe trilha para explicar."); return; }
+    for (i = 0; i < r->n_caminho; i++) {
+        int v = r->caminho[i];
+        unsigned int novas = g->vertices[v].pista_que_da & ~coletadas;
+        if (novas) TELA_DIZER(j->saida,"Na trilha, passo %d: em %s pegou %s.",i,g->vertices[v].letra,pistas_solver(novas));
+        coletadas |= novas;
+    }
+}
+
+/* Menu solver: previa opcional da arvore real e comparacao dos metodos.
+   EOF retorna; custo das tres buscas e da releitura limitada. */
 static void solver(Jogo *j)
 {
     int c, a, passos, profundidade;
     Grafo *g;
-    ResultadoBusca *r;
-    topo(j,"SOLVER - Escolha mapa, metodo, limite de passos e profundidade da arvore.");
+    ResultadoBusca *resultados[3] = {NULL,NULL,NULL};
+    const char *nomes[] = {"BFS", "DFS iterativa", "DFS recursiva"};
+    const char *explicacoes[] = {
+        "Olha tudo a 1 passo, depois a 2 passos, e assim por diante.\nCom custo 1 por movimento, acha o menor caminho valido.",
+        "Segue um caminho ate o fim; se nao der, volta e tenta outro.\nUsa uma pilha. Pode achar um caminho valido mais longo.",
+        "Mesma ideia da DFS, escrita com recursao.\nCada chamada segue um ramo; o retorno volta para tentar outro."
+    };
+    int metodo;
+    topo(j,"O QUE E O SOLVER");
+    tela_caixa(j->saida,"O COMPUTADOR INVESTIGA SOZINHO",
+        "Procura um caminho ate F com as mesmas regras do jogador.\n"
+        "No mapa grande: energia 8; cada passo gasta 1.\n"
+        "D exige SEQUENCIA, obtida em E. F exige AUTENTICACAO, de D.\n"
+        "Estado = local + pistas + energia (nao apenas a letra).\n"
+        "Estados vistos ficam numa AVL para nao repetir o mesmo trabalho.\n"
+        "O Solver demonstra as estrategias, mas NAO da selo.\n"
+        "Mapa pequeno usa energia 6; procedural tem regras proprias.");
+    pausar(j);
+    if (j->fim) return;
     if (!perguntar(j,"1) Pequeno - 6 locais\n2) Grande - mapa das fases\n3) Procedural - 20 locais\n4) Procedural - 40 locais\n0) VOLTAR - menu principal",0,4,&c) || c == 0) return;
     if (!perguntar(j,"1) BFS - procura por camadas\n2) DFS iterativa - segue ramos com pilha\n3) DFS recursiva - segue ramos com chamadas\n0) VOLTAR - menu principal",0,3,&a) || a == 0) return;
-    if (!perguntar(j,"Passo a passo: 0 desligado, 1..100 expansoes (fila/pilha/chamadas reais)",0,100,&passos) ||
+    if (!perguntar(j,"Passo a passo opcional: 0 desliga; 15 mostra os primeiros eventos.\nAceita 1..100, mas a previa para em no maximo 15 eventos.",0,100,&passos) ||
         !perguntar(j,"Arvore: -1 nao imprimir, 0..99 profundidade maxima",-1,99,&profundidade)) return;
     g = c <= 2 ? grafo_cenario(c-1) : grafo_procedural(c == 3 ? 20 : 40,c == 3 ? 30 : 60,j->semente);
     if (g == NULL) { TELA_DIZER(j->saida,"[RECUSADO] Falha de mapa.\n"); return; }
-    r = busca_executar_passos(g,(MetodoBusca)(a-1),passos,j->saida);
-    if (r == NULL) TELA_DIZER(j->saida,"[RECUSADO] Falha da busca.\n");
-    else {
+    for (metodo = 0; metodo < 3; metodo++) {
+        ResultadoBusca *r;
+        tela_caixa(j->saida,nomes[metodo],explicacoes[metodo]);
+        resultados[metodo] = r = busca_executar(g,(MetodoBusca)metodo);
+        if (r == NULL) { feedback(j,0,"Falha da busca; comparativo incompleto."); break; }
+        if (metodo == a-1 && passos > 0) narrar_solver(j,g,r,passos);
         busca_imprimir(g,r,j->saida);
-        if (profundidade >= 0) busca_imprimir_arvore(g,r,profundidade,j->saida);
+        pistas_caminho(j,g,r);
+        if (metodo == a-1 && profundidade >= 0) busca_imprimir_arvore(g,r,profundidade,j->saida);
     }
-    busca_destruir(r); grafo_destruir(g);
+    tela_caixa(j->saida,"LEGENDA - O QUE OS NUMEROS CONTAM",
+        "Expandidos: estados retirados para examinar, incluindo o objetivo.\n"
+        "Gerados: estados criados, contando inicio e repetidos.\n"
+        "Podados: repetidos que a AVL impediu de explorar novamente.\n"
+        "Fronteira max.: maior fila/pilha; na recursiva, chamadas ativas.\n"
+        "Altura AVL: numero de niveis da arvore de estados vistos.\n"
+        "Rotacoes: ajustes EE/DD/ED/DE para manter a AVL equilibrada.");
+    if (metodo == 3) {
+        tela_caixa(j->saida,"COMPARACAO NO MESMO MAPA","Passos = movimentos; -1 = sem solucao. Tempo em ms (clock).");
+        tela_linha(j->saida,"Metodo        | Passos | Expandidos | Tempo (ms)");
+        for (metodo = 0; metodo < 3; metodo++) {
+            MetricasBusca *m = &resultados[metodo]->metricas;
+            TELA_DIZER(j->saida,"%-13s | %6d | %10ld | %.6f",nomes[metodo],m->comprimento,m->expandidos,m->tempo_ms);
+        }
+        if (!resultados[0]->encontrou) tela_linha(j->saida,"Nenhuma estrategia achou solucao com estas regras e energia.");
+        else {
+            tela_linha(j->saida,"BFS achou o menor caminho valido (cada movimento custa 1).");
+            tela_linha(j->saida,resultados[1]->metricas.comprimento > resultados[0]->metricas.comprimento ?
+                "DFS achou um caminho valido mais longo; nao garante o menor." :
+                "DFS tambem achou caminho valido; aqui nao foi mais longo.");
+        }
+        tela_borda(j->saida);
+    }
+    for (metodo = 0; metodo < 3; metodo++) busca_destruir(resultados[metodo]);
+    grafo_destruir(g); pausar(j);
 }
 
 /* Configuracao com parametros limitados. Semente igual reproduz dados/mapas.

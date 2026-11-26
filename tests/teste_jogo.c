@@ -44,13 +44,13 @@ int main(void)
         "Selos: [1][2][3][4][ ] 4/5", "Porta trancada: falta SEQUENCIA",
         "Movimento desfeito.", "Resposta incorreta", "Chave inserida.",
         "Rotacao simples", "Encontrada.", "Inexistente.",
-        "Fila frente->fim: #1 #2", "podado", "ORDENADA por estados",
+        "vou explorar este estado.", "podado", "ORDENADA por estados",
         "Passo 2: Porta trancada", "Passo 3: Porta trancada",
         "Auditoria reiniciada; selos preservados.", "MODELO DE IAG"
     };
     int achou[15] = {0}, i, retorno, formato = 1;
     char linha[1024];
-    FILE *in = tmpfile(), *out = tmpfile();
+    FILE *in = tmpfile(), *out = tmpfile(), *fixture;
     verificar(in != NULL && out != NULL,"streams do jogo");
     if (in == NULL || out == NULL) {
         if (in != NULL) fclose(in);
@@ -79,6 +79,43 @@ int main(void)
     verificar(sessao("1\nTestador\n", "Fim da entrada", "MENU PRINCIPAL"),"EOF durante login encerra sem autenticar");
     verificar(sessao("", "Fim da entrada", "MENU PRINCIPAL"),"EOF na tela inicial nao libera menu");
     verificar(sessao("2\nVoltar\n a b \n a b \n1\nVOLTAR\n a b \n0\n", "Jogador: Voltar",NULL),"nome Voltar valido e senha preserva espacos externos");
+    verificar(sessao("2\nAuditoria\ndemo2042\ndemo2042\n1\nAuditoria\ndemo2042\n1\n1\nM 1\n0\n0\n",
+        "[RECUSADO] Ordem incompleta:","Selo 1 conquistado"),"criterio incompleto explica recusa sem selo");
+    verificar(sessao("1\nAuditoria\ndemo2042\n1\n1\nM 1\n0\n0\n",
+        "Campo que causou a quebra: secao.",NULL),"recusa identifica campo secao");
+    verificar(sessao("1\nAuditoria\ndemo2042\n1\n1\nM 1\n0\n0\n",
+        "[DICA] O criterio 1 so compara zona.",NULL),"dica explica campos comparados pelo criterio escolhido");
+    verificar(sessao("1\nAuditoria\ndemo2042\n6\n2042\n0\n0\n1\n1\nM 1\nM 4\n0\n",
+        "Neste lote a ordem coincidiu",NULL),"vazio ordenado por criterio incompleto ainda pede criterio 4");
+    verificar(sessao("1\nAuditoria\ndemo2042\n2\n2\n1\n15\n-1\n0\n",
+        "O QUE E O SOLVER",NULL),"solver abre explicando finalidade");
+    verificar(sessao("1\nAuditoria\ndemo2042\n2\n2\n1\n15\n-1\n0\n",
+        "[DESCARTADO] D: Porta trancada: falta SEQUENCIA.",NULL),"narrativa explica porta com mesma validacao");
+    verificar(sessao("1\nAuditoria\ndemo2042\n2\n2\n1\n15\n-1\n0\n",
+        "Na trilha, passo 2: em E pegou SEQUENCIA.",NULL),"solver explica pista efetivamente coletada");
+    verificar(sessao("1\nAuditoria\ndemo2042\n2\n2\n1\n0\n-1\n0\n",
+        "COMPARACAO NO MESMO MAPA","PASSO A PASSO - RELEITURA"),"sem passo a passo ainda compara tres estrategias");
+    verificar(sessao("1\nAuditoria\ndemo2042\n2\n2\n1\n15\n-1\n0\n",
+        "LEGENDA - O QUE OS NUMEROS CONTAM","Evento 16:"),"legenda e previa limitada a quinze eventos");
+    verificar(sessao("1\nAuditoria\ndemo2042\n2\n", "Fim da entrada",NULL),"EOF na pausa de abertura do solver encerra");
+    fixture = fopen("dados/teste_recusa_temporario.csv","w");
+    verificar(fixture != NULL,"cria registros ficticios para recusa de horario");
+    if (fixture != NULL) {
+        fputs("id,zona,secao,opcao,horario,status\nVR-0002,1,1,1,09:00:00,PENDENTE\nVR-0001,1,1,1,08:00:00,PENDENTE\n",fixture);
+        fclose(fixture);
+        verificar(sessao("1\nAuditoria\ndemo2042\n1\n1\nCSV dados/teste_recusa_temporario.csv\nM 2\n0\n0\n",
+            "Ordem incompleta: VR-0002",NULL),"recusa nomeia o registro real antes do par invertido");
+        verificar(sessao("1\nAuditoria\ndemo2042\n1\n1\nCSV dados/teste_recusa_temporario.csv\nM 2\n0\n0\n",
+            "Horarios: 09:00:00 > 08:00:00.",NULL),"recusa mostra horarios reais causadores da quebra");
+    }
+    fixture = fopen("dados/teste_recusa_temporario.csv","w");
+    if (fixture != NULL) {
+        fputs("id,zona,secao,opcao,horario,status\nVR-0002,1,1,1,08:00:00,PENDENTE\nVR-0001,1,1,1,08:00:00,PENDENTE\n",fixture);
+        fclose(fixture);
+        verificar(sessao("1\nAuditoria\ndemo2042\n1\n1\nCSV dados/teste_recusa_temporario.csv\nM 3\n0\n0\n",
+            "Campo que causou a quebra: id.",NULL),"recusa identifica desempate pelo ID");
+    } else verificar(0,"cria registros para recusa de ID");
+    remove("dados/teste_recusa_temporario.csv");
     remove("dados/teste_jogo_usuarios_temporario.txt");
     return concluir("jogo");
 }

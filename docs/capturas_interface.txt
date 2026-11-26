@@ -281,3 +281,106 @@ A entrada digitada nao e ecoada nestes streams redirecionados.
 |                              Ate logo!                               |
 +======================================================================+
 | 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+
+=== MELHORIAS DIDATICAS - SOLVER E AUDITORIA ===
+
+Sessao real Linux; conta ficticia Didatica_demo; arquivo isolado removido.
+Entrada depois do login: 1, 1, M 1, 0, 2, ENTER, 2, 1, 15, -1, ENTER, 0.
+
+=== ABERTURA ===
+
+|                             URNA LOGICA                              |
+| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
+| Jogador: Didatica_demo                                               |
++======================================================================+
+|                           O QUE E O SOLVER                           |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                    O COMPUTADOR INVESTIGA SOZINHO                    |
++======================================================================+
+| Procura um caminho ate F com as mesmas regras do jogador.            |
+| No mapa grande: energia 8; cada passo gasta 1.                       |
+| D exige SEQUENCIA, obtida em E. F exige AUTENTICACAO, de D.          |
+| Estado = local + pistas + energia (nao apenas a letra).              |
+| Estados vistos ficam numa AVL para nao repetir o mesmo trabalho.     |
+| O Solver demonstra as estrategias, mas NAO da selo.                  |
+| Mapa pequeno usa energia 6; procedural tem regras proprias.          |
++======================================================================+
+| Pressione ENTER para continuar                                       |
+
+=== RECUSA ===
+
+| [RECUSADO] Ordem incompleta: VR-0003 (zona 3, secao 7) aparece antes |
+| de VR-0012 (zona 3, secao 6).                                        |
+| Campo que causou a quebra: secao.                                    |
+| [DICA] O criterio 1 so compara zona.                                 |
+| [DICA] Para ganhar o selo use o criterio 4 (zona -> secao -> horario |
+| -> id). Ex.: M 4.                                                    |
+
+=== PREVIA ===
+
++======================================================================+
+|                  PASSO A PASSO - RELEITURA DA BUSCA                  |
++======================================================================+
+| Vamos reler a ordem de expansao e os filhos da arvore real.          |
+| Cada evento explica um estado ou tentativa, nao um passo da trilha.  |
+| Na DFS, os filhos sao reunidos aqui por pai para facilitar a         |
+| leitura.                                                             |
++======================================================================+
+| Evento 1: estou em A | pistas: nenhuma | energia 8.                  |
+| Evento 2: A -> B: vou explorar este estado.                          |
+| Evento 3: A -> C: vou explorar este estado.                          |
+| Evento 4: estou em B | pistas: nenhuma | energia 7.                  |
+| Evento 5: B -> A: vou explorar este estado.                          |
+| Evento 6: [DESCARTADO] D: Porta trancada: falta SEQUENCIA.           |
+| Evento 7: estou em C | pistas: nenhuma | energia 7.                  |
+| Evento 8: C -> A: [DESCARTADO] estado ja visto (AVL).                |
+| Evento 9: [DESCARTADO] D: Porta trancada: falta SEQUENCIA.           |
+| Evento 10: C -> E: vou explorar este estado.                         |
+| Evento 11: estou em A | pistas: nenhuma | energia 6.                 |
+| Evento 12: A -> B: vou explorar este estado.                         |
+| Evento 13: A -> C: vou explorar este estado.                         |
+| Evento 14: estou em E | pistas: SEQUENCIA | energia 6.               |
+| Evento 15: E -> C: vou explorar este estado.                         |
+| Fim da previa (15 eventos). A busca completa ja terminou: 22 estados |
+| expandidos, 43 gerados, 14 repetidos podados.                        |
++======================================================================+
+
+=== PISTAS ===
+
+| Caminho: A -> C -> E -> C -> D -> F                                  |
+| Na trilha, passo 2: em E pegou SEQUENCIA.                            |
+| Na trilha, passo 4: em D pegou AUTENTICACAO.                         |
+| Caminho: A -> B -> A -> C -> E -> C -> D -> F                        |
+| Na trilha, passo 4: em E pegou SEQUENCIA.                            |
+| Na trilha, passo 6: em D pegou AUTENTICACAO.                         |
+| Caminho: A -> B -> A -> C -> E -> C -> D -> F                        |
+| Na trilha, passo 4: em E pegou SEQUENCIA.                            |
+| Na trilha, passo 6: em D pegou AUTENTICACAO.                         |
+
+=== FINAL ===
+
++======================================================================+
+|                  LEGENDA - O QUE OS NUMEROS CONTAM                   |
++======================================================================+
+| Expandidos: estados retirados para examinar, incluindo o objetivo.   |
+| Gerados: estados criados, contando inicio e repetidos.               |
+| Podados: repetidos que a AVL impediu de explorar novamente.          |
+| Fronteira max.: maior fila/pilha; na recursiva, chamadas ativas.     |
+| Altura AVL: numero de niveis da arvore de estados vistos.            |
+| Rotacoes: ajustes EE/DD/ED/DE para manter a AVL equilibrada.         |
++======================================================================+
++======================================================================+
+|                       COMPARACAO NO MESMO MAPA                       |
++======================================================================+
+| Passos = movimentos; -1 = sem solucao. Tempo em ms (clock).          |
++======================================================================+
+| Metodo        | Passos | Expandidos | Tempo (ms)                     |
+| BFS           |      5 |         22 | 0.015000                       |
+| DFS iterativa |      7 |         29 | 0.015000                       |
+| DFS recursiva |      7 |         29 | 0.017000                       |
+| BFS achou o menor caminho valido (cada movimento custa 1).           |
+| DFS achou um caminho valido mais longo; nao garante o menor.         |
++======================================================================+
+| Pressione ENTER para continuar                                       |

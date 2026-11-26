@@ -203,10 +203,13 @@ B/M/Q são Bubble/Merge/Quick. Exemplo: **M 4**.
 Cada sort trabalha sobre uma cópia da mesma entrada, sem aproveitar a saída
 de outro algoritmo. Mostra lote e métricas. A auditoria verifica a chave
 **completa** e a integridade de todos os campos/IDs. Critério incompleto
-recusado indica primeiro par invertido na regra completa (índices base zero).
-Pode coincidir com a ordem completa num lote pequeno; vale a ordem real,
-não apenas o número escolhido. Vazio/um elemento são trivialmente ordenados.
-Selo 1 se passa na auditoria.
+recusado mostra os dois registros reais e o campo que quebrou a ordem:
+zona, seção, horário ou ID. Quando o problema é horário, mostra também os
+dois horários. Por exemplo, VR-0003 (zona 3, seção 7) não pode aparecer
+antes de VR-0012 (zona 3, seção 6). A dica explica o critério utilizado.
+**Somente o critério 4 vale selo**, mesmo quando um critério mais simples
+coincide com a ordem completa (inclusive lote vazio ou de um elemento).
+Para continuar, digite **M 4**. Os algoritmos de ordenação não mudaram.
 
 CSV dados/registros.csv carrega e embaralha com a seed atual. Formato
 estrito separado por vírgula, cabeçalho do exemplo; linhas inválidas/
@@ -344,16 +347,54 @@ permite tentar novamente. Mesma seed sobrescreve relatório anterior.
 
 ### Solver e relatórios
 
-Menu 2: cenário, algoritmo, limite de passos 0..100, profundidade da árvore
-(-1 omite, 0..99 limita). Rastro mostra **fronteira real antes de cada
-expansão**: fila frente→fim, pilha topo→base, ou chamadas ativas raiz→atual.
-Índices #n ligam rastro e árvore real com estados/pais/podas.
-Limite interrompe somente a impressão, não a busca.
+**O que é o Solver?** É o computador procurando sozinho um caminho válido.
+Usa as mesmas regras do jogador: no mapa grande começa com energia **8**,
+gasta **1 por movimento**, pega SEQUÊNCIA em **E** para entrar em **D** e
+pega AUTENTICAÇÃO em **D** para entrar em **F**. **Não dá selo.**
+Um **estado** reúne local, pistas e energia. A AVL guarda estados já vistos
+para evitar trabalho repetido: voltar a C com outra pista é outro estado.
+
+1. Escolha **2) Solver** e leia **O QUE E O SOLVER**. Pressione ENTER.
+2. Para reproduzir o jogo, escolha **2) Grande**. O mapa pequeno começa
+   com energia 6; os procedurais têm locais, destino e energia próprios.
+3. Escolha a estratégia que quer ver em detalhes: **1) BFS** olha primeiro
+   tudo a um passo, depois a dois; como todo passo custa 1, encontra o menor
+   caminho válido. **2) DFS** segue um ramo até o fim e volta se precisar.
+   **3) DFS recursiva** faz a mesma ideia usando chamadas e retornos de função.
+4. Digite **15** para ver os primeiros eventos em linguagem simples ou
+   **0** para pular essa prévia. Valores 1..100 continuam aceitos, mas o texto
+   natural fica limitado a 15 eventos. **Não é o total de passos do caminho.**
+5. Em árvore, **-1** não imprime; **0..99** limita a profundidade mostrada.
+6. Veja o caminho com setas, onde coletou cada pista, a legenda e a tabela
+   das **três estratégias no mesmo mapa**. Pressione ENTER para voltar.
+
+O passo a passo é uma **releitura da árvore real após a busca**, não uma
+animação em tempo real. Segue a ordem de expansão, reunindo as tentativas
+por pai (na DFS, ramos podem ter sido percorridos antes dos irmãos).
+Filhos repetidos são identificados pela marca real de poda da AVL;
+bloqueios consultam `movimento_valido`, a mesma função do jogador e solver.
+Depois de 15 eventos, o resumo informa os totais da busca completa.
+
+**Como ler a legenda:** expandidos são estados examinados; gerados incluem
+início e repetidos; podados são os repetidos dispensados pela AVL. Fronteira
+máxima é a maior fila/pilha (ou chamadas simultâneas na recursiva). Altura e
+rotações mostram como a árvore AVL se manteve equilibrada. Os tempos medem
+a busca com `clock()`, sem a impressão posterior da narrativa.
+
+No mapa grande, BFS encontra **A -> C -> E -> C -> D -> F**, com cinco
+movimentos: coleta SEQUÊNCIA no segundo e AUTENTICAÇÃO no quarto. As duas
+DFS encontram aqui um caminho válido de sete movimentos; não garantem o
+menor caminho. A conclusão exibida usa os resultados reais do mapa escolhido.
+Capturas reais da abertura, prévia, pistas, legenda/tabela e recusa da Fase 1:
+[docs/capturas_interface.txt](docs/capturas_interface.txt), seção final.
+
+A API técnica `busca_executar_passos` continua disponível para estudar a
+fila/pilha/chamadas reais, sem alterações nos algoritmos ou seus testes.
 
 Menu 4: 1 benchmark de ordenação, 2 comparativo, 3 salvar completo.
 Escolha R=1..20 e critério tempo/estados. Fase 5 usa R=3.
 Salvar sem trilha anterior indica inconsistente, não inventa resultado.
-Tempo com rastro inclui E/S e não deve ser comparado com benchmark sem rastro.
+Tempo da API técnica com rastro inclui E/S; não compare com busca sem rastro.
 Menu 5 exibe registro IAG, com aviso se ausente.
 
 ### Solução de teste (spoiler)
@@ -655,7 +696,7 @@ tmpfile, fread e streams simulados são C padrão, sem dependência de terminal.
 | busca | ordem manual conhecida, BFS mínimo, duas DFS válidas, sem expansão repetida, impossível, caminho/árvore |
 | usuario | arquivo ausente/vazio/inválido, cadastro, nomes, confirmação, duplicidade sem caixa, hash/sal, logins, persistência, crescimento, falha de escrita |
 | relatorio | 9 sorts auditados, 12 buscas, ambos critérios ordenados, consistência, IAG presente/ausente/longa/inválida, parâmetros |
-| jogo | comandos reais em streams, quatro selos persistidos, ASCII/72 colunas, três erros encerram, EOF no login/cadastro, nome Voltar/senha com espaços, reinício, inválidas, AVL, solver/árvore, erros da fase 5 |
+| jogo | comandos reais, quatro selos persistidos, ASCII/72 colunas, login/EOF, critérios e recusas reais (seção/horário/ID), lote vazio, Solver narrado/limite/legenda/pistas/comparativo, reinício, AVL e erros da fase 5 |
 | integracao | mesma API manual/solver, A C E C D F, portas/pistas/energia, desfazer, reinício, rastro real, EOF em todos os níveis |
 | dados/demo_completa.txt | cinco fases por menus, relatório salvo, final 5/5 |
 
@@ -665,7 +706,7 @@ Comando final executado na ordem solicitada:
 make clean && make test && make sanitize && make demo
 ```
 
-**make test**, saída real depois de integrar o login:
+**make test**, saída real depois das melhorias didáticas:
 
 ```text
 Resultado aleatorio: 7 OK, 0 FALHA
@@ -681,7 +722,7 @@ Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
 Resultado usuario: 20 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
-Resultado jogo: 25 OK, 0 FALHA
+Resultado jogo: 39 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
 ```
 
@@ -701,15 +742,15 @@ Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
 Resultado usuario: 20 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
-Resultado jogo: 25 OK, 0 FALHA
+Resultado jogo: 39 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
 ```
 
 **Zero warnings GCC e zero diagnósticos ASan/UBSan.** Sanitizadores usam
 -fsanitize=address,undefined -fno-omit-frame-pointer, link -no-pie no Linux.
-O redesenho também passou a cadeia completa antes de integrar o login.
-Depois do último ajuste de código, a cadeia foi repetida com os resultados
-acima; em seguida houve apenas documentação, infraestrutura e empacotamento.
+A cadeia completa foi executada após o último ajuste didático no código
+do Solver e da auditoria; em seguida houve apenas capturas textuais reais,
+documentação e empacotamento.
 
 Última tela real de `make demo`:
 
@@ -875,7 +916,7 @@ devcontainer e resultados/ vazia. Nenhuma conta cadastrada acompanha a entrega.
 Relatórios são recriados ao jogar a demo ou pelo menu 4. Saídas e métricas
 úteis estão neste README, sem depender de logs externos.
 
-O projeto possui um commit Git local único, sem push. `.gitignore` exclui
+O projeto possui histórico Git local, sem push. `.gitignore` exclui
 binários, objetos, relatórios, logs de verificação e contas locais.
 Para abrir no VS Code com Dev Containers, use **Reopen in Container**;
 `.devcontainer/devcontainer.json` seleciona uma imagem C++ com GCC e Make,
