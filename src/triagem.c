@@ -319,11 +319,11 @@ int triagem_sugerir(const Triagem *t, AcaoTriagem *acao, int *item, char *buf, s
 {
     const AcaoTriagem candidatas[] = {RECUPERAR,ACEITAR,DESCARTAR,GUARDAR,DESFAZER};
     const char *textos[] = {
-        "Topo E%d e a proxima evidencia: RECUPERAR E%d.",
-        "E%d esta na frente e e a proxima: ACEITAR E%d.",
-        "E%d nao faz parte do alvo: DESCARTAR E%d.",
-        "E%d nao e a proxima; ha vaga na pilha: GUARDAR E%d.",
-        "Sem progresso local: DESFAZER volta a ultima acao."
+        "Opcao 3: PILHA -> LISTA (E%d e a que falta).",
+        "Opcao 1: FILA -> LISTA (E%d e a que falta).",
+        "Opcao 4: FILA -> LIXEIRA (E%d nao pertence ao alvo).",
+        "Opcao 2: FILA -> PILHA (guarde E%d para depois).",
+        "Opcao 5: DESFAZER a ultima jogada; nenhum movimento avanca."
     };
     int i, frente = 0, topo = 0;
     if (t == NULL) { mensagem(buf,cap,"Triagem invalida."); return 0; }
@@ -334,11 +334,26 @@ int triagem_sugerir(const Triagem *t, AcaoTriagem *acao, int *item, char *buf, s
         if (triagem_pode(t,candidatas[i],valor,NULL,0)) {
             if (acao != NULL) *acao = candidatas[i];
             if (item != NULL) *item = valor;
-            if (buf != NULL && cap > 0) snprintf(buf,cap,textos[i],valor,valor);
+            if (buf != NULL && cap > 0) snprintf(buf,cap,textos[i],valor);
             return 1;
         }
     }
     mensagem(buf,cap,"Sem acao disponivel: R reinicia a tentativa."); return 0;
+}
+
+/* Le as pontas e o proximo alvo de t; saidas opcionais recebem 0 se ausentes.
+   Sem retorno nem alteracao de t; O(1), usado pelo menu automatico. */
+void triagem_consultar(const Triagem *t, int *frente, int *topo, int *proxima)
+{
+    int f = 0, p = 0, a = 0;
+    if (t != NULL) {
+        size_t aceitos = lista_tamanho(t->custodia);
+        fila_frente(t->entrada,&f); pilha_topo(t->temporaria,&p);
+        if (aceitos < (size_t)t->n) a = t->alvo[aceitos];
+    }
+    if (frente != NULL) *frente = f;
+    if (topo != NULL) *topo = p;
+    if (proxima != NULL) *proxima = a;
 }
 
 /* Acrescenta item a buffer de 128 bytes (listas tem ate 6 itens).
@@ -358,6 +373,9 @@ void triagem_imprimir(const Triagem *t, FILE *saida)
     char b[256], item[32], proxima[16], f[16], p[16], dica[256];
     if (t == NULL || saida == NULL) return;
     tela_borda(saida); tela_titulo(saida,"MESA DE TRIAGEM"); tela_borda(saida);
+    tela_linha(saida,"[FILA] --1--> [LISTA] <--3-- [PILHA]");
+    tela_linha(saida,"   |--2------------------> [PILHA]");
+    tela_linha(saida,"   |--4--> [LIXEIRA]         5 = DESFAZER");
     strcpy(b,"FILA / ENTRADA >> ");
     for (i = 0; i < fila_tamanho(t->entrada); i++) {
         fila_consultar(t->entrada,i,&valor);
@@ -374,7 +392,7 @@ void triagem_imprimir(const Triagem *t, FILE *saida)
     }
     if (pilha_vazia(t->temporaria)) tela_linha(saida,"       |  -   | <- VAZIA");
     tela_linha(saida,"       +------+");
-    strcpy(b,"CUSTODIA: ");
+    strcpy(b,"LISTA:    ");
     for (i = 0; i < (size_t)t->n; i++) {
         if (i > 0) strcat(b,"->");
         if (i < lista_tamanho(t->custodia)) snprintf(item,sizeof item,"[E%d]",t->alvo[i]);
@@ -387,8 +405,8 @@ void triagem_imprimir(const Triagem *t, FILE *saida)
         snprintf(item,sizeof item,"%s[E%d]",i ? "->" : "",t->alvo[i]); strcat(b,item);
     }
     tela_linha(saida,b);
-    tela_linha(saida,"LIXEIRA / ARQUIVO MORTO: +--------------------------+");
-    strcpy(b,"MORTO:");
+    tela_linha(saida,"LIXEIRA:                +--------------------------+");
+    strcpy(b,"LIXEIRA:");
     lista_percorrer(t->morto,imprimir_item,b); tela_linha(saida,b);
     tela_linha(saida,"                        +--------------------------+");
     snprintf(b,sizeof b,"ACOES   para desfazer : %lu",(unsigned long)pilha_tamanho(t->historico));

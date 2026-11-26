@@ -26,6 +26,11 @@ int triagem_concluida(const Triagem *t);
 int triagem_impasse(const Triagem *t);
 /* Imprime fila, pilha, custodia, morto, historico e proximo alvo. O(6+h). */
 void triagem_imprimir(const Triagem *t, FILE *saida);
+/* Consulta frente/topo/proxima para a interface, sem mover estruturas.
+   Saidas opcionais: frente/topo=0 se vazios; proxima=0 se concluido.
+   Triagem NULL zera todas as saidas fornecidas.
+   Sem retorno; O(1), memoria constante. */
+void triagem_consultar(const Triagem *t, int *frente, int *topo, int *proxima);
 /* Calcula dica local consultando triagem_pode, nao uma solucao fixa.
    Grava acao/item opcionais e texto em buf/cap; 1 sugestao valida,
    0 concluida/NULL/sem acao. Nao muda t; O(6), memoria constante. */

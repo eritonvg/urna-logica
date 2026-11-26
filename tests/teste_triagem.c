@@ -84,6 +84,12 @@ int main(void)
     int i, ok = 1;
     verificar(t != NULL, "cria custodia com alvo como dado");
     if (t == NULL) return concluir("triagem");
+    { int frente, topo, proxima;
+      long antes = triagem_chave(t);
+      triagem_consultar(t,&frente,&topo,&proxima);
+      verificar(frente == 1 && topo == 0 && proxima == 2,"consulta inicial para menu automatico");
+      triagem_consultar(t,NULL,NULL,NULL);
+      verificar(triagem_chave(t) == antes,"consultar ponteiros opcionais nao altera estado"); }
     { AcaoTriagem a; int item;
       capturar(t,estados[0]);
       verificar(triagem_sugerir(t,&a,&item,motivo,sizeof motivo) && a == GUARDAR && item == 1 &&
@@ -109,8 +115,11 @@ int main(void)
             !capturar(t, estados[i+1])) ok = 0;
     }
     verificar(ok && triagem_concluida(t) && !triagem_impasse(t), "solucao da secao 2 conclui");
-    verificar(strstr(estados[7], "CUSTODIA: [E2]->[E4]->[E1]->[E6]") != NULL &&
-              strstr(estados[7], "MORTO: <E3> <E5>") != NULL, "custodia e arquivo morto corretos");
+    verificar(strstr(estados[7], "LISTA:    [E2]->[E4]->[E1]->[E6]") != NULL &&
+              strstr(estados[7], "LIXEIRA: <E3> <E5>") != NULL, "custodia e arquivo morto corretos");
+    { int frente, topo, proxima;
+      triagem_consultar(t,&frente,&topo,&proxima);
+      verificar(frente == 0 && topo == 0 && proxima == 0,"consulta estruturas vazias e alvo concluido"); }
     verificar(!triagem_sugerir(t,NULL,NULL,motivo,sizeof motivo) && strstr(motivo,"Corrente completa") != NULL,
               "dica em triagem concluida nao recomenda acao");
     for (i = 6; i >= 0; i--) {
@@ -125,6 +134,9 @@ int main(void)
       t = triagem_criar(outro, 6); }
     verificar(t != NULL, "cria alvo alternativo");
     if (t != NULL) {
+        int proxima;
+        triagem_consultar(t,NULL,NULL,&proxima);
+        verificar(proxima == 4,"consulta usa alvo alternativo sem sequencia fixa");
         for (i = 1; i <= 3; i++) verificar(triagem_fazer(t, GUARDAR, i, motivo, sizeof motivo),
                                           "preenche pilha temporaria");
         recusar(t, GUARDAR, 4, "GUARDAR com limite 3");
@@ -151,10 +163,16 @@ int main(void)
     t = triagem_criar(NULL, 0);
     verificar(t != NULL && triagem_concluida(t), "alvo vazio concluido");
     verificar(!triagem_sugerir(t,NULL,NULL,NULL,0),"dica aceita alvo vazio e buffer ausente");
+    { int proxima = -1;
+      triagem_consultar(t,NULL,NULL,&proxima);
+      verificar(proxima == 0,"consulta aceita alvo vazio"); }
     triagem_destruir(t); triagem_destruir(NULL);
     verificar(!triagem_sugerir(NULL,NULL,NULL,motivo,sizeof motivo) && strstr(motivo,"invalida") != NULL,
               "dica NULL devolve motivo sem falhar");
     verificar(!triagem_pode(NULL, VER, 0, motivo, sizeof motivo), "triagem NULL recusada");
+    { int frente = -1, topo = -1, proxima = -1;
+      triagem_consultar(NULL,&frente,&topo,&proxima);
+      verificar(frente == 0 && topo == 0 && proxima == 0,"consulta NULL zera saidas sem falhar"); }
     testar_solver();
     return concluir("triagem");
 }

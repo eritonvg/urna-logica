@@ -265,7 +265,7 @@ static void abertura(Jogo *j, int fase)
     };
     static const char *historias[] = {
         "Os registros de Veridia perderam a ordem.\nVamos organizar uma copia, sem perder os originais.",
-        "As evidencias chegaram fora da ordem de verificacao.\nVoce decide o que aceitar, guardar ou descartar.",
+        "As evidencias chegaram fora da ordem de verificacao.\nEscolha de onde tirar e para onde mover cada uma.",
         "Uma trilha liga os arquivos da cidade.\nAlgumas portas so abrem depois de encontrar uma pista.",
         "O cofre precisa reconhecer uma situacao ja examinada.\nO lugar sozinho nao conta toda a historia.",
         "Chegou a hora de reunir suas descobertas.\nConfira a trilha antes de abrir o Cofre de Verificacao."
@@ -279,14 +279,14 @@ static void abertura(Jogo *j, int fase)
     };
     static const char *passos[] = {
         "1) Veja os registros na tabela.\n2) Escolha um metodo e o criterio. Para comecar, digite M 4.\n3) Leia a auditoria: se estiver tudo certo, voce ganha um selo.",
-        "1) Olhe o primeiro item da FILA e o proximo alvo.\n2) Digite a acao e o item: por exemplo GUARDAR E1 ou 3 E1.\n3) Leia o resultado e veja como as estruturas mudaram.",
+        "1) Veja qual evidencia falta na LISTA e a frente da FILA.\n2) Digite so o numero do movimento. Nao precisa digitar E1.\n3) O item e escolhido sozinho: frente da FILA ou topo da PILHA.",
         "1) Procure seu local marcado com *. Veja os vizinhos abaixo.\n2) Digite uma letra, por exemplo C (ou 3 para C).\n3) Reuna pistas para abrir portas. Cada movimento custa 1.",
         "1) Compare local, pistas e energia dos dois estados.\n2) Digite D para diferentes ou I para iguais.\n3) Experimente inserir/buscar chaves. Digite FIM para concluir.",
         "1) Use ANTERIOR ou digite sua trilha, incluindo A e F.\n2) Confira a validacao e a comparacao com as buscas.\n3) O relatorio sera salvo e o quinto selo abrira o cofre."
     };
     static const char *comandos[] = {
         "1 / B criterio -> Bubble. Exemplo: B 4 ou 1 4.\n2 / M criterio -> Merge. Exemplo: M 4 ou 2 4.\n3 / Q criterio -> Quick. Exemplo: Q 4 ou 3 4.\n4 / COMPARAR criterio -> testar os tres. Ex.: COMPARAR 4.\nCSV caminho -> carregar arquivo. Ex.: CSV dados/registros.csv.\nCriterios: 1 zona; 2 +secao; 3 +horario; 4 +id.",
-        "1 / VER -> mostra as estruturas sem mudar nada.\n2 / ACEITAR E<n> -> frente da FILA para a LISTA de custodia.\n3 / GUARDAR E<n> -> frente da FILA para a PILHA (ate 3).\n4 / RECUPERAR E<n> -> topo da PILHA para a LISTA.\n5 / DESCARTAR E<n> -> frente da FILA para arquivo morto.\n6 / DESFAZER -> volta uma acao. Ex.: 6 ou DESFAZER.\nInforme o item nas acoes 2 a 5. Ex.: 2 E2 ou ACEITAR E2.",
+        "1 = FILA -> LISTA; 2 = FILA -> PILHA; 3 = PILHA -> LISTA.\n4 = FILA -> LIXEIRA; 5 = DESFAZER; 6 = AJUDA.\nPor texto: MOVER FILA LISTA, MOVER FILA PILHA,\nMOVER PILHA LISTA, MOVER FILA LIXEIRA ou DESFAZER.\nExemplo: digite 2 ou MOVER FILA PILHA, sem informar a evidencia.",
         "A..H / 1..8 -> ir ao local: 1=A, 2=B, 3=C, ate 8=H.\nDESFAZER -> recupera local, pistas e energia anteriores.\nUma porta [S] exige SEQUENCIA; [A] exige AUTENTICACAO.",
         "D / 1 -> diferentes; I / 2 -> iguais (nas perguntas).\nNo laboratorio: I chave / 1 chave -> inserir. Ex.: I 10.\nB chave / 2 chave -> buscar. Ex.: B 20.\nFIM / 3 -> concluir depois de acertar as perguntas.",
         "ANTERIOR / 1 -> usar a ultima trilha concluida da fase 3.\nLetras separadas -> validar a sua trilha completa.\nORDEM 1 -> ordenar comparativo por tempo.\nORDEM 2 -> ordenar por estados explorados."
@@ -305,17 +305,16 @@ static void abertura(Jogo *j, int fase)
             "[E2] -> [E4] -> [E1] -> [E6]\n"
             "Preencha da esquerda para a direita. E3 e E5 ficam fora.");
         tela_caixa(j->saida,"REGRAS DA MESA - UMA ACAO POR VEZ",
-            "1 VER       | consulta sem mover; requer fila nao vazia.\n"
-            "2 ACEITAR   | frente da fila -> lista; deve ser o proximo alvo.\n"
-            "3 GUARDAR   | frente da fila -> topo; precisa de vaga (max. 3).\n"
-            "4 RECUPERAR | topo -> lista; deve ser o proximo alvo.\n"
-            "5 DESCARTAR | frente -> lixeira; somente item fora do alvo.\n"
-            "6 DESFAZER  | reverte a ultima acao; requer historico.\n"
-            "Nas acoes 2 a 5 informe E<n>. Nunca escolha um item do meio.");
+            "FILA -> LISTA: so se for a proxima evidencia do alvo.\n"
+            "FILA -> PILHA: precisa de vaga; cabem no maximo 3 itens.\n"
+            "PILHA -> LISTA: so se o topo for a proxima evidencia do alvo.\n"
+            "FILA -> LIXEIRA: somente evidencia que nao pertence ao alvo.\n"
+            "DESFAZER: volta a ultima jogada; precisa haver uma jogada.\n"
+            "6 = AJUDA; R reinicia; 0 volta. So frente da FILA/topo da PILHA.");
         tela_caixa(j->saida,"EXEMPLO RESOLVIDO - SO O COMECO",
-            "1) GUARDAR E1: queremos E2, mas E1 esta na frente da fila.\n"
-            "2) ACEITAR E2: agora a frente coincide com o proximo alvo.\n"
-            "3) DESCARTAR E3: nao pertence ao alvo e libera a frente.\n"
+            "Digite 2: FILA -> PILHA (E1); precisamos de E2 primeiro.\n"
+            "Digite 1: FILA -> LISTA (E2); e a evidencia que falta.\n"
+            "Digite 4: FILA -> LIXEIRA (E3); nao pertence ao alvo.\n"
             "Agora e com voce: leia a proxima evidencia e a dica da mesa.");
     }
     if (fase >= 4) tela_caixa(j->saida,"PAINEL DE INVESTIGACAO",
@@ -444,46 +443,138 @@ static void fase1(Jogo *j)
     lote_destruir(l);
 }
 
+/* Nome visivel da origem/destino para acao; retorno estatico, O(1).
+   VER so permanece como alias antigo, nao aparece no menu. */
+static const char *nome_movimento(AcaoTriagem acao)
+{
+    const char *nomes[] = {"CONSULTAR PAINEL","FILA -> LISTA","FILA -> PILHA",
+        "PILHA -> LISTA","FILA -> LIXEIRA","DESFAZER"};
+    return acao >= VER && acao <= DESFAZER ? nomes[acao] : "MOVIMENTO";
+}
+
+/* Converte comando mutavel s em acao/item, consultando t sem alterar estado.
+   Numeros e MOVER preenchem item automaticamente; aliases aceitam ID opcional.
+   Retorna 1 comando reconhecido/0 sintaxe invalida; O(tamanho de s). */
+static int ler_movimento(char *s, const Triagem *t, AcaoTriagem *acao, int *item)
+{
+    const AcaoTriagem numeros[] = {ACEITAR,GUARDAR,RECUPERAR,DESCARTAR,DESFAZER};
+    const char *aliases[] = {"VER","ACEITAR","GUARDAR","RECUPERAR","DESCARTAR","DESFAZER"};
+    char *arg = argumento(s);
+    int i, frente, topo;
+    triagem_consultar(t,&frente,&topo,NULL);
+    if (s[0] >= '1' && s[0] <= '5' && s[1] == '\0') {
+        if (*arg) return 0;
+        *acao = numeros[s[0]-'1'];
+    } else if (igual(s,"MOVER")) {
+        char *destino = argumento(arg), *resto = argumento(destino);
+        if (*resto) return 0;
+        if (igual(arg,"FILA") && igual(destino,"LISTA")) *acao = ACEITAR;
+        else if (igual(arg,"FILA") && igual(destino,"PILHA")) *acao = GUARDAR;
+        else if (igual(arg,"PILHA") && igual(destino,"LISTA")) *acao = RECUPERAR;
+        else if (igual(arg,"FILA") && igual(destino,"LIXEIRA")) *acao = DESCARTAR;
+        else return 0;
+        arg = resto;
+    } else {
+        for (i = 0; i < 6 && !igual(s,aliases[i]); i++) { }
+        if (i == 6) return 0;
+        *acao = (AcaoTriagem)i;
+    }
+    *item = *acao == RECUPERAR ? topo : frente;
+    if (*acao == VER || *acao == DESFAZER) { *item = 0; return *arg == '\0'; }
+    if (*arg) {
+        if (*arg == 'e' || *arg == 'E') arg++;
+        return inteiro(arg,1,6,item);
+    }
+    return 1;
+}
+
+/* Mostra menu em j com itens atuais de t; nenhum efeito nas estruturas.
+   Sem retorno, O(1); destinos vazios sao rotulados sem fabricar um E0. */
+static void menu_movimentos(Jogo *j, const Triagem *t)
+{
+    int frente, topo;
+    char f[32], p[32];
+    triagem_consultar(t,&frente,&topo,NULL);
+    if (frente) snprintf(f,sizeof f,"move E%d",frente); else strcpy(f,"fila vazia");
+    if (topo) snprintf(p,sizeof p,"move E%d",topo); else strcpy(p,"pilha vazia");
+    tela_borda(j->saida); tela_titulo(j->saida,"ESCOLHA UM MOVIMENTO - SO O NUMERO"); tela_borda(j->saida);
+    TELA_DIZER(j->saida,"1) FILA  -> LISTA   (%s)",f);
+    TELA_DIZER(j->saida,"2) FILA  -> PILHA   (%s)",f);
+    TELA_DIZER(j->saida,"3) PILHA -> LISTA   (%s)",p);
+    TELA_DIZER(j->saida,"4) FILA  -> LIXEIRA (%s)",f);
+    tela_linha(j->saida,"5) DESFAZER ultima jogada");
+    tela_linha(j->saida,"6) AJUDA / R reinicia / 0 volta");
+    tela_linha(j->saida,"> ");
+}
+
+/* Traduz resultado ja produzido pelas regras, sem autorizar movimentos.
+   j recebe mensagem; t e somente consultado. Sem retorno, O(texto+6). */
+static void resultado_movimento(Jogo *j, const Triagem *t, AcaoTriagem acao,
+                               int item, int ok, const char *motivo)
+{
+    char texto[256], dica[256];
+    int frente, topo, proxima;
+    triagem_consultar(t,&frente,&topo,&proxima);
+    if (ok) {
+        if (acao == DESFAZER) strcpy(texto,"Ultima jogada desfeita.");
+        else if (acao == VER) strcpy(texto,"Painel consultado; nada foi movido.");
+        else snprintf(texto,sizeof texto,"%s (E%d).",nome_movimento(acao),item);
+    } else if (acao == RECUPERAR && !topo) strcpy(texto,"PILHA -> LISTA: pilha vazia; nenhum item para mover.");
+    else if (acao >= ACEITAR && acao <= DESCARTAR && acao != RECUPERAR && !frente)
+        strcpy(texto,"FILA vazia; nenhum item para mover. Leia a dica abaixo.");
+    else if (strstr(motivo,"nao e a proxima evidencia") != NULL)
+        snprintf(texto,sizeof texto,"E%d nao pode ir para a LISTA agora: a proxima que falta e E%d.",item,proxima);
+    else if (strstr(motivo,"Item do alvo") != NULL)
+        snprintf(texto,sizeof texto,"FILA -> LIXEIRA: E%d pertence ao alvo e nao pode ir para a LIXEIRA.",item);
+    else if (strstr(motivo,"cheia") != NULL)
+        strcpy(texto,"FILA -> PILHA: a PILHA esta cheia (limite 3). Leia a dica abaixo.");
+    else if (strstr(motivo,"frente/topo") != NULL)
+        snprintf(texto,sizeof texto,"%s: E%d nao esta na frente/topo. Use so o numero para escolher automaticamente.",nome_movimento(acao),item);
+    else snprintf(texto,sizeof texto,"%s",motivo);
+    feedback(j,ok,texto);
+    if (!ok) {
+        triagem_sugerir(t,NULL,NULL,dica,sizeof dica);
+        TELA_DIZER(j->saida,"[DICA] %s",dica);
+    }
+}
+
 /* Fase2: delega validacao/execucao a triagem, sem hard-code de jogadas.
    Alvo e dado. Custo por comando O(h*6), memoria O(h). */
 static void fase2(Jogo *j)
 {
     const int alvo[] = {2,4,1,6};
-    const char *nomes[] = {"VER","ACEITAR","GUARDAR","RECUPERAR","DESCARTAR","DESFAZER"};
     Triagem *t = triagem_criar(alvo,4);
     char s[512], motivo[180];
     if (t == NULL) { TELA_DIZER(j->saida,"[RECUSADO] Falha ao criar triagem.\n"); return; }
     abertura(j,2);
     while (!j->fim) {
-        int a, item = 0;
-        char *arg;
-        topo(j,"FASE 2 - Organizar evidencias, sem descartar um item do alvo.");
+        int item = 0, ok;
+        AcaoTriagem acao;
+        topo(j,"FASE 2 - Mover entre FILA, PILHA, LISTA e LIXEIRA.");
         triagem_imprimir(t,j->saida);
-        TELA_DIZER(j->saida,"VER; ACEITAR/GUARDAR/RECUPERAR/DESCARTAR E<n>; DESFAZER; R; AJUDA; 0\n> ");
+        menu_movimentos(j,t);
         if (!ler(j,s,sizeof s) || (igual(s,"0") || igual(s,"VOLTAR"))) break;
-        if (igual(s,"AJUDA")) {
+        if (igual(s,"AJUDA") || igual(s,"6")) {
             triagem_sugerir(t,NULL,NULL,motivo,sizeof motivo);
             TELA_DIZER(j->saida,"[DICA] %s",motivo);
-            TELA_DIZER(j->saida,"[DICA] Fila sai pela frente; pilha so pelo topo (limite 3).\n"
-                    "ACEITAR move frente para custodia. RECUPERAR move topo para custodia.\n"
-                    "Guarde temporariamente os itens necessarios fora de ordem. DESFAZER reverte.\n"); continue;
+            tela_caixa(j->saida,"REGRA DE BOLSO - LEIA NESTA ORDEM",
+                "1. PILHA -> LISTA (opcao 3) se o topo for a que falta.\n"
+                "2. FILA -> LISTA (opcao 1) se a frente for a que falta.\n"
+                "3. FILA -> LIXEIRA (opcao 4) se nao pertencer ao alvo.\n"
+                "4. Senao FILA -> PILHA (opcao 2), se houver vaga.\n"
+                "Sem movimento permitido? DESFAZER (5) ou R para reiniciar."); continue;
         }
         if (igual(s,"R")) {
             Triagem *novo = triagem_criar(alvo,4);
-            if (novo != NULL) { triagem_destruir(t); t = novo; }
+            if (novo != NULL) { triagem_destruir(t); t = novo; feedback(j,1,"Mesa reiniciada; movimentos voltaram ao inicio."); }
             else TELA_DIZER(j->saida,"[RECUSADO] Falha ao reiniciar.\n");
             continue;
         }
-        arg = argumento(s);
-        for (a = 0; a < 6 && !igual(s,nomes[a]) && !(s[0] == '1'+a && s[1] == '\0'); a++) { }
-        if (*arg == 'E' || *arg == 'e') arg++;
-        if (a == 6 || ((a == VER || a == DESFAZER) ? *arg != '\0' : !inteiro(arg,1,6,&item))) {
-            TELA_DIZER(j->saida,"[RECUSADO] Comando/item invalido. Ex.: GUARDAR E1.\n"); continue;
+        if (!ler_movimento(s,t,&acao,&item)) {
+            feedback(j,0,"Comando invalido. Digite so 1..6 ou MOVER FILA PILHA. R reinicia; 0 volta."); continue;
         }
-        if (!triagem_fazer(t,(AcaoTriagem)a,item,motivo,sizeof motivo)) {
-            feedback(j,0,motivo);
-            tela_linha(j->saida,"[DICA] Confira frente/topo e siga a sugestao calculada abaixo.");
-        } else feedback(j,1,motivo);
+        ok = triagem_fazer(t,acao,item,motivo,sizeof motivo);
+        resultado_movimento(j,t,acao,item,ok,motivo);
         if (triagem_concluida(t)) { triagem_imprimir(t,j->saida); selo(j,2); break; }
         if (triagem_impasse(t)) TELA_DIZER(j->saida,"Impasse: use DESFAZER ou R.\n");
     }
@@ -929,10 +1020,9 @@ static int solver_f1(Jogo *j, int detalhar)
 static int solver_f2(Jogo *j, int detalhar)
 {
     const int alvo[] = {2,4,1,6};
-    const char *nomes[] = {"VER","ACEITAR","GUARDAR","RECUPERAR","DESCARTAR"};
-    const char *porques[] = {"", "a frente e o proximo alvo da custodia",
-        "ha vaga: guardar libera a frente sem perder a evidencia",
-        "o topo e o proximo alvo da custodia", "a frente nao pertence ao alvo"};
+    const char *porques[] = {"", "a frente e o proximo alvo da LISTA",
+        "ha vaga: FILA -> PILHA libera a frente sem perder a evidencia",
+        "o topo e o proximo alvo da LISTA", "a frente nao pertence ao alvo"};
     Triagem *t = triagem_criar(alvo,4);
     SolucaoTriagem r;
     int i, ok;
@@ -940,7 +1030,7 @@ static int solver_f2(Jogo *j, int detalhar)
         "Vou testar movimentos permitidos, por camadas de numero de acoes.\n"
         "A fila propria organiza a busca; a AVL evita configuracoes repetidas.\n"
         "Nao ha receita fixa: cada transicao consulta a regra do modo manual.\n"
-        "VER e DESFAZER nao entram na busca. Cada transferencia custa 1.");
+        "A busca so usa os quatro movimentos entre areas, sem desfazer.");
     if (t == NULL || !triagem_resolver(t,&r)) {
         triagem_destruir(t); feedback(j,0,"Falha de memoria/argumento na BFS da triagem."); return 0;
     }
@@ -950,13 +1040,13 @@ static int solver_f2(Jogo *j, int detalhar)
     ok = r.encontrou;
     if (detalhar) triagem_imprimir(t,j->saida);
     for (i = 0; ok && i < r.n; i++) {
-        if (detalhar) TELA_DIZER(j->saida,"Replay F2 passo %d: %s E%d; %s.",
-            i+1,nomes[r.acoes[i]],r.itens[i],porques[r.acoes[i]]);
+        if (detalhar) TELA_DIZER(j->saida,"Passo %d: %s (E%d); %s.",
+            i+1,nome_movimento(r.acoes[i]),r.itens[i],porques[r.acoes[i]]);
         ok = triagem_pode(t,r.acoes[i],r.itens[i],NULL,0) && triagem_fazer(t,r.acoes[i],r.itens[i],NULL,0);
         if (detalhar && ok) triagem_imprimir(t,j->saida);
     }
     ok = ok && triagem_concluida(t);
-    feedback(j,ok,ok ? "Replay aprovado pela validacao manual; custodia completa." : "Sem solucao ou replay recusado.");
+    feedback(j,ok,ok ? "Replay aprovado pela validacao manual; LISTA completa." : "Sem solucao ou replay recusado.");
     triagem_destruir(t); return ok;
 }
 
@@ -1144,8 +1234,8 @@ static void instrucoes(Jogo *j)
         "2) Digite M 4: o programa organiza e confere os registros.\n"
         "3) Ao ganhar um selo, aperte ENTER e escolha a proxima fase.");
     tela_caixa(j->saida,"UM PASSO DE CADA VEZ",
-        "Fase 2: olhe a frente da FILA. Aceite o proximo alvo ou guarde.\n"
-        "Exemplo de comando: GUARDAR E1. DESFAZER corrige uma tentativa.\n"
+        "Fase 2: compare a frente da FILA e o proximo alvo da LISTA.\n"
+        "Fase 2: digite 2 para FILA -> PILHA; o item e automatico.\n"
         "Fase 3: mova por letras. Procure pistas antes das portas.\n"
         "Fase 4: compare lugar, pistas e energia. Experimente a arvore.\n"
         "Fase 5: digite ANTERIOR para conferir a trilha que voce concluiu.");

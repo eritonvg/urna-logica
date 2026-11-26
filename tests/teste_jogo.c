@@ -29,13 +29,63 @@ static int sessao(const char *roteiro, const char *esperado, const char *proibid
     fclose(in); fclose(out); return retorno == 0 && achou && !indevido && formato;
 }
 
+/* Abre a Fase 2 apos o selo 1 e envia comandos, incluindo EOF opcional.
+   Busca esperado/proibido com a mesma auditoria ASCII; 1/0, O(saida). */
+static int sessao_fase2(const char *comandos, const char *esperado, const char *proibido)
+{
+    char roteiro[2048];
+    snprintf(roteiro,sizeof roteiro,"1\n1\nM 4\n1\n2\n%s",comandos);
+    return sessao(roteiro,esperado,proibido);
+}
+
+/* Confere comandos numericos, textos, aliases, vazios e recusas reais.
+   Sem parametros/retorno; cada sessao tambem verifica ASCII e largura.
+   Custo O(saida das sessoes), sem acrescentar regras ao teste. */
+static void testar_movimentos(void)
+{
+    verificar(sessao_fase2("2\n0\n0\n","[OK] FILA -> PILHA (E1).",NULL),"opcao 2 escolhe frente E1 sem ID");
+    verificar(sessao_fase2("2\n1\n0\n0\n","[OK] FILA -> LISTA (E2).",NULL),"opcao 1 escolhe nova frente E2");
+    verificar(sessao_fase2("2\n1\n4\n0\n0\n","[OK] FILA -> LIXEIRA (E3).",NULL),"opcao 4 move frente E3");
+    verificar(sessao_fase2("2\n1\n4\n1\n3\n0\n0\n","[OK] PILHA -> LISTA (E1).",NULL),"opcao 3 escolhe topo E1");
+    verificar(sessao_fase2("2\n5\n1\n0\n0\n","[RECUSADO] E1 nao pode ir para a LISTA agora:",NULL),"opcao 5 restaura frente E1");
+    verificar(sessao_fase2("2\n1\n4\n1\n3\n4\n1\n0\n","Selo 2 conquistado",NULL),"sete movimentos numericos concluem fase");
+    verificar(sessao_fase2("mOvEr fIlA pIlHa\n0\n0\n","[OK] FILA -> PILHA (E1).",NULL),"texto FILA PILHA ignora caixa");
+    verificar(sessao_fase2("MOVER FILA PILHA\nmover fila lista\n0\n0\n","[OK] FILA -> LISTA (E2).",NULL),"texto FILA LISTA escolhe frente");
+    verificar(sessao_fase2("MOVER FILA PILHA\nMOVER FILA LISTA\nMOVER FILA LIXEIRA\n0\n0\n","[OK] FILA -> LIXEIRA (E3).",NULL),"texto FILA LIXEIRA escolhe frente");
+    verificar(sessao_fase2("2\n1\n4\n1\nmover pilha lista\n0\n0\n","[OK] PILHA -> LISTA (E1).",NULL),"texto PILHA LISTA escolhe topo");
+    verificar(sessao_fase2("2\ndesfazer\n0\n0\n","[OK] Ultima jogada desfeita.",NULL),"texto DESFAZER ignora caixa");
+    verificar(sessao_fase2("guardar\naceitar\ndescartar\naceitar\nrecuperar\ndescartar\naceitar\n0\n","Selo 2 conquistado",NULL),"aliases antigos sem ID ainda concluem");
+    verificar(sessao_fase2("GUARDAR E2\n2\n0\n0\n","[OK] FILA -> PILHA (E1).","[OK] FILA -> PILHA (E2)."),"alias com ID errado nao move item escondido");
+    verificar(sessao_fase2("1\n0\n0\n","[RECUSADO] E1 nao pode ir para a LISTA agora:",NULL),"recusa cita evidencia e destino LISTA");
+    verificar(sessao_fase2("1\n0\n0\n","[DICA] Opcao 2: FILA -> PILHA (guarde E1 para depois).",NULL),"recusa sugere movimento permitido real");
+    verificar(sessao_fase2("3\n0\n0\n","PILHA -> LISTA: pilha vazia; nenhum item para mover.","(E0)"),"pilha vazia recusa sem fabricar item");
+    verificar(sessao_fase2("4\n0\n0\n","FILA -> LIXEIRA: E1 pertence ao alvo",NULL),"item do alvo recusa destino LIXEIRA");
+    verificar(sessao_fase2("2\n2\n2\n2\n0\n0\n","FILA -> PILHA: a PILHA esta cheia",NULL),"pilha cheia conserva limite das regras");
+    verificar(sessao_fase2("5\n0\n0\n","Historico vazio: nada para desfazer.",NULL),"desfazer sem historico continua recusado");
+    verificar(sessao_fase2("2\n1\n4\n1\n3\n2\n2\n1\n3\n0\n","FILA vazia; nenhum item para mover.", "(E0)"),"fila vazia recusa sem fabricar evidencia");
+    verificar(sessao_fase2("2\n0\n0\n","3) PILHA -> LISTA   (move E1)",NULL),"menu atualiza topo apos movimento");
+    verificar(sessao_fase2("3\n0\n0\n","3) PILHA -> LISTA   (pilha vazia)",NULL),"menu rotula pilha vazia");
+    verificar(sessao_fase2("2\n1\n0\n0\n","Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).",NULL),"dica dinamica apos dois movimentos");
+    verificar(sessao_fase2("2\n1\n4\n1\n0\n0\n","Opcao 3: PILHA -> LISTA (E1 e a que falta).",NULL),"dica prioriza topo correto");
+    verificar(sessao_fase2("2\n0\n0\n","Opcao 1: FILA -> LISTA (E2 e a que falta).",NULL),"dica identifica frente correta");
+    verificar(sessao_fase2("6\n0\n0\n","REGRA DE BOLSO - LEIA NESTA ORDEM",NULL),"opcao 6 abre ajuda");
+    verificar(sessao_fase2("ajuda\n0\n0\n","REGRA DE BOLSO - LEIA NESTA ORDEM",NULL),"AJUDA continua funcionando");
+    verificar(sessao_fase2("2\nr\n1\n0\n0\n","[RECUSADO] E1 nao pode ir para a LISTA agora:",NULL),"R reinicia estruturas");
+    verificar(sessao_fase2("MOVER LISTA FILA\nMOVER FILA LISTA E2\n2 E1\n99\n0\n0\n","[RECUSADO] Comando invalido.","[OK] FILA"),"comandos invalidos nao executam movimento");
+    verificar(sessao_fase2("VOLTAR\n0\n","Ate logo!",NULL),"VOLTAR retorna ao menu");
+    verificar(sessao_fase2("","Fim da entrada",NULL),"EOF na Fase 2 encerra limpo");
+    verificar(sessao_fase2("2\n","Fim da entrada",NULL),"EOF apos movimento encerra limpo");
+    verificar(sessao("2\n2\n\n0\n0\n","Passo 1: FILA -> PILHA (E1)","GUARDAR E1"),"solver F2 mostra replay origem-destino");
+    verificar(sessao_fase2("0\n0\n","FILA -> LISTA: so se for a proxima evidencia do alvo.","ACEITAR"),"abertura esconde alias antigo");
+}
+
 /* Joga quatro fases, reinicia mantendo selos e explora solver/erros.
    Retorna codigo 0/1, O(saida + buscas); nao repete benchmark de ordenacao. */
 int main(void)
 {
     const char *roteiro =
         "1\n1\nCSV dados/registros.csv\nCOMPARAR 4\n"
-        "1\n2\n2 E1\nAJUDA\n3 E1\n6\nR\n"
+        "1\n2\n1\nAJUDA\n2\n5\nR\n"
         "GUARDAR E1\nACEITAR E2\nDESCARTAR E3\nACEITAR E4\nRECUPERAR E1\nDESCARTAR E5\nACEITAR E6\n"
         "1\n3\n2\n4\nDESFAZER\nR\nAJUDA\nC\nE\nC\nD\nF\n"
         "1\n4\nI\nD\nD\nI\nI 10\nI 20\nI 30\nB 20\nB 99\nFIM\n"
@@ -78,7 +128,7 @@ int main(void)
     verificar(sessao("1\n1\nM 4\n1\n2\nGUARDAR E1\nACEITAR E2\n0\n0\n",
         "PROXIMA EVIDENCIA QUE FALTA: E4",NULL),"painel apos duas jogadas indica E4");
     verificar(sessao("1\n1\nM 4\n1\n2\nGUARDAR E1\nACEITAR E2\n0\n0\n",
-        "E3 nao faz parte do alvo: DESCARTAR E3.",NULL),"dica real apos duas jogadas");
+        "Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).",NULL),"dica real apos duas jogadas");
     verificar(sessao("6\n2042\n12\n1\n1\n3\n0\n0\n",
         "ENERGIA [########] 8/8",NULL),"mapa com barra de energia");
     verificar(sessao("1\n1\nM 4\n0\n", "[/] 1",NULL),"selo abre cadeado na execucao");
@@ -130,5 +180,6 @@ int main(void)
     verificar(sessao("6\n2042\n0\n0\n2\n1\n\n0\n0\n","Auditoria Quick: APROVADA",NULL),"solver F1 audita lote vazio");
     verificar(sessao("2\n6\n","Fim da entrada",NULL),"EOF na primeira pausa interrompe resolver todas");
     verificar(sessao("6\n2042\n12\n1\n1\n3\n0\n0\n","G e livre.","[G][X]"),"G sem porta e legenda explicita");
+    testar_movimentos();
     return concluir("jogo");
 }

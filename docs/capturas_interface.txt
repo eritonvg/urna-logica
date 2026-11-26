@@ -1,7 +1,7 @@
-CAPTURAS REAIS - ETAPAS A E B
+CAPTURAS REAIS - FASE 2 COM MOVIMENTOS AUTOMATICOS
 Origem: make demo (dados/demo_completa.txt, Linux/GCC).
 Somente recortes; as entradas sao as do roteiro versionado.
-ASCII 32..126; saida completa conferida: 2412 linhas, maximo 72 colunas.
+ASCII 32..126; saida completa conferida: 2557 linhas, maximo 72 colunas.
 
 ABERTURA - ENTER antes do menu
 +======================================================================+
@@ -57,7 +57,16 @@ COFRE - apos conquistar selo 1
 | [X] cadeado fechado   [/] cadeado aberto por um selo                 |
 +======================================================================+
 
-FASE 2 - regras reais
+FASE 2 - abertura, regras e menu inicial
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][ ][ ][ ][ ] 1/5                                           |
++======================================================================+
+|                    FASE 2 - A CENTRAL DE TRIAGEM                     |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+| As evidencias chegaram fora da ordem de verificacao.                 |
+| Escolha de onde tirar e para onde mover cada uma.                    |
 +======================================================================+
 |                ALVO - A CORRENTE QUE VOCE VAI MONTAR                 |
 +======================================================================+
@@ -67,44 +76,128 @@ FASE 2 - regras reais
 +======================================================================+
 |                  REGRAS DA MESA - UMA ACAO POR VEZ                   |
 +======================================================================+
-| 1 VER       | consulta sem mover; requer fila nao vazia.             |
-| 2 ACEITAR   | frente da fila -> lista; deve ser o proximo alvo.      |
-| 3 GUARDAR   | frente da fila -> topo; precisa de vaga (max. 3).      |
-| 4 RECUPERAR | topo -> lista; deve ser o proximo alvo.                |
-| 5 DESCARTAR | frente -> lixeira; somente item fora do alvo.          |
-| 6 DESFAZER  | reverte a ultima acao; requer historico.               |
-| Nas acoes 2 a 5 informe E<n>. Nunca escolha um item do meio.         |
+| FILA -> LISTA: so se for a proxima evidencia do alvo.                |
+| FILA -> PILHA: precisa de vaga; cabem no maximo 3 itens.             |
+| PILHA -> LISTA: so se o topo for a proxima evidencia do alvo.        |
+| FILA -> LIXEIRA: somente evidencia que nao pertence ao alvo.         |
+| DESFAZER: volta a ultima jogada; precisa haver uma jogada.           |
+| 6 = AJUDA; R reinicia; 0 volta. So frente da FILA/topo da PILHA.     |
 +======================================================================+
 +======================================================================+
 |                   EXEMPLO RESOLVIDO - SO O COMECO                    |
 +======================================================================+
-| 1) GUARDAR E1: queremos E2, mas E1 esta na frente da fila.           |
-| 2) ACEITAR E2: agora a frente coincide com o proximo alvo.           |
-| 3) DESCARTAR E3: nao pertence ao alvo e libera a frente.             |
+| Digite 2: FILA -> PILHA (E1); precisamos de E2 primeiro.             |
+| Digite 1: FILA -> LISTA (E2); e a evidencia que falta.               |
+| Digite 4: FILA -> LIXEIRA (E3); nao pertence ao alvo.                |
 | Agora e com voce: leia a proxima evidencia e a dica da mesa.         |
 +======================================================================+
++======================================================================+
+|                             SEU OBJETIVO                             |
++======================================================================+
+| Montar a LISTA na ordem E2 -> E4 -> E1 -> E6.                        |
++======================================================================+
++======================================================================+
+|                              COMO JOGAR                              |
++======================================================================+
+| 1) Veja qual evidencia falta na LISTA e a frente da FILA.            |
+| 2) Digite so o numero do movimento. Nao precisa digitar E1.          |
+| 3) O item e escolhido sozinho: frente da FILA ou topo da PILHA.      |
++======================================================================+
++======================================================================+
+|                         COMANDOS E EXEMPLOS                          |
++======================================================================+
+| 1 = FILA -> LISTA; 2 = FILA -> PILHA; 3 = PILHA -> LISTA.            |
+| 4 = FILA -> LIXEIRA; 5 = DESFAZER; 6 = AJUDA.                        |
+| Por texto: MOVER FILA LISTA, MOVER FILA PILHA,                       |
+| MOVER PILHA LISTA, MOVER FILA LIXEIRA ou DESFAZER.                   |
+| Exemplo: digite 2 ou MOVER FILA PILHA, sem informar a evidencia.     |
++======================================================================+
+| R -> reiniciar; AJUDA -> uma dica; 0 / VOLTAR -> menu.               |
 
-FASE 2 - apos GUARDAR E1 e ACEITAR E2
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][ ][ ][ ][ ] 1/5                                           |
++======================================================================+
+|          FASE 2 - Mover entre FILA, PILHA, LISTA e LIXEIRA.          |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
 +======================================================================+
 |                           MESA DE TRIAGEM                            |
 +======================================================================+
+| [FILA] --1--> [LISTA] <--3-- [PILHA]                                 |
+|    |--2------------------> [PILHA]                                   |
+|    |--4--> [LIXEIRA]         5 = DESFAZER                            |
+| FILA / ENTRADA >> [E1][E2][E3][E4][E5][E6] >> (so sai pela frente)   |
+| PILHA TEMPORARIA (topo em cima; limite 3)                            |
+|        +------+                                                      |
+|        |  -   | <- VAZIA                                             |
+|        +------+                                                      |
+| LISTA:    [ ? ]->[ ? ]->[ ? ]->[ ? ]                                 |
+| ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
+| LIXEIRA:                +--------------------------+                 |
+| LIXEIRA:                                                             |
+|                         +--------------------------+                 |
+| ACOES   para desfazer : 0                                            |
+| PROXIMA EVIDENCIA QUE FALTA: E2                                      |
+| NA FRENTE DA FILA:          E1                                       |
+| TOPO DA PILHA:              -                                        |
+| [DICA] Opcao 2: FILA -> PILHA (guarde E1 para depois).               |
+| IMPASSE               : nao                                          |
++======================================================================+
++======================================================================+
+|                  ESCOLHA UM MOVIMENTO - SO O NUMERO                  |
++======================================================================+
+| 1) FILA  -> LISTA   (move E1)                                        |
+| 2) FILA  -> PILHA   (move E1)                                        |
+| 3) PILHA -> LISTA   (pilha vazia)                                    |
+| 4) FILA  -> LIXEIRA (move E1)                                        |
+| 5) DESFAZER ultima jogada                                            |
+| 6) AJUDA / R reinicia / 0 volta                                      |
+| >                                                                    |
+
+FASE 2 - apos dois movimentos numericos: 2, depois 1
++======================================================================+
+|                           MESA DE TRIAGEM                            |
++======================================================================+
+| [FILA] --1--> [LISTA] <--3-- [PILHA]                                 |
+|    |--2------------------> [PILHA]                                   |
+|    |--4--> [LIXEIRA]         5 = DESFAZER                            |
 | FILA / ENTRADA >> [E3][E4][E5][E6] >> (so sai pela frente)           |
 | PILHA TEMPORARIA (topo em cima; limite 3)                            |
 |        +------+                                                      |
 |        |  E1  | <- TOPO                                              |
 |        +------+                                                      |
-| CUSTODIA: [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
+| LISTA:    [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
 | ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
-| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
-| MORTO:                                                               |
+| LIXEIRA:                +--------------------------+                 |
+| LIXEIRA:                                                             |
 |                         +--------------------------+                 |
 | ACOES   para desfazer : 2                                            |
 | PROXIMA EVIDENCIA QUE FALTA: E4                                      |
 | NA FRENTE DA FILA:          E3                                       |
 | TOPO DA PILHA:              E1                                       |
-| [DICA] E3 nao faz parte do alvo: DESCARTAR E3.                       |
+| [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
 | IMPASSE               : nao                                          |
 +======================================================================+
++======================================================================+
+|                  ESCOLHA UM MOVIMENTO - SO O NUMERO                  |
++======================================================================+
+| 1) FILA  -> LISTA   (move E3)                                        |
+| 2) FILA  -> PILHA   (move E3)                                        |
+| 3) PILHA -> LISTA   (move E1)                                        |
+| 4) FILA  -> LIXEIRA (move E3)                                        |
+| 5) DESFAZER ultima jogada                                            |
+| 6) AJUDA / R reinicia / 0 volta                                      |
+| >                                                                    |
+
+FASE 2 - recusa ao tentar 1 com E3 na frente (falta E4)
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [RECUSADO] E3 nao pode ir para a LISTA agora: a proxima que falta e  |
+| E4.                                                                  |
++======================================================================+
+| [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
 
 FASE 3 - mapa corrigido e legenda
 +======================================================================+
@@ -155,69 +248,77 @@ SUBMENU SOLVER
 
 SOLVER F2 - RESUMO E DOIS PASSOS REAIS
 | BFS triagem: SOLUCAO ENCONTRADA | menor sequencia: 7 acoes.          |
-| Expandidos=29 Gerados=39 Repetidos podados=7 Tempo_ms=0.068000       |
+| Expandidos=29 Gerados=39 Repetidos podados=7 Tempo_ms=0.065000       |
 +======================================================================+
 |                           MESA DE TRIAGEM                            |
 +======================================================================+
+| [FILA] --1--> [LISTA] <--3-- [PILHA]                                 |
+|    |--2------------------> [PILHA]                                   |
+|    |--4--> [LIXEIRA]         5 = DESFAZER                            |
 | FILA / ENTRADA >> [E1][E2][E3][E4][E5][E6] >> (so sai pela frente)   |
 | PILHA TEMPORARIA (topo em cima; limite 3)                            |
 |        +------+                                                      |
 |        |  -   | <- VAZIA                                             |
 |        +------+                                                      |
-| CUSTODIA: [ ? ]->[ ? ]->[ ? ]->[ ? ]                                 |
+| LISTA:    [ ? ]->[ ? ]->[ ? ]->[ ? ]                                 |
 | ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
-| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
-| MORTO:                                                               |
+| LIXEIRA:                +--------------------------+                 |
+| LIXEIRA:                                                             |
 |                         +--------------------------+                 |
 | ACOES   para desfazer : 0                                            |
 | PROXIMA EVIDENCIA QUE FALTA: E2                                      |
 | NA FRENTE DA FILA:          E1                                       |
 | TOPO DA PILHA:              -                                        |
-| [DICA] E1 nao e a proxima; ha vaga na pilha: GUARDAR E1.             |
+| [DICA] Opcao 2: FILA -> PILHA (guarde E1 para depois).               |
 | IMPASSE               : nao                                          |
 +======================================================================+
-| Replay F2 passo 1: GUARDAR E1; ha vaga: guardar libera a frente sem  |
-| perder a evidencia.                                                  |
+| Passo 1: FILA -> PILHA (E1); ha vaga: FILA -> PILHA libera a frente  |
+| sem perder a evidencia.                                              |
 +======================================================================+
 |                           MESA DE TRIAGEM                            |
 +======================================================================+
+| [FILA] --1--> [LISTA] <--3-- [PILHA]                                 |
+|    |--2------------------> [PILHA]                                   |
+|    |--4--> [LIXEIRA]         5 = DESFAZER                            |
 | FILA / ENTRADA >> [E2][E3][E4][E5][E6] >> (so sai pela frente)       |
 | PILHA TEMPORARIA (topo em cima; limite 3)                            |
 |        +------+                                                      |
 |        |  E1  | <- TOPO                                              |
 |        +------+                                                      |
-| CUSTODIA: [ ? ]->[ ? ]->[ ? ]->[ ? ]                                 |
+| LISTA:    [ ? ]->[ ? ]->[ ? ]->[ ? ]                                 |
 | ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
-| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
-| MORTO:                                                               |
+| LIXEIRA:                +--------------------------+                 |
+| LIXEIRA:                                                             |
 |                         +--------------------------+                 |
 | ACOES   para desfazer : 1                                            |
 | PROXIMA EVIDENCIA QUE FALTA: E2                                      |
 | NA FRENTE DA FILA:          E2                                       |
 | TOPO DA PILHA:              E1                                       |
-| [DICA] E2 esta na frente e e a proxima: ACEITAR E2.                  |
+| [DICA] Opcao 1: FILA -> LISTA (E2 e a que falta).                    |
 | IMPASSE               : nao                                          |
 +======================================================================+
-| Replay F2 passo 2: ACEITAR E2; a frente e o proximo alvo da          |
-| custodia.                                                            |
+| Passo 2: FILA -> LISTA (E2); a frente e o proximo alvo da LISTA.     |
 +======================================================================+
 |                           MESA DE TRIAGEM                            |
 +======================================================================+
+| [FILA] --1--> [LISTA] <--3-- [PILHA]                                 |
+|    |--2------------------> [PILHA]                                   |
+|    |--4--> [LIXEIRA]         5 = DESFAZER                            |
 | FILA / ENTRADA >> [E3][E4][E5][E6] >> (so sai pela frente)           |
 | PILHA TEMPORARIA (topo em cima; limite 3)                            |
 |        +------+                                                      |
 |        |  E1  | <- TOPO                                              |
 |        +------+                                                      |
-| CUSTODIA: [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
+| LISTA:    [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
 | ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
-| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
-| MORTO:                                                               |
+| LIXEIRA:                +--------------------------+                 |
+| LIXEIRA:                                                             |
 |                         +--------------------------+                 |
 | ACOES   para desfazer : 2                                            |
 | PROXIMA EVIDENCIA QUE FALTA: E4                                      |
 | NA FRENTE DA FILA:          E3                                       |
 | TOPO DA PILHA:              E1                                       |
-| [DICA] E3 nao faz parte do alvo: DESCARTAR E3.                       |
+| [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
 | IMPASSE               : nao                                          |
 +======================================================================+
 
@@ -282,7 +383,7 @@ SOLVER F5 - RELATORIO FINAL
 | Caminho: A -> C -> E -> C -> D -> F                                  |
 | Expandidos=22 Gerados=43 Podados=14 Fronteira_max=9                  |
 | AVL altura=6 EE=5 DD=3 ED=3 DE=4                                     |
-| Movimentos=5 Energia=5 Tempo_medio_ms=0.008000 R=1                   |
+| Movimentos=5 Energia=5 Tempo_medio_ms=0.007000 R=1                   |
 | Ordem (local/pistas/energia): A/0/8 B/0/7 C/0/7 A/0/6 E/1/6 B/0/5    |
 |  C/0/5 C/1/5 G/1/5 A/0/4 E/1/4 A/1/4 D/3/4 H/1/4 B/0/3 C/0/3 C/1/3   |
 |  G/1/3 B/1/3 B/3/3 C/3/3 F/3/3                                       |

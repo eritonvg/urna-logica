@@ -185,43 +185,59 @@ Erro de carga preserva lote anterior. **R regenera N/seed**, inclusive após CSV
 Dados: id[8] VR-0001..VR-9999; zona 1..5; seção 1..20; opção fictícia 1..10;
 horário 08:00:00..17:00:00; PENDENTE/CONFERIDO/DIVERGENTE.
 
-### Fase 2: custódia
+### Fase 2: mover entre FILA, PILHA, LISTA e LIXEIRA
 
-**Comece assim:** olhe a frente da **FILA** e o **PROXIMO alvo**. Se não
-combinarem, guarde o item ou descarte se estiver fora do alvo. Por exemplo,
-**GUARDAR E1** (ou **3 E1**) deixa E2 livre para **ACEITAR E2** (ou **2 E2**).
-Depois de cada ação, confira FILA, PILHA, LISTA e MORTO. Errou? **DESFAZER**.
+**Digite só o número do movimento, sem informar a evidência.** O menu mostra
+qual item será movido: sempre a frente da FILA ou o topo da PILHA. Não se pode
+pegar um item do meio. FILA vazia e PILHA vazia aparecem por extenso no menu.
 
-Fila inicial E1 E2 E3 E4 E5 E6, pilha temporária limite 3, lista dupla de
-custódia, arquivo morto e histórico em pilha. Alvo é **dado de entrada**:
-E2 → E4 → E1 → E6.
+A FILA começa com E1 E2 E3 E4 E5 E6. A PILHA temporária tem limite de 3.
+O objetivo é montar a LISTA de custódia **E2 -> E4 -> E1 -> E6**. Esse alvo
+continua sendo dado de entrada, não uma sequência fixa de ações no programa.
+A LIXEIRA contém as evidências fora do alvo; uma pilha guarda o histórico.
 
-| Comando | Efeito/regra |
-|---|---|
-| VER | consulta sem histórico; pela validação atual, requer fila não vazia |
-| ACEITAR E<n> | frente da fila → custódia, deve ser próximo alvo |
-| GUARDAR E<n> | frente da fila → topo, precisa haver vaga |
-| RECUPERAR E<n> | topo → custódia, deve ser próximo alvo |
-| DESCARTAR E<n> | frente → morto, somente item fora do alvo |
-| DESFAZER | restaura exatamente a última ação efetiva |
+| Número | Movimento | Quando é permitido |
+|---|---|---|
+| 1 | FILA -> LISTA | a frente é a próxima evidência do alvo |
+| 2 | FILA -> PILHA | há vaga na pilha (limite 3) |
+| 3 | PILHA -> LISTA | o topo é a próxima evidência do alvo |
+| 4 | FILA -> LIXEIRA | a frente não pertence ao alvo |
+| 5 | DESFAZER última jogada | existe uma jogada no histórico |
+| 6 | AJUDA | mostra a sugestão atual e a regra de bolso |
 
-Atalhos: **1=VER, 2=ACEITAR, 3=GUARDAR, 4=RECUPERAR, 5=DESCARTAR,
-6=DESFAZER**. Nas ações 2 a 5, informe o item: `4 E1`, por exemplo.
+Também funcionam `MOVER FILA LISTA`, `MOVER FILA PILHA`, `MOVER PILHA LISTA`,
+`MOVER FILA LIXEIRA` e `DESFAZER`, sem distinguir maiúsculas de minúsculas.
+Use `R` para reiniciar, `0` ou `VOLTAR` para o menu. EOF encerra com segurança.
 
-**Pratique só o começo:**
+**Exemplo explicado em 7 movimentos (spoiler):**
 
-1. Digite `GUARDAR E1`: E2 é o alvo, mas E1 está na frente. A pilha guarda E1.
-2. Digite `ACEITAR E2`: a frente agora é a evidência esperada.
-3. Leia o painel: falta **E4**, a frente é **E3**, o topo é **E1**.
-   A dica manda descartar E3 porque não pertence ao alvo.
+1. `2`: **FILA -> PILHA (E1)**. E1 precisa esperar E2 e E4.
+2. `1`: **FILA -> LISTA (E2)**. A frente é a primeira evidência que falta.
+3. `4`: **FILA -> LIXEIRA (E3)**. E3 não pertence ao alvo; libera a frente.
+4. `1`: **FILA -> LISTA (E4)**. Agora é a próxima do alvo.
+5. `3`: **PILHA -> LISTA (E1)**. O topo é a evidência que falta.
+6. `4`: **FILA -> LIXEIRA (E5)**. E5 não pertence ao alvo.
+7. `1`: **FILA -> LISTA (E6)**. Completa a corrente e conquista o selo 2.
 
-A dica é calculada com `triagem_sugerir`, que consulta `triagem_pode` sem
-alterar estruturas. Prioriza RECUPERAR, ACEITAR, DESCARTAR, GUARDAR, depois
-DESFAZER quando nada avança. Funciona também com alvos alternativos; não é
-uma lista fixa de jogadas nem um solver completo. Veja a sugestão novamente
-com AJUDA. Nas recusas, leia o motivo e o painel seguinte. Só a frente da
-fila e o topo da pilha são acessíveis. DESFAZER precisa de histórico e
-reverte exatamente uma ação; VER não entra nele.
+**Regra de bolso: leia nesta ordem** (não confunda com os números do menu):
+
+1. Pilha->Lista se topo for a que falta (opção **3**).
+2. Fila->Lista se frente for a que falta (opção **1**).
+3. Fila->Lixeira se não for do alvo (opção **4**).
+4. Senão Fila->Pilha (opção **2**), se houver vaga.
+
+Sem movimento permitido? Use DESFAZER (5) ou R. A dica é local, não promete
+resolver qualquer alvo: `triagem_sugerir` consulta `triagem_pode` sem alterar
+as estruturas. Após duas jogadas (`2`, `1`), faltará E4, a frente será E3 e
+o topo E1. A dica calculada será **opção 4: FILA -> LIXEIRA (E3)**.
+Nas recusas, a mensagem explica o destino bloqueado e mostra a dica atual.
+
+**Compatibilidade:** `ACEITAR`, `GUARDAR`, `RECUPERAR` e `DESCARTAR` ainda
+funcionam como aliases, sem aparecer no menu. Correspondem, respectivamente,
+às opções 1, 2, 3 e 4; aceitam o item automático ou o ID antigo (`GUARDAR E1`).
+Um ID explícito errado continua recusado, sem mover outro item. `VER` continua
+consultando sem histórico e requer FILA não vazia, como nas regras originais.
+DESFAZER reverte exatamente uma ação efetiva.
 
 Validação triagem_pode é separada de triagem_fazer; inválida não muda nada.
 Desfazer reconstrói por replay transacional do histórico, usando operações
@@ -346,11 +362,13 @@ extras. O resumo final informa se todas as demonstrações foram aprovadas.
   cópias independentes, usam critério 4 e passam por ordem + integridade.
 - **F2:** busca real, não uma receita de comandos. BFS usa a fila própria e
   AVL de configurações já descobertas. Cada transferência custa 1; a primeira
-  solução retirada da fila é mínima. Enumera ACEITAR/GUARDAR/RECUPERAR/DESCARTAR
-  e itens E1..E6, mas só cria uma transição se `triagem_pode` permitir, então
-  aplica `triagem_fazer` em cópia profunda. VER e DESFAZER ficam fora da busca.
-  O replay revalida cada ação e explica por que ela é permitida. Pode haver
-  soluções mínimas diferentes: guardar E5 ou descartá-la no fim pode valer.
+  solução retirada da fila é mínima. Enumera FILA -> LISTA, FILA -> PILHA,
+  PILHA -> LISTA e FILA -> LIXEIRA, com itens E1..E6. Só cria uma transição
+  se `triagem_pode` permitir, então aplica `triagem_fazer` em cópia profunda.
+  Consultas e DESFAZER ficam fora da busca. O replay mostra, por exemplo,
+  `Passo 1: FILA -> PILHA (E1)`, revalida cada ação e explica a permissão.
+  Pode haver soluções mínimas diferentes: E5 pode ir da FILA para a PILHA
+  ou para a LIXEIRA no fim, desde que a LISTA seja completada.
 - **F3:** BFS, DFS iterativa e recursiva compartilham as regras manuais. No
   mapa corrigido, **somente D/F possuem portas**, com pistas em E/D. G é livre.
   Logo abaixo do desenho: <@> local, [X] porta, [?] pista, # energia, + curva.
@@ -384,7 +402,7 @@ máximo quatro ações × seis itens. Somente sucessores inéditos entram na fil
 Parar no primeiro objetivo evita explorar o restante sem perder a minimalidade.
 
 O teste do alvo padrão prova um limite inferior independente: seis itens
-precisam sair da fila para alcançar E6, e E1 precisa de GUARDAR + RECUPERAR
+precisam sair da fila para alcançar E6, e E1 precisa de FILA -> PILHA -> LISTA
 porque não pode entrar antes de E2/E4. Portanto são **pelo menos sete ações**;
 o resultado encontrado tem sete e seu replay é válido. Alvo reverso
 E6,E5,E4,E3,E2,E1 é impossível com pilha de três vagas: a BFS esgota a fronteira.
@@ -467,8 +485,9 @@ alvos/restrições são dados. Estas sequências ficam na documentação,
 nos testes e no roteiro de demonstração:
 
 1. M 4.
-2. GUARDAR E1; ACEITAR E2; DESCARTAR E3; ACEITAR E4;
-   RECUPERAR E1; DESCARTAR E5; ACEITAR E6.
+2. `2; 1; 4; 1; 3; 4; 1`: FILA -> PILHA (E1); FILA -> LISTA (E2);
+   FILA -> LIXEIRA (E3); FILA -> LISTA (E4); PILHA -> LISTA (E1);
+   FILA -> LIXEIRA (E5); FILA -> LISTA (E6).
 3. C, E, C, D, F. Trilha completa **A C E C D F**: 5 movimentos, sobra 3.
 4. D, I; experimente AVL; FIM.
 5. ANTERIOR ou A C E C D F. Final **Selos: [1][2][3][4][5] 5/5**.
@@ -514,32 +533,57 @@ ser preenchidos na ordem do alvo. O mapa desenha exatamente as dez arestas.
 +======================================================================+
 ```
 
-**Triagem real, após `GUARDAR E1` e `ACEITAR E2`:**
+**Triagem real, após `2` (FILA -> PILHA) e `1` (FILA -> LISTA):**
 
 ```text
 +======================================================================+
 |                           MESA DE TRIAGEM                            |
 +======================================================================+
+| [FILA] --1--> [LISTA] <--3-- [PILHA]                                 |
+|    |--2------------------> [PILHA]                                   |
+|    |--4--> [LIXEIRA]         5 = DESFAZER                            |
 | FILA / ENTRADA >> [E3][E4][E5][E6] >> (so sai pela frente)           |
 | PILHA TEMPORARIA (topo em cima; limite 3)                            |
 |        +------+                                                      |
 |        |  E1  | <- TOPO                                              |
 |        +------+                                                      |
-| CUSTODIA: [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
+| LISTA:    [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
 | ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
-| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
-| MORTO:                                                               |
+| LIXEIRA:                +--------------------------+                 |
+| LIXEIRA:                                                             |
 |                         +--------------------------+                 |
 | ACOES   para desfazer : 2                                            |
 | PROXIMA EVIDENCIA QUE FALTA: E4                                      |
 | NA FRENTE DA FILA:          E3                                       |
 | TOPO DA PILHA:              E1                                       |
-| [DICA] E3 nao faz parte do alvo: DESCARTAR E3.                       |
+| [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
 | IMPASSE               : nao                                          |
 +======================================================================+
++======================================================================+
+|                  ESCOLHA UM MOVIMENTO - SO O NUMERO                  |
++======================================================================+
+| 1) FILA  -> LISTA   (move E3)                                        |
+| 2) FILA  -> PILHA   (move E3)                                        |
+| 3) PILHA -> LISTA   (move E1)                                        |
+| 4) FILA  -> LIXEIRA (move E3)                                        |
+| 5) DESFAZER ultima jogada                                            |
+| 6) AJUDA / R reinicia / 0 volta                                      |
+| >                                                                    |
 ```
 
-Verificação da execução completa: **2.412 linhas ASCII**, largura máxima
+**Recusa real ao tentar FILA -> LISTA com E3 na frente:**
+
+```text
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [RECUSADO] E3 nao pode ir para a LISTA agora: a proxima que falta e  |
+| E4.                                                                  |
++======================================================================+
+| [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
+```
+
+Verificação da execução completa: **2.557 linhas ASCII**, largura máxima
 **72 colunas**, cinco selos e cofre aberto. `teste_jogo` também verifica
 ASCII imprimível e limite de 78 colunas no roteiro integrado.
 
@@ -731,13 +775,13 @@ Resultado ordenacao: 83 OK, 0 FALHA
 Resultado pilha: 14 OK, 0 FALHA
 Resultado fila: 16 OK, 0 FALHA
 Resultado lista: 20 OK, 0 FALHA
-Resultado triagem: 53 OK, 0 FALHA
+Resultado triagem: 59 OK, 0 FALHA
 Resultado grafo: 19 OK, 0 FALHA
 Resultado estado: 15 OK, 0 FALHA
 Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
-Resultado jogo: 47 OK, 0 FALHA
+Resultado jogo: 81 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
 ```
 
@@ -750,13 +794,13 @@ Resultado ordenacao: 83 OK, 0 FALHA
 Resultado pilha: 14 OK, 0 FALHA
 Resultado fila: 16 OK, 0 FALHA
 Resultado lista: 20 OK, 0 FALHA
-Resultado triagem: 53 OK, 0 FALHA
+Resultado triagem: 59 OK, 0 FALHA
 Resultado grafo: 19 OK, 0 FALHA
 Resultado estado: 15 OK, 0 FALHA
 Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
-Resultado jogo: 47 OK, 0 FALHA
+Resultado jogo: 81 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
 ```
 
