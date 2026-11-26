@@ -2,17 +2,15 @@
    Cormen 10.1 pilha/fila, 10.2 lista, 22.2/22.3 BFS/DFS (3a),
    12/13 AVL; detalhes dos algoritmos nos modulos proprios.
    Menus usam fgets, limites explicitos e EOF propagado ao menu principal.
-   Selos pertencem ao usuario: reiniciar fase nao apaga conquistas. */
+   Selos existem apenas nesta execucao: reiniciar fase nao apaga conquistas. */
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <time.h>
 #include "jogo.h"
 #include "ordenacao.h"
 #include "triagem.h"
 #include "relatorio.h"
 #include "tela.h"
-#include "usuario.h"
 
 typedef struct {
     FILE *entrada, *saida;
@@ -22,8 +20,6 @@ typedef struct {
     int trilha[100], n_trilha;
     char pendente[512];
     int tem_pendente;
-    Usuarios *usuarios;
-    int jogador;
 } Jogo;
 
 /* Libera partida e estruturas possuidas, aceita NULL; O(S+V+E). */
@@ -206,8 +202,6 @@ static void topo(const Jogo *j, const char *titulo)
     fputc('\n',j->saida);
     tela_borda(j->saida); tela_titulo(j->saida,"URNA LOGICA");
     tela_linha(j->saida,barra);
-    if (j->jogador >= 0 && j->usuarios != NULL)
-        TELA_DIZER(j->saida,"Jogador: %s",j->usuarios->itens[j->jogador].nome);
     tela_borda(j->saida);
     tela_titulo(j->saida,titulo); tela_borda(j->saida);
     tela_linha(j->saida,"0 / VOLTAR -> voltar ao menu (no principal: sair)");
@@ -223,6 +217,33 @@ static void pausar(Jogo *j)
         snprintf(j->pendente,sizeof j->pendente,"%s",s);
         j->tem_pendente = 1;
     }
+}
+
+/* Apresenta narrativa e urna ASCII em saida emprestada; espera ENTER em j.
+   Nao concede selos; sem retorno, O(1) mais leitura limitada da pausa. */
+static void apresentacao(Jogo *j)
+{
+    tela_borda(j->saida);
+    tela_linha(j->saida,"U   U RRRR  N   N  AAA     L     OOO   GGG  III  CCC   AAA");
+    tela_linha(j->saida,"U   U R   R NN  N A   A    L    O   O G      I  C     A   A");
+    tela_linha(j->saida,"U   U RRRR  N N N AAAAA    L    O   O G  GG  I  C     AAAAA");
+    tela_linha(j->saida,"U   U R  R  N  NN A   A    L    O   O G   G  I  C     A   A");
+    tela_linha(j->saida," UUU  R   R N   N A   A    LLLL  OOO   GGG  III  CCC  A   A");
+    tela_borda(j->saida);
+    tela_linha(j->saida,"          .----------------------------------.");
+    tela_linha(j->saida,"          |  URNA DE VERIDIA     [7] [8] [9]  |");
+    tela_linha(j->saida,"          |  .---------------.  [4] [5] [6]  |");
+    tela_linha(j->saida,"          |  | VOTO FICTICIO  |  [1] [2] [3]  |");
+    tela_linha(j->saida,"          |  '---------------'      [0]      |");
+    tela_linha(j->saida,"          |  [CORRIGE]  [BRANCO]  [CONFIRMA]  |");
+    tela_linha(j->saida,"          '----------------------------------'");
+    tela_caixa(j->saida,"O ENIGMA DA ELEICAO DE VERIDIA",
+        "Uma eleicao inteiramente ficticia precisa de sua auditoria.\n"
+        "Registros e evidencias chegaram fora de ordem.\n"
+        "Organize, investigue e encontre pistas sem quebrar as regras.\n"
+        "Conquiste cinco selos para abrir o Cofre de Verificacao.");
+    tela_linha(j->saida,"Sem cadastro. Selos duram somente ate encerrar esta execucao.");
+    pausar(j);
 }
 
 /* Destaca resultado sem mudar regra/estado; custo O(bytes). */
@@ -276,23 +297,53 @@ static void abertura(Jogo *j, int fase)
         "1 | zona\n2 | zona -> secao\n3 | zona -> secao -> horario\n"
         "4 | zona -> secao -> horario -> id\n"
         "Somente o criterio 4 vale selo. Experimente: M 4.");
+    if (fase == 1) tela_caixa(j->saida,"ANTES -> DEPOIS",
+        "[zona 3][zona 1][zona 2] -> [zona 1][zona 2][zona 3]\n"
+        "Depois compare secao, horario e id dentro de cada grupo.");
+    if (fase == 2) {
+        tela_caixa(j->saida,"ALVO - A CORRENTE QUE VOCE VAI MONTAR",
+            "[E2] -> [E4] -> [E1] -> [E6]\n"
+            "Preencha da esquerda para a direita. E3 e E5 ficam fora.");
+        tela_caixa(j->saida,"REGRAS DA MESA - UMA ACAO POR VEZ",
+            "1 VER       | consulta sem mover; requer fila nao vazia.\n"
+            "2 ACEITAR   | frente da fila -> lista; deve ser o proximo alvo.\n"
+            "3 GUARDAR   | frente da fila -> topo; precisa de vaga (max. 3).\n"
+            "4 RECUPERAR | topo -> lista; deve ser o proximo alvo.\n"
+            "5 DESCARTAR | frente -> lixeira; somente item fora do alvo.\n"
+            "6 DESFAZER  | reverte a ultima acao; requer historico.\n"
+            "Nas acoes 2 a 5 informe E<n>. Nunca escolha um item do meio.");
+        tela_caixa(j->saida,"EXEMPLO RESOLVIDO - SO O COMECO",
+            "1) GUARDAR E1: queremos E2, mas E1 esta na frente da fila.\n"
+            "2) ACEITAR E2: agora a frente coincide com o proximo alvo.\n"
+            "3) DESCARTAR E3: nao pertence ao alvo e libera a frente.\n"
+            "Agora e com voce: leia a proxima evidencia e a dica da mesa.");
+    }
+    if (fase >= 4) tela_caixa(j->saida,"PAINEL DE INVESTIGACAO",
+        "   [LOCAL] + [PISTAS] + [ENERGIA] -> [ESTADO]\n"
+        "             [ESTADOS] -> [AVL] -> [AUDITORIA]");
     tela_caixa(j->saida,"SEU OBJETIVO",objetivos[fase-1]);
     tela_caixa(j->saida,"COMO JOGAR",passos[fase-1]);
     tela_caixa(j->saida,"COMANDOS E EXEMPLOS",comandos[fase-1]);
     tela_linha(j->saida,"R -> reiniciar; AJUDA -> uma dica; 0 / VOLTAR -> menu.");
 }
 
-/* Registra e persiste conquista, mantem anteriores e pausa antes da tela.
-   Sem retorno, O(U), fora a entrada da pausa. */
+/* Registra conquista em memoria; j recebe o bit da fase. Sem retorno,
+   O(1), fora a entrada da pausa; reiniciar fase preserva estes selos. */
 static void selo(Jogo *j, int fase)
 {
     char msg[256];
     j->selos |= 1U << (fase-1);
-    if (!usuario_salvar_selos(j->usuarios,j->jogador,j->selos,msg,sizeof msg))
-        feedback(j,0,msg);
     snprintf(msg,sizeof msg,"Selo %d conquistado!",fase);
     feedback(j,1,msg);
     topo(j,fase == 5 ? "Cofre de Verificacao aberto!" : "Proxima fase liberada.");
+    tela_caixa(j->saida,"CELEBRACAO - MAIS UMA CONQUISTA",
+        "             .-----------.\n"
+        "             |  * SELO * |\n"
+        "             '-----+-----'\n"
+        "                 /   /\n"
+        "                /___/\n"
+        "Muito bem! Voce validou mais uma parte da investigacao.");
+    tela_cofre(j->saida,j->selos);
     pausar(j);
 }
 
@@ -411,6 +462,8 @@ static void fase2(Jogo *j)
         TELA_DIZER(j->saida,"VER; ACEITAR/GUARDAR/RECUPERAR/DESCARTAR E<n>; DESFAZER; R; AJUDA; 0\n> ");
         if (!ler(j,s,sizeof s) || (igual(s,"0") || igual(s,"VOLTAR"))) break;
         if (igual(s,"AJUDA")) {
+            triagem_sugerir(t,NULL,NULL,motivo,sizeof motivo);
+            TELA_DIZER(j->saida,"[DICA] %s",motivo);
             TELA_DIZER(j->saida,"[DICA] Fila sai pela frente; pilha so pelo topo (limite 3).\n"
                     "ACEITAR move frente para custodia. RECUPERAR move topo para custodia.\n"
                     "Guarde temporariamente os itens necessarios fora de ordem. DESFAZER reverte.\n"); continue;
@@ -427,29 +480,44 @@ static void fase2(Jogo *j)
         if (a == 6 || ((a == VER || a == DESFAZER) ? *arg != '\0' : !inteiro(arg,1,6,&item))) {
             TELA_DIZER(j->saida,"[RECUSADO] Comando/item invalido. Ex.: GUARDAR E1.\n"); continue;
         }
-        feedback(j,triagem_fazer(t,(AcaoTriagem)a,item,motivo,sizeof motivo),motivo);
+        if (!triagem_fazer(t,(AcaoTriagem)a,item,motivo,sizeof motivo)) {
+            feedback(j,0,motivo);
+            tela_linha(j->saida,"[DICA] Confira frente/topo e siga a sugestao calculada abaixo.");
+        } else feedback(j,1,motivo);
         if (triagem_concluida(t)) { triagem_imprimir(t,j->saida); selo(j,2); break; }
         if (triagem_impasse(t)) TELA_DIZER(j->saida,"Impasse: use DESFAZER ou R.\n");
     }
     triagem_destruir(t);
 }
 
-/* Mostra desenho das dez arestas, sem cruzamentos. O(1). */
-static void mapa(FILE *s, int atual)
+/* Desenha dez arestas do mapa grande e portas/pistas de e em s.
+   Nao altera estado; sem retorno, O(8), memoria constante. */
+static void mapa(FILE *s, Estado e)
 {
-    int linha;
-    tela_borda(s); tela_titulo(s,"MAPA - * VOCE ESTA AQUI"); tela_borda(s);
-    for (linha = 0; linha < 4; linha++) {
-        char b[100];
-        int a = linha*2, d = a+1;
-        snprintf(b,sizeof b,"[%c]%c%s---[%c]%c%s", 'A'+a,
-            atual == a ? '*' : ' ', a == 6 ? "[S]" : "   ",
-            'A'+d, atual == d ? '*' : ' ', d == 3 ? "[S]" : d == 5 ? "[A]" : "");
-        tela_linha(s,b);
-        if (linha < 3) tela_linha(s," |         |");
+    char nos[8][16], barra[9];
+    int i;
+    for (i = 0; i < 8; i++) {
+        const char *icone = "   ";
+        if (((i == 3 || i == 6) && !(e.pistas & SEQUENCIA)) ||
+            (i == 5 && !(e.pistas & AUTENTICACAO))) icone = "[X]";
+        if (i == e.posicao) icone = "<@>";
+        snprintf(nos[i],sizeof nos[i],"[%c]%s",'A'+i,icone);
     }
-    tela_linha(s,"[S] porta: SEQUENCIA | [A] porta: AUTENTICACAO");
-    tela_linha(s,"E entrega SEQUENCIA. D entrega AUTENTICACAO.");
+    tela_borda(s); tela_titulo(s,"MAPA - <@> VOCE ESTA AQUI"); tela_borda(s);
+    TELA_DIZER(s,"%s------%s",nos[0],nos[1]);
+    tela_linha(s," |           |");
+    TELA_DIZER(s,"%s------%s------%s--+",nos[2],nos[3],nos[5]);
+    tela_linha(s," |                       |      |");
+    TELA_DIZER(s,"%s-------------------+      |",nos[4]);
+    tela_linha(s," |                              |");
+    TELA_DIZER(s,"%s------%s--------------+",nos[6],nos[7]);
+    tela_linha(s,"[X] porta trancada | [?] pista: E=SEQUENCIA; D=AUTENTICACAO");
+    TELA_DIZER(s,"D [?]: %s | F: %s | G: exige SEQUENCIA",
+        e.pistas & SEQUENCIA ? "porta aberta" : "[X] falta SEQUENCIA",
+        e.pistas & AUTENTICACAO ? "porta aberta" : "[X] falta AUTENTICACAO");
+    for (i = 0; i < 8; i++) barra[i] = i < e.energia ? '#' : '.';
+    barra[8] = '\0';
+    TELA_DIZER(s,"E [?] da SEQUENCIA. ENERGIA [%s] %d/8 (1 por movimento)",barra,e.energia);
     tela_borda(s);
 }
 
@@ -468,7 +536,7 @@ static void mostrar_partida(const PartidaMapa *p, FILE *s)
     const Vizinho *v;
     int i;
     char b[900], item[20];
-    mapa(s,p->estado.posicao);
+    mapa(s,p->estado);
     snprintf(b,sizeof b,"Local %s: %s\nSEQUENCIA=%s | AUTENTICACAO=%s | Energia=%d",
         p->grafo->vertices[p->estado.posicao].letra,
         p->grafo->vertices[p->estado.posicao].nome,
@@ -878,79 +946,10 @@ static void instrucoes(Jogo *j)
     pausar(j);
 }
 
-/* Le senha sem remover espacos e sem eco adicional. Console padrao pode
-   mostrar digitacao: ocultar exigiria recurso nao portavel. 1/0, O(bytes).
-   Linhas muito longas sao drenadas e novamente solicitadas, EOF encerra. */
-static int ler_senha(Jogo *j, char *s, size_t cap)
-{
-    for (;;) {
-        size_t n;
-        fflush(j->saida);
-        if (fgets(s,(int)cap,j->entrada) == NULL) { j->fim = 1; return 0; }
-        n = strlen(s);
-        if (strchr(s,'\n') == NULL && !feof(j->entrada)) {
-            char resto[512];
-            while (fgets(resto,sizeof resto,j->entrada) != NULL && strchr(resto,'\n') == NULL) { }
-            feedback(j,0,"Senha longa demais. Digite novamente (4 a 64 caracteres).");
-            continue;
-        }
-        while (n > 0 && (s[n-1] == '\r' || s[n-1] == '\n')) s[--n] = '\0';
-        return 1;
-    }
-}
-
-/* Cadastro e login antes do menu. Erros de login acumulam nesta execucao;
-   cadastro/opcao invalida nao reiniciam contador. Retorna 1 autenticado ou
-   0 saida/EOF/tres erros. Custo O(tentativas*U), sem guardar senha no jogo. */
-static int autenticar(Jogo *j)
-{
-    char opcao[512], nome[512], senha[512], confirmacao[512], motivo[256];
-    int erros = 0;
-    while (!j->fim) {
-        topo(j,"BEM-VINDA A VERIDIA - LOGIN");
-        tela_caixa(j->saida,"ANTES DE JOGAR",
-            "1) Entrar ...... use uma conta e continue seus selos\n"
-            "2) Cadastrar ... crie uma conta ficticia para comecar\n"
-            "0) Sair / VOLTAR ... encerrar sem jogar\n"
-            "[DICA] Uso didatico: nao utilize senhas reais.\n"
-            "A senha aparece ao digitar no console padrao.");
-        if (!ler(j,opcao,sizeof opcao) || igual(opcao,"0") || igual(opcao,"VOLTAR")) return 0;
-        if (!igual(opcao,"1") && !igual(opcao,"2")) { feedback(j,0,"Escolha 1, 2 ou 0."); continue; }
-        topo(j,igual(opcao,"2") ? "CADASTRAR NOVO USUARIO" : "ENTRAR NA INVESTIGACAO");
-        tela_linha(j->saida,"Usuario (3 a 16 letras, numeros ou _). 0 cancela:");
-        if (!ler(j,nome,sizeof nome)) return 0;
-        if (igual(nome,"0")) continue;
-        tela_linha(j->saida,"Senha (4 a 64 caracteres; maiusculas importam):");
-        if (!ler_senha(j,senha,sizeof senha)) return 0;
-        if (igual(opcao,"2")) {
-            tela_linha(j->saida,"Confirme a senha:");
-            if (!ler_senha(j,confirmacao,sizeof confirmacao)) {
-                memset(senha,0,sizeof senha); return 0;
-            }
-            feedback(j,usuario_cadastrar(j->usuarios,nome,senha,confirmacao,motivo,sizeof motivo),motivo);
-            memset(senha,0,sizeof senha); memset(confirmacao,0,sizeof confirmacao);
-        } else {
-            int indice = usuario_entrar(j->usuarios,nome,senha);
-            memset(senha,0,sizeof senha);
-            if (indice >= 0) {
-                j->jogador = indice; j->selos = j->usuarios->itens[indice].selos;
-                feedback(j,1,"Login realizado. Seus selos foram carregados."); return 1;
-            }
-            erros++;
-            snprintf(motivo,sizeof motivo,"Usuario ou senha incorretos. Tentativa %d de 3.",erros);
-            feedback(j,0,motivo);
-            if (erros == 3) {
-                feedback(j,0,"Limite de 3 tentativas atingido. Encerrando o jogo."); return 0;
-            }
-        }
-    }
-    return 0;
-}
-
 /* Loop principal, sem estado global nem dependencia de terminal.
    Entradas invalidas retornam ao menu; EOF encerra todos os niveis.
    Retorna 0 sucesso/EOF ou 1 streams invalidos; custo das fases escolhidas. */
-int jogo_executar_arquivo(FILE *entrada, FILE *saida, const char *arquivo_usuarios)
+int jogo_executar(FILE *entrada, FILE *saida)
 {
     Jogo j;
     char s[512];
@@ -958,15 +957,10 @@ int jogo_executar_arquivo(FILE *entrada, FILE *saida, const char *arquivo_usuari
     if (entrada == NULL || saida == NULL) return 1;
     memset(&j,0,sizeof j);
     j.entrada = entrada; j.saida = saida; j.semente = 2042UL; j.quantidade = 12; j.criterio = 2;
-    j.jogador = -1;
-    j.usuarios = usuarios_abrir(arquivo_usuarios,(unsigned long)time(NULL),s,sizeof s);
-    if (j.usuarios == NULL) { feedback(&j,0,s); return 1; }
-    if (!autenticar(&j)) {
-        topo(&j,j.fim ? "Fim da entrada. Encerrando com seguranca." : "Ate logo!");
-        usuarios_destruir(j.usuarios); return 0;
-    }
+    apresentacao(&j);
     while (!j.fim) {
         topo(&j,"MENU PRINCIPAL");
+        tela_cofre(saida,j.selos);
         tela_caixa(saida,"ESCOLHA UMA OPCAO",
             "1) Jogar ............. comece a investigacao fase a fase\n"
             "2) Solver ............ veja o computador procurar uma trilha\n"
@@ -998,14 +992,6 @@ int jogo_executar_arquivo(FILE *entrada, FILE *saida, const char *arquivo_usuari
             relatorio_iag(saida,"dados/iag_log.csv");
         } else configurar(&j);
     }
-    if (!usuario_salvar_selos(j.usuarios,j.jogador,j.selos,s,sizeof s)) feedback(&j,0,s);
     topo(&j,j.fim ? "Fim da entrada. Encerrando com seguranca." : "Ate logo!");
-    usuarios_destruir(j.usuarios);
     return 0;
-}
-
-/* Caminho padrao para uso interativo; mesmo retorno/custo do menu. */
-int jogo_executar(FILE *entrada, FILE *saida)
-{
-    return jogo_executar_arquivo(entrada,saida,"dados/usuarios.txt");
 }

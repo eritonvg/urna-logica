@@ -161,7 +161,10 @@ int relatorio_consistencia(FILE *saida, const Grafo *g, const int *caminho,
 }
 
 /* Salva em pasta previamente criada (C99 nao possui mkdir).
-   Retorna 1/0; trata falha de escrita/fechamento e de calculo. */
+   Semente, repeticoes e criterio controlam benchmarks; g/caminho/n e
+   selos_anteriores alimentam consistencia; caminho_arquivo/cap recebem nome.
+   Retorna 1/0; trata falha de escrita/fechamento e de calculo.
+   Custo dos benchmarks (Bubble O(R*N^2)) mais buscas e escrita do texto. */
 int relatorio_salvar(unsigned long semente, int repeticoes, int criterio,
                      const Grafo *g, const int *caminho, int n, int selos_anteriores,
                      char *caminho_arquivo, size_t cap)

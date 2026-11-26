@@ -4,7 +4,7 @@ CFLAGS = -Wall -Wextra -std=c99 -pedantic -g
 CPPFLAGS = -Isrc -Itests
 LDFLAGS =
 BIN = build
-NOMES = aleatorio registro ordenacao pilha fila lista triagem grafo estado avl busca usuario relatorio jogo integracao
+NOMES = aleatorio registro ordenacao pilha fila lista triagem grafo estado avl busca relatorio jogo integracao
 EXECUTAVEIS = $(addprefix $(BIN)/teste_,$(NOMES))
 
 all: urna
@@ -12,9 +12,6 @@ all: urna
 testes: $(EXECUTAVEIS)
 
 $(EXECUTAVEIS): src/tela.h
-
-$(BIN)/teste_usuario: tests/teste_usuario.c tests/apoio.h src/usuario.c src/usuario.h src/aleatorio.c src/aleatorio.h | $(BIN)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_usuario.c src/usuario.c src/aleatorio.c $(LDFLAGS)
 
 FONTES = $(filter-out src/main.c,$(wildcard src/*.c))
 HEADERS = $(wildcard src/*.h)
@@ -80,14 +77,12 @@ test: testes
 	./$(BIN)/teste_estado
 	./$(BIN)/teste_avl
 	./$(BIN)/teste_busca
-	./$(BIN)/teste_usuario
 	./$(BIN)/teste_relatorio
 	./$(BIN)/teste_jogo
 	./$(BIN)/teste_integracao
 
 demo: urna
-	rm -f dados/usuarios_demo_temporario.txt
-	./urna --usuarios dados/usuarios_demo_temporario.txt < dados/demo_completa.txt; codigo=$$?; rm -f dados/usuarios_demo_temporario.txt; exit $$codigo
+	./urna < dados/demo_completa.txt
 
 # Artefatos separados: flags diferentes nunca reutilizam o binario normal.
 sanitize:

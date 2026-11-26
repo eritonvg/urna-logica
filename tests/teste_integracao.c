@@ -17,20 +17,18 @@ static int executar(const char *entrada, const char *esperado)
         if (out != NULL) fclose(out);
         return 0;
     }
-    remove("dados/teste_integracao_usuarios_temporario.txt");
-    fputs("2\nIntegracao\ndemo2042\ndemo2042\n1\nIntegracao\ndemo2042\n",in);
     fputs(entrada,in); rewind(in);
-    retorno = jogo_executar_arquivo(in,out,"dados/teste_integracao_usuarios_temporario.txt"); rewind(out);
+    retorno = jogo_executar(in,out); rewind(out);
     while (fgets(linha,sizeof linha,out) != NULL) if (strstr(linha,esperado) != NULL) achou = 1;
     fclose(in); fclose(out);
-    remove("dados/teste_integracao_usuarios_temporario.txt");
     return retorno == 0 && achou;
 }
 
 /* Testa rastro REAL e limitado sem mudar ordem/caminho das buscas.
    Na raiz BFS grande insere B=#1, C=#2; proxima fila e #1 #2.
    DFS insere C depois B e retira B, deixando C: mesma proxima linha.
-   DFS rec pilha ativa e #0 #1 antes da segunda expansao. */
+   DFS rec pilha ativa e #0 #1 antes da segunda expansao.
+   g e emprestado; sem retorno, O(custo das tres buscas). */
 static void rastros(Grafo *g)
 {
     int a;

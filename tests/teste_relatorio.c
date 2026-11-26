@@ -54,7 +54,8 @@ static int ordenado(char *s, int criterio)
 }
 
 /* Cobre normal, vazio, erro de argumentos/arquivo e duas ordenacoes.
-   Benchmark R=1 evita repetir experimento caro sem necessidade. */
+   Benchmark R=1 evita repetir experimento caro sem necessidade.
+   Sem parametros; retorna 0/1, custo dos benchmarks e buscas testados. */
 int main(void)
 {
     FILE *f = tmpfile(), *dados;

@@ -59,4 +59,33 @@ static inline void tela_caixa(FILE *s, const char *titulo, const char *texto)
     tela_borda(s); tela_titulo(s,titulo); tela_borda(s);
     tela_linha(s,texto); tela_borda(s);
 }
+
+/* Desenha cofre e cinco cadeados segundo os bits de selos; s e emprestado.
+   Sem retorno, O(5); [X] fechado e [/] aberto, nao muda o progresso. */
+static inline void tela_cofre(FILE *s, unsigned int selos)
+{
+    char cadeados[100] = "", arcos[100] = "", item[16];
+    int i;
+    tela_borda(s); tela_titulo(s,"COFRE DE VERIFICACAO"); tela_borda(s);
+    tela_linha(s,"      .---------------------------------------------.");
+    TELA_DIZER(s,"      | %-43s |","VERIDIA | CADA SELO ABRE UM CADEADO");
+    for (i = 0; i < 5; i++) {
+        strcat(arcos,selos & (1U<<i) ? "  .-/  " : "  .-.  ");
+        snprintf(item,sizeof item," [%c] %d ",selos & (1U<<i) ? '/' : 'X',i+1);
+        strcat(cadeados,item);
+    }
+    TELA_DIZER(s,"      | %-43s |",arcos);
+    TELA_DIZER(s,"      | %-43s |",cadeados);
+    if ((selos & 31U) == 31U) {
+        tela_linha(s,"      |                           |  PORTA ABERTA  /");
+        tela_linha(s,"      |   * AUDITORIA CONCLUIDA *  |              /");
+        tela_linha(s,"      |___________________________|_____________/");
+    } else {
+        TELA_DIZER(s,"      | %-43s |","                 .-------.");
+        TELA_DIZER(s,"      | %-43s |","                 |  (+)  |");
+        tela_linha(s,"      '---------------------------------------------'");
+    }
+    tela_linha(s,"[X] cadeado fechado   [/] cadeado aberto por um selo");
+    tela_borda(s);
+}
 #endif

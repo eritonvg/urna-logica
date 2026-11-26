@@ -5,14 +5,14 @@
 #include "apoio.h"
 
 /* Serializa todo estado para testar igualdade exata sem acesso interno.
-   Retorna 1/0; O(6+h), buffer deve ter ao menos 2048 bytes. */
+   Retorna 1/0; O(6+h), buffer deve ter ao menos 8192 bytes. */
 static int capturar(const Triagem *t, char *buf)
 {
     FILE *f = tmpfile();
     size_t n;
     if (f == NULL) return 0;
     triagem_imprimir(t, f); rewind(f);
-    n = fread(buf, 1, 2047, f); buf[n] = '\0';
+    n = fread(buf, 1, 8191, f); buf[n] = '\0';
     fclose(f);
     return 1;
 }
@@ -20,7 +20,7 @@ static int capturar(const Triagem *t, char *buf)
 /* Tenta acao recusada e prova que nada mudou; sem retorno, O(h*6). */
 static void recusar(Triagem *t, AcaoTriagem acao, int item, const char *descricao)
 {
-    char antes[2048], depois[2048], motivo[160];
+    char antes[8192], depois[8192], motivo[160];
     int a = capturar(t, antes);
     int pode = triagem_pode(t, acao, item, motivo, sizeof motivo);
     int fez = triagem_fazer(t, acao, item, motivo, sizeof motivo);
@@ -36,11 +36,17 @@ int main(void)
     const AcaoTriagem acoes[] = {GUARDAR, ACEITAR, DESCARTAR, ACEITAR,
                                  RECUPERAR, DESCARTAR, ACEITAR};
     const int itens[] = {1,2,3,4,1,5,6};
-    char estados[8][2048] = {{0}}, atual[2048], motivo[160];
+    char estados[8][8192] = {{0}}, atual[8192], motivo[160];
     Triagem *t = triagem_criar(alvo, 4);
     int i, ok = 1;
     verificar(t != NULL, "cria custodia com alvo como dado");
     if (t == NULL) return concluir("triagem");
+    { AcaoTriagem a; int item;
+      capturar(t,estados[0]);
+      verificar(triagem_sugerir(t,&a,&item,motivo,sizeof motivo) && a == GUARDAR && item == 1 &&
+                triagem_pode(t,a,item,NULL,0),"dica inicial derivada de validacao real");
+      capturar(t,atual);
+      verificar(strcmp(atual,estados[0]) == 0,"pedir dica nao altera estruturas"); }
     recusar(t, ACEITAR, 1, "ACEITAR E1 primeiro recusa sem alterar");
     recusar(t, RECUPERAR, 1, "RECUPERAR com pilha vazia");
     recusar(t, DESFAZER, 0, "DESFAZER historico vazio");
@@ -51,14 +57,19 @@ int main(void)
               capturar(t, atual) && strcmp(atual, estados[0]) == 0,
               "VER nao modifica nenhuma estrutura nem historico");
     for (i = 0; i < 7; i++) {
+        { AcaoTriagem a; int item;
+          verificar(triagem_sugerir(t,&a,&item,motivo,sizeof motivo) &&
+                    triagem_pode(t,a,item,NULL,0),"dica local sempre e uma acao permitida"); }
         if (i == 3) recusar(t, DESCARTAR, 4, "DESCARTAR E4 do alvo recusado");
         if (!triagem_pode(t, acoes[i], itens[i], motivo, sizeof motivo) ||
             !triagem_fazer(t, acoes[i], itens[i], motivo, sizeof motivo) ||
             !capturar(t, estados[i+1])) ok = 0;
     }
     verificar(ok && triagem_concluida(t) && !triagem_impasse(t), "solucao da secao 2 conclui");
-    verificar(strstr(estados[7], "LISTA   inicio -> fim : E2 E4 E1 E6") != NULL &&
-              strstr(estados[7], "MORTO   fora do alvo  : E3 E5") != NULL, "custodia e arquivo morto corretos");
+    verificar(strstr(estados[7], "CUSTODIA: [E2]->[E4]->[E1]->[E6]") != NULL &&
+              strstr(estados[7], "MORTO: <E3> <E5>") != NULL, "custodia e arquivo morto corretos");
+    verificar(!triagem_sugerir(t,NULL,NULL,motivo,sizeof motivo) && strstr(motivo,"Corrente completa") != NULL,
+              "dica em triagem concluida nao recomenda acao");
     for (i = 6; i >= 0; i--) {
         verificar(triagem_fazer(t, DESFAZER, 0, motivo, sizeof motivo) &&
                   capturar(t, atual) && strcmp(atual, estados[i]) == 0,
@@ -83,6 +94,9 @@ int main(void)
         triagem_fazer(t, GUARDAR, 1, motivo, sizeof motivo);
         triagem_fazer(t, GUARDAR, 2, motivo, sizeof motivo);
         for (i = 3; i <= 6; i++) triagem_fazer(t, DESCARTAR, i, motivo, sizeof motivo);
+        { AcaoTriagem a; int item;
+          verificar(triagem_sugerir(t,&a,&item,motivo,sizeof motivo) && a == DESFAZER,
+                    "impasse sugere desfazer em vez de movimento impossivel"); }
         verificar(triagem_impasse(t), "fila vazia e topo bloqueado detectam impasse");
         verificar(triagem_fazer(t, DESFAZER, 0, motivo, sizeof motivo) &&
                   !triagem_impasse(t), "desfazer permite sair do impasse");
@@ -93,7 +107,10 @@ int main(void)
                 "recusa alvo duplicado ou NULL"); }
     t = triagem_criar(NULL, 0);
     verificar(t != NULL && triagem_concluida(t), "alvo vazio concluido");
+    verificar(!triagem_sugerir(t,NULL,NULL,NULL,0),"dica aceita alvo vazio e buffer ausente");
     triagem_destruir(t); triagem_destruir(NULL);
+    verificar(!triagem_sugerir(NULL,NULL,NULL,motivo,sizeof motivo) && strstr(motivo,"invalida") != NULL,
+              "dica NULL devolve motivo sem falhar");
     verificar(!triagem_pode(NULL, VER, 0, motivo, sizeof motivo), "triagem NULL recusada");
     return concluir("triagem");
 }

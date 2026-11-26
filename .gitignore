@@ -9,5 +9,4 @@
 /resultados/*
 !/resultados/.gitkeep
 /verificacao_*.txt
-/dados/usuarios.txt
 /dados/*temporario.txt

@@ -169,12 +169,41 @@ int triagem_impasse(const Triagem *t)
     return 1;
 }
 
+/* Consulta regras e prioriza recuperar, aceitar, descartar e guardar.
+   Parametros de saida sao opcionais; 1 dica valida/0 fim ou erro, O(6).
+   Dica e local, nao promete resolver todo alvo: impasse permite desfazer. */
+int triagem_sugerir(const Triagem *t, AcaoTriagem *acao, int *item, char *buf, size_t cap)
+{
+    const AcaoTriagem candidatas[] = {RECUPERAR,ACEITAR,DESCARTAR,GUARDAR,DESFAZER};
+    const char *textos[] = {
+        "Topo E%d e a proxima evidencia: RECUPERAR E%d.",
+        "E%d esta na frente e e a proxima: ACEITAR E%d.",
+        "E%d nao faz parte do alvo: DESCARTAR E%d.",
+        "E%d nao e a proxima; ha vaga na pilha: GUARDAR E%d.",
+        "Sem progresso local: DESFAZER volta a ultima acao."
+    };
+    int i, frente = 0, topo = 0;
+    if (t == NULL) { mensagem(buf,cap,"Triagem invalida."); return 0; }
+    if (triagem_concluida(t)) { mensagem(buf,cap,"[OK] Corrente completa! Objetivo atingido."); return 0; }
+    fila_frente(t->entrada,&frente); pilha_topo(t->temporaria,&topo);
+    for (i = 0; i < 5; i++) {
+        int valor = candidatas[i] == RECUPERAR ? topo : candidatas[i] == DESFAZER ? 0 : frente;
+        if (triagem_pode(t,candidatas[i],valor,NULL,0)) {
+            if (acao != NULL) *acao = candidatas[i];
+            if (item != NULL) *item = valor;
+            if (buf != NULL && cap > 0) snprintf(buf,cap,textos[i],valor,valor);
+            return 1;
+        }
+    }
+    mensagem(buf,cap,"Sem acao disponivel: R reinicia a tentativa."); return 0;
+}
+
 /* Acrescenta item a buffer de 128 bytes (listas tem ate 6 itens).
    Callback sem alterar lista; O(1) pois tamanho limitado. */
 static void imprimir_item(int valor, void *contexto)
 {
     char item[16];
-    snprintf(item,sizeof item," E%d",valor);
+    snprintf(item,sizeof item," <E%d>",valor);
     strcat((char *)contexto,item);
 }
 
@@ -182,34 +211,55 @@ static void imprimir_item(int valor, void *contexto)
 void triagem_imprimir(const Triagem *t, FILE *saida)
 {
     size_t i;
-    int valor;
-    char b[128], item[16];
+    int valor, frente = 0, topo = 0;
+    char b[256], item[32], proxima[16], f[16], p[16], dica[256];
     if (t == NULL || saida == NULL) return;
     tela_borda(saida); tela_titulo(saida,"MESA DE TRIAGEM"); tela_borda(saida);
-    strcpy(b,"FILA    frente -> fim :");
+    strcpy(b,"FILA / ENTRADA >> ");
     for (i = 0; i < fila_tamanho(t->entrada); i++) {
         fila_consultar(t->entrada,i,&valor);
-        snprintf(item,sizeof item," E%d",valor); strcat(b,item);
+        snprintf(item,sizeof item,"[E%d]",valor); strcat(b,item);
     }
     if (fila_vazia(t->entrada)) strcat(b," (vazia)");
-    tela_linha(saida,b);
-    strcpy(b,"PILHA   topo -> base  :");
+    strcat(b," >> (so sai pela frente)"); tela_linha(saida,b);
+    tela_linha(saida,"PILHA TEMPORARIA (topo em cima; limite 3)");
+    tela_linha(saida,"       +------+");
     for (i = pilha_tamanho(t->temporaria); i > 0; i--) {
         pilha_consultar(t->temporaria,i-1,&valor);
-        snprintf(item,sizeof item," E%d",valor); strcat(b,item);
+        snprintf(item,sizeof item,"       |  E%d  |%s",valor,i == pilha_tamanho(t->temporaria) ? " <- TOPO" : "");
+        tela_linha(saida,item);
     }
-    if (pilha_vazia(t->temporaria)) strcat(b," (vazia)");
+    if (pilha_vazia(t->temporaria)) tela_linha(saida,"       |  -   | <- VAZIA");
+    tela_linha(saida,"       +------+");
+    strcpy(b,"CUSTODIA: ");
+    for (i = 0; i < (size_t)t->n; i++) {
+        if (i > 0) strcat(b,"->");
+        if (i < lista_tamanho(t->custodia)) snprintf(item,sizeof item,"[E%d]",t->alvo[i]);
+        else strcpy(item,"[ ? ]");
+        strcat(b,item);
+    }
     tela_linha(saida,b);
-    strcpy(b,"LISTA   inicio -> fim :");
-    lista_percorrer(t->custodia,imprimir_item,b); tela_linha(saida,b);
-    strcpy(b,"MORTO   fora do alvo  :");
+    strcpy(b,"ALVO:     ");
+    for (i = 0; i < (size_t)t->n; i++) {
+        snprintf(item,sizeof item,"%s[E%d]",i ? "->" : "",t->alvo[i]); strcat(b,item);
+    }
+    tela_linha(saida,b);
+    tela_linha(saida,"LIXEIRA / ARQUIVO MORTO: +--------------------------+");
+    strcpy(b,"MORTO:");
     lista_percorrer(t->morto,imprimir_item,b); tela_linha(saida,b);
+    tela_linha(saida,"                        +--------------------------+");
     snprintf(b,sizeof b,"ACOES   para desfazer : %lu",(unsigned long)pilha_tamanho(t->historico));
     tela_linha(saida,b);
     i = lista_tamanho(t->custodia);
-    if (i < (size_t)t->n) snprintf(b,sizeof b,"PROXIMO alvo da lista : E%d",t->alvo[i]);
-    else strcpy(b,"[OK] Custodia completa");
-    tela_linha(saida,b);
+    if (i < (size_t)t->n) snprintf(proxima,sizeof proxima,"E%d",t->alvo[i]);
+    else strcpy(proxima,"nenhuma");
+    if (fila_frente(t->entrada,&frente)) snprintf(f,sizeof f,"E%d",frente); else strcpy(f,"-");
+    if (pilha_topo(t->temporaria,&topo)) snprintf(p,sizeof p,"E%d",topo); else strcpy(p,"-");
+    TELA_DIZER(saida,"PROXIMA EVIDENCIA QUE FALTA: %s",proxima);
+    TELA_DIZER(saida,"NA FRENTE DA FILA:          %s",f);
+    TELA_DIZER(saida,"TOPO DA PILHA:              %s",p);
+    triagem_sugerir(t,NULL,NULL,dica,sizeof dica);
+    TELA_DIZER(saida,"[DICA] %s",dica);
     snprintf(b,sizeof b,"IMPASSE               : %s",triagem_impasse(t) ? "sim - DESFAZER ou R" : "nao");
     tela_linha(saida,b); tela_borda(saida);
 }

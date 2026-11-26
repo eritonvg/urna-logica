@@ -18,7 +18,7 @@ Independente de Verificação, recupere cinco selos:
 5. **Auditoria Final:** validar a trilha, comparar buscas e salvar o relatório.
 
 Cinco selos abrem o Cofre de Verificação. O topo de cada interação mostra
-selos, por exemplo **Selos: 3/5 [123--]**. Progresso existe apenas na memória
+selos, por exemplo **Selos: [1][2][3][ ][ ] 3/5**. Progresso existe apenas na memória
 da execução. Voltar/reiniciar não remove conquistas. Não há conta, rede,
 API, biblioteca externa nem serviço pago.
 
@@ -42,8 +42,7 @@ make clean
 - make: jogo; make testes: compila testes sem rodar.
 - make test: executa todos, retornando erro se qualquer verificação falhar.
 - make sanitize: mesmos testes com ASan/UBSan em build_san/.
-- make demo: usa arquivo de contas isolado, executa dados/demo_completa.txt
-  e conquista cinco selos sem alterar dados/usuarios.txt.
+- make demo: executa dados/demo_completa.txt diretamente e conquista cinco selos.
 - make clean: remove build/, build_san/, urna e urna.exe, não relatórios/dados.
 
 Sem make:
@@ -73,7 +72,7 @@ com -Wall -Wextra -std=c99 -pedantic, **sem testes**. Não requer make.
 ### Dev-C++ 5.11, passo a passo
 
 UrnaLogica.dev foi gerado no formato INI do IDE, projeto C/console,
-15 unidades src/*.c (incluindo usuario.c) e flags C99. **Não foi aberto no Dev-C++ neste Linux**;
+14 unidades src/*.c e flags C99. **Não foi aberto no Dev-C++ neste Linux**;
 confira as opções e use o procedimento manual abaixo se necessário:
 
 1. Arquivo → Abrir projeto → UrnaLogica.dev.
@@ -95,50 +94,17 @@ Evitar extensões não substitui validação na máquina de destino.
 
 ## 3. Como jogar
 
-### Login e senha
+### Abertura e cofre
 
-1. Ao abrir, escolha **2) Cadastrar**. Use um nome fictício com **3 a 16
-   caracteres**, somente letras sem acento, números e `_`.
-2. Digite uma senha de **4 a 64 caracteres** e repita exatamente a mesma.
-   A senha diferencia maiúsculas/minúsculas e permite espaços.
-3. Depois de `[OK] Cadastro concluido`, escolha **1) Entrar**, informe o
-   usuário e a senha. Nomes como `Ana` e `ANA` são a mesma conta.
-4. O nome aparece no cabeçalho. Seus selos são carregados ao entrar e
-   salvos automaticamente a cada conquista e ao sair, inclusive por EOF.
-   Reiniciar uma fase não apaga selos. Para trocar de conta, saia e abra o jogo.
-5. **Três logins incorretos encerram o programa**. Voltar ao cadastro ou
-   escolher outra opção não reinicia esse contador. Na tela inicial,
-   `0`/`VOLTAR` sai; no campo de usuário, `0` cancela. `Voltar` também é um
-   nome válido. Durante a senha, todos esses caracteres são dados.
-
-**Somente exercício didático: nunca utilize uma senha real.** A senha aparece
-ao digitar no console padrão (C99 não oferece ocultação portável), mas não
-é impressa pelo programa nem salva em texto puro. O módulo implementa
-**FNV-1a de 32 bits com sal**, gerado pelo LCG próprio de `aleatorio.c`.
-Hash rápido e gerador previsível **não são criptografia forte**. O limite
-de três tentativas vale nesta execução; não existe bloqueio entre execuções.
-
-As contas ficam em `dados/usuarios.txt`, criado no primeiro cadastro.
-Entrega e Git não contêm contas cadastradas. Cada linha segue o formato:
-
-```text
-nome;sal_decimal;hash_decimal;selos_decimal
-```
-
-São quatro campos sem cabeçalho. Sal/hash são inteiros de 32 bits sem sinal;
-`selos` é uma máscara de 0 a 31 (bits 0..4 correspondem às fases 1..5).
-O hash processa primeiro os quatro bytes do sal, do menor para o maior,
-depois os bytes da senha, com multiplicação modular de 32 bits. O vetor de
-contas é próprio, com busca linear e limite de 10000 contas. Arquivo ausente
-ou vazio começa sem contas; arquivo malformado/repetido é recusado sem
-sobrescrita. Faça cópia do arquivo se quiser preservar seu progresso.
-Somente selos persistem; trilha, lote, semente e partida são reiniciados.
-
-Para usar outro arquivo: `./urna --usuarios dados/minhas_contas.txt`
-(Windows: `urna.exe --usuarios dados/minhas_contas.txt`). `make demo`
-cadastra e entra com `Demo_urna`/`demo2042`, credenciais **inteiramente
-fictícias**, usando `dados/usuarios_demo_temporario.txt`; apaga esse arquivo
-antes e depois e não toca nas suas contas. Testes também usam arquivos próprios.
+O programa abre diretamente com o banner **URNA LOGICA**, uma urna eletrônica
+ASCII e quatro linhas de história. Pressione ENTER para chegar ao menu.
+Os selos existem **somente nesta execução**: fechar o programa apaga progresso.
+Reiniciar uma fase preserva os selos da sessão. Não há autenticação ou arquivo
+de contas. O cofre do menu tem cinco cadeados: `[X]` fechado, `[/]` aberto.
+Cada conquista mostra uma medalha, abre seu cadeado e mantém a barra de selos.
+No quinto selo, a porta aparece aberta. Todas as telas usam caracteres ASCII
+imprimíveis (32–126, além das quebras de linha), com até **78 colunas**;
+a moldura continua com 72. EOF na pausa encerra sem esperar outra entrada.
 
 ### Como jogar em 5 minutos
 
@@ -232,7 +198,7 @@ E2 → E4 → E1 → E6.
 
 | Comando | Efeito/regra |
 |---|---|
-| VER | mostra estruturas sem histórico |
+| VER | consulta sem histórico; pela validação atual, requer fila não vazia |
 | ACEITAR E<n> | frente da fila → custódia, deve ser próximo alvo |
 | GUARDAR E<n> | frente da fila → topo, precisa haver vaga |
 | RECUPERAR E<n> | topo → custódia, deve ser próximo alvo |
@@ -242,6 +208,21 @@ E2 → E4 → E1 → E6.
 Atalhos: **1=VER, 2=ACEITAR, 3=GUARDAR, 4=RECUPERAR, 5=DESCARTAR,
 6=DESFAZER**. Nas ações 2 a 5, informe o item: `4 E1`, por exemplo.
 
+**Pratique só o começo:**
+
+1. Digite `GUARDAR E1`: E2 é o alvo, mas E1 está na frente. A pilha guarda E1.
+2. Digite `ACEITAR E2`: a frente agora é a evidência esperada.
+3. Leia o painel: falta **E4**, a frente é **E3**, o topo é **E1**.
+   A dica manda descartar E3 porque não pertence ao alvo.
+
+A dica é calculada com `triagem_sugerir`, que consulta `triagem_pode` sem
+alterar estruturas. Prioriza RECUPERAR, ACEITAR, DESCARTAR, GUARDAR, depois
+DESFAZER quando nada avança. Funciona também com alvos alternativos; não é
+uma lista fixa de jogadas nem um solver completo. Veja a sugestão novamente
+com AJUDA. Nas recusas, leia o motivo e o painel seguinte. Só a frente da
+fila e o topo da pilha são acessíveis. DESFAZER precisa de histórico e
+reverte exatamente uma ação; VER não entra nele.
+
 Validação triagem_pode é separada de triagem_fazer; inválida não muda nada.
 Desfazer reconstrói por replay transacional do histórico, usando operações
 das estruturas, sem cópia rasa de ponteiros. Pode desfazer repetidamente.
@@ -249,7 +230,7 @@ Impasse sugere desfazer/reiniciar. Selo 2 ao completar custódia.
 
 ### Fase 3: mapa, portas e pistas
 
-**Comece assim:** `*` marca onde você está. Digite a letra de um vizinho
+**Comece assim:** `<@>` marca onde você está. Digite a letra de um vizinho
 livre (por exemplo **C**) ou seu número (**3** para C). Procure a pista em
 E antes da porta em D; D dá a pista de F. **DESFAZER** volta um movimento.
 O quadro explica portas trancadas, pistas, energia e trilha a cada passo.
@@ -257,15 +238,17 @@ O quadro explica portas trancadas, pistas, energia e trilha a cada passo.
 Mapa grande não dirigido: 8 vértices, 10 arestas, início A, energia 8.
 Cada aresta custa 1. Comandos: **letra do vizinho**, DESFAZER, R, AJUDA, 0.
 Tela mostra local, vizinhos com [TRANCADA: falta X], pistas, energia e caminho.
+`[X]` marca porta trancada em D/F/G; `[?]` identifica pistas em E/D na legenda.
+Energia começa em `[########] 8/8`, perdendo um `#` por movimento.
 
 ```text
- A---B
- |   |
- C---D
- |   |
- E---F
- |   |
- G---H
+[A]--------[B]
+ |          |
+[C]--------[D]--------[F]--+
+ |                    |   |
+[E]-------------------+   |
+ |                        |
+[G]--------[H]------------+
 ```
 
 Arestas: A-B, A-C, B-D, C-D, C-E, D-F, E-F, E-G, G-H, H-F.
@@ -415,114 +398,70 @@ IAG antes de sair. Execute make demo para reproduzir.
 
 ### Capturas reais da nova interface
 
-Trechos literais de execução Linux, depois do login da demo. A transcrição
-completa destes trechos, abertura da fase 2, cadastro e login incorreto está
-em [docs/capturas_interface.txt](docs/capturas_interface.txt).
+Transcrições reais da abertura, do cofre, da triagem após duas jogadas e do
+mapa estão em [docs/capturas_interface.txt](docs/capturas_interface.txt).
+A arte mostra relações reais, não estruturas substitutas: a esteira é a fila,
+a caixa vertical é a pilha (topo em cima), a corrente é a lista dupla de
+custódia e a lixeira é o arquivo morto. Os espaços `[ ? ]` ainda precisam
+ser preenchidos na ordem do alvo. O mapa desenha exatamente as dez arestas.
 
-**Menu principal:**
+**Abertura real (trecho):**
 
 ```text
 +======================================================================+
-|                             URNA LOGICA                              |
-| Selos: [ ][ ][ ][ ][ ] 0/5                                           |
-| Jogador: Demo_urna                                                   |
+| U   U RRRR  N   N  AAA     L     OOO   GGG  III  CCC   AAA           |
+| U   U R   R NN  N A   A    L    O   O G      I  C     A   A          |
+| U   U RRRR  N N N AAAAA    L    O   O G  GG  I  C     AAAAA          |
+| U   U R  R  N  NN A   A    L    O   O G   G  I  C     A   A          |
+|  UUU  R   R N   N A   A    LLLL  OOO   GGG  III  CCC  A   A          |
 +======================================================================+
-|                            MENU PRINCIPAL                            |
-+======================================================================+
-| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
-+======================================================================+
-|                          ESCOLHA UMA OPCAO                           |
-+======================================================================+
-| 1) Jogar ............. comece a investigacao fase a fase             |
-| 2) Solver ............ veja o computador procurar uma trilha         |
-| 3) Instrucoes ........ como jogar em 5 minutos                       |
-| 4) Resultados ........ comparar metodos e salvar relatorio           |
-| 5) Registro de IAG ... consultar o uso de inteligencia artificial    |
-| 6) Configurar ........ seed, quantidade e modo avaliador             |
-| 0) Sair / VOLTAR ..... encerrar o jogo                               |
-+======================================================================+
-| >                                                                    |
 ```
 
-**Fase 2, depois de digitar GUARDAR E1:**
+**Cofre real, após o selo 1:**
 
 ```text
 +======================================================================+
-|                          RESULTADO DA ACAO                           |
+|                         COFRE DE VERIFICACAO                         |
 +======================================================================+
-| [OK] Acao executada.                                                 |
+|       .---------------------------------------------.                |
+|       | VERIDIA | CADA SELO ABRE UM CADEADO         |                |
+|       |   .-/    .-.    .-.    .-.    .-.           |                |
+|       |  [/] 1  [X] 2  [X] 3  [X] 4  [X] 5          |                |
+|       |                  .-------.                  |                |
+|       |                  |  (+)  |                  |                |
+|       '---------------------------------------------'                |
+| [X] cadeado fechado   [/] cadeado aberto por um selo                 |
 +======================================================================+
+```
 
-+======================================================================+
-|                             URNA LOGICA                              |
-| Selos: [1][ ][ ][ ][ ] 1/5                                           |
-| Jogador: Demo_urna                                                   |
-+======================================================================+
-|    FASE 2 - Organizar evidencias, sem descartar um item do alvo.     |
-+======================================================================+
-| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+**Triagem real, após `GUARDAR E1` e `ACEITAR E2`:**
+
+```text
 +======================================================================+
 |                           MESA DE TRIAGEM                            |
 +======================================================================+
-| FILA    frente -> fim : E2 E3 E4 E5 E6                               |
-| PILHA   topo -> base  : E1                                           |
-| LISTA   inicio -> fim :                                              |
-| MORTO   fora do alvo  :                                              |
-| ACOES   para desfazer : 1                                            |
-| PROXIMO alvo da lista : E2                                           |
+| FILA / ENTRADA >> [E3][E4][E5][E6] >> (so sai pela frente)           |
+| PILHA TEMPORARIA (topo em cima; limite 3)                            |
+|        +------+                                                      |
+|        |  E1  | <- TOPO                                              |
+|        +------+                                                      |
+| CUSTODIA: [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
+| ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
+| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
+| MORTO:                                                               |
+|                         +--------------------------+                 |
+| ACOES   para desfazer : 2                                            |
+| PROXIMA EVIDENCIA QUE FALTA: E4                                      |
+| NA FRENTE DA FILA:          E3                                       |
+| TOPO DA PILHA:              E1                                       |
+| [DICA] E3 nao faz parte do alvo: DESCARTAR E3.                       |
 | IMPASSE               : nao                                          |
 +======================================================================+
 ```
 
-**Fase 3, antes do primeiro movimento:**
-
-```text
-+======================================================================+
-|                             URNA LOGICA                              |
-| Selos: [1][2][ ][ ][ ] 2/5                                           |
-| Jogador: Demo_urna                                                   |
-+======================================================================+
-|                FASE 3 - Chegar a F com AUTENTICACAO.                 |
-+======================================================================+
-| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
-+======================================================================+
-|                       MAPA - * VOCE ESTA AQUI                        |
-+======================================================================+
-| [A]*   ---[B]                                                        |
-|  |         |                                                         |
-| [C]    ---[D] [S]                                                    |
-|  |         |                                                         |
-| [E]    ---[F] [A]                                                    |
-|  |         |                                                         |
-| [G] [S]---[H]                                                        |
-| [S] porta: SEQUENCIA | [A] porta: AUTENTICACAO                       |
-| E entrega SEQUENCIA. D entrega AUTENTICACAO.                         |
-+======================================================================+
-+======================================================================+
-|                             SUA SITUACAO                             |
-+======================================================================+
-| Local A: Central de Auditoria                                        |
-| SEQUENCIA=nao | AUTENTICACAO=nao | Energia=8                         |
-+======================================================================+
-+======================================================================+
-|                         PARA ONDE POSSO IR?                          |
-+======================================================================+
-| B / 2 -> LIVRE                                                       |
-| C / 3 -> LIVRE                                                       |
-+======================================================================+
-+======================================================================+
-|                           TRILHA ATE AGORA                           |
-+======================================================================+
-| Caminho: A                                                           |
-+======================================================================+
-| Letra do vizinho; DESFAZER; R; AJUDA; 0                              |
-| >                                                                    |
-+======================================================================+
-|                          RESULTADO DA ACAO                           |
-+======================================================================+
-| [OK] Movimento valido.                                               |
-+======================================================================+
-```
+Verificação da execução completa: **1.721 linhas ASCII**, largura máxima
+**72 colunas**, cinco selos e cofre aberto. `teste_jogo` também verifica
+ASCII imprimível e limite de 78 colunas no roteiro integrado.
 
 ## 4. Arquitetura
 
@@ -542,7 +481,6 @@ edição Cormen 22.1–22.3 correspondem a 20.1–20.3 da 4ª.
 | estado | estado.h/.c | chave/regra única | 3,4,5 | 09,11 | grafos + regras EP |
 | avl | avl.h/.c | estados visitados | 3,4,5 | 11 | 12.2/12.3 TREE-SEARCH/INSERT, 13.2 LEFT-ROTATE, Problema 13-3 |
 | busca | busca.h/.c | BFS/DFS/árvore/rastro | 3,5 | 10,12,13 | BFS/PRINT-PATH, DFS/DFS-VISIT |
-| usuario | usuario.h/.c | vetor de contas, sal/hash e selos | todas | complemento 01 | 10/11, busca linear |
 | tela | tela.h | molduras, títulos e quebra de linhas ASCII | todas | 01,02 | não se aplica |
 | relatorio | relatorio.h/.c | benchmark, tabela ordenada, exportação/IAG | 5 | 13,14 | 2.2/3 análise, 2.3 MERGE-SORT |
 | jogo | jogo.h/.c | cinco fases e PartidaMapa | todas | 01,02,08–14 | integração, regras EP |
@@ -550,7 +488,6 @@ edição Cormen 22.1–22.3 correspondem a 20.1–20.3 da 4ª.
 
 ```text
 main -> jogo -> registro -> aleatorio
-             -> usuario -> aleatorio
              -> tela (tambem usada pelos modulos que imprimem)
              -> ordenacao -> registro
              -> triagem -> fila, pilha, lista
@@ -694,9 +631,8 @@ tmpfile, fread e streams simulados são C padrão, sem dependência de terminal.
 | estado | portas D/F, trilha válida, energia, pista e chaves |
 | avl | 4 rotações, busca, duplicata, 1000 inserções ordenadas/altura/fb |
 | busca | ordem manual conhecida, BFS mínimo, duas DFS válidas, sem expansão repetida, impossível, caminho/árvore |
-| usuario | arquivo ausente/vazio/inválido, cadastro, nomes, confirmação, duplicidade sem caixa, hash/sal, logins, persistência, crescimento, falha de escrita |
 | relatorio | 9 sorts auditados, 12 buscas, ambos critérios ordenados, consistência, IAG presente/ausente/longa/inválida, parâmetros |
-| jogo | comandos reais, quatro selos persistidos, ASCII/72 colunas, login/EOF, critérios e recusas reais (seção/horário/ID), lote vazio, Solver narrado/limite/legenda/pistas/comparativo, reinício, AVL e erros da fase 5 |
+| jogo | comandos reais, quatro selos em memória, ASCII/até 78 colunas, abertura/EOF/cofre/dicas, critérios e recusas reais (seção/horário/ID), lote vazio, Solver narrado/limite/legenda/pistas/comparativo, reinício, AVL e erros da fase 5 |
 | integracao | mesma API manual/solver, A C E C D F, portas/pistas/energia, desfazer, reinício, rastro real, EOF em todos os níveis |
 | dados/demo_completa.txt | cinco fases por menus, relatório salvo, final 5/5 |
 
@@ -715,12 +651,11 @@ Resultado ordenacao: 83 OK, 0 FALHA
 Resultado pilha: 14 OK, 0 FALHA
 Resultado fila: 16 OK, 0 FALHA
 Resultado lista: 20 OK, 0 FALHA
-Resultado triagem: 31 OK, 0 FALHA
+Resultado triagem: 44 OK, 0 FALHA
 Resultado grafo: 19 OK, 0 FALHA
 Resultado estado: 15 OK, 0 FALHA
 Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
-Resultado usuario: 20 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
 Resultado jogo: 39 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
@@ -735,12 +670,11 @@ Resultado ordenacao: 83 OK, 0 FALHA
 Resultado pilha: 14 OK, 0 FALHA
 Resultado fila: 16 OK, 0 FALHA
 Resultado lista: 20 OK, 0 FALHA
-Resultado triagem: 31 OK, 0 FALHA
+Resultado triagem: 44 OK, 0 FALHA
 Resultado grafo: 19 OK, 0 FALHA
 Resultado estado: 15 OK, 0 FALHA
 Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
-Resultado usuario: 20 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
 Resultado jogo: 39 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
@@ -759,15 +693,14 @@ documentação e empacotamento.
 +======================================================================+
 |                             URNA LOGICA                              |
 | Selos: [1][2][3][4][5] 5/5                                           |
-| Jogador: Demo_urna                                                   |
 +======================================================================+
 |                              Ate logo!                               |
 +======================================================================+
 | 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
 ```
 
-A demo cadastra/entra antes de jogar e termina com cinco selos. O arquivo de
-contas temporário é removido; `dados/usuarios.txt` continua ausente.
+A demo passa pela abertura, joga as cinco fases e termina com cinco selos.
+Nenhum progresso é persistido entre execuções.
 
 ## 7. Métricas reais
 
@@ -890,12 +823,10 @@ ou desfazer deste jogo. Estas vêm do enunciado/design e estão explicadas aqui.
 
 - Sem GUI ou rede. Console verificado por capturas textuais reais, roteiros
   e largura ASCII; não houve avaliação interativa pela professora.
-- Login, hash com sal e persistência são didáticos, sem criptografia forte,
-  ocultação de digitação, recuperação de senha ou proteção contra edição
-  manual do arquivo. Três tentativas por execução, não bloqueio permanente.
+- Selos são mantidos somente na memória durante a execução.
 - Windows/Dev-C++/.dev ainda não executados; instruções alternativas fornecidas.
 - Falhas de malloc/realloc tratadas, mas não injetadas sistematicamente.
-  Pasta inexistente para usuários é testada; falha real de disco não foi injetada.
+  Falha real de disco não foi injetada.
   Exportação direta pode deixar arquivo parcial em erro, sinalizado ao usuário;
   preserve cópia se precisar de histórico. Salvamento atômico é melhoria futura.
 - Sem solver de triagem nem carregador textual de mapa (bônus opcionais).
@@ -906,18 +837,19 @@ ou desfazer deste jogo. Estas vêm do enunciado/design e estão explicadas aqui.
 - Geração/integridade usam buscas lineares; benchmarks com Bubble podem demorar.
   Zero tempo medido não significa operação gratuita; -1 indica indisponibilidade.
 - CSV simples sem escape; IAG valida seis campos/tamanho, sem ; interno.
-- Selos anteriores evidenciam validações na conta; auditoria final não
+- Selos anteriores evidenciam validações nesta execução; auditoria final não
   recarrega lotes nem reencena triagem, valida trilha e pré-requisitos.
 
 projeto_urna_entrega.zip inclui fontes/headers, testes, dados, Makefile,
 UrnaLogica.dev, build.bat, README, capturas em docs/, configurações Git/CI/
-devcontainer e resultados/ vazia. Nenhuma conta cadastrada acompanha a entrega.
+devcontainer e resultados/ vazia. Nesta etapa A, o ZIP anterior não foi
+regenerado: use a árvore de fontes atualizada; o pacote será revisto depois.
 **Sem binários, build/, build_san/ e verificacao_*.txt**.
 Relatórios são recriados ao jogar a demo ou pelo menu 4. Saídas e métricas
 úteis estão neste README, sem depender de logs externos.
 
 O projeto possui histórico Git local, sem push. `.gitignore` exclui
-binários, objetos, relatórios, logs de verificação e contas locais.
+binários, objetos, relatórios e logs de verificação.
 Para abrir no VS Code com Dev Containers, use **Reopen in Container**;
 `.devcontainer/devcontainer.json` seleciona uma imagem C++ com GCC e Make,
 mas os fontes continuam compilados como C99. O contêiner não foi iniciado aqui.

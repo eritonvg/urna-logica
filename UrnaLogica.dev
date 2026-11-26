@@ -3,7 +3,7 @@ FileName=UrnaLogica.dev
 Name=UrnaLogica
 Type=1
 Ver=2
-UnitCount=15
+UnitCount=14
 IsCpp=0
 Compiler=-Wall_@@_-Wextra_@@_-std=c99_@@_-pedantic
 CppCompiler=
@@ -186,18 +186,6 @@ FileEncoding=ASCII
 
 [Unit14]
 FileName=src\busca.c
-CompileCpp=0
-Folder=src
-Compile=1
-Link=1
-Priority=1000
-OverrideBuildCmd=0
-BuildCmd=
-DetectEncoding=0
-FileEncoding=ASCII
-
-[Unit15]
-FileName=src\usuario.c
 CompileCpp=0
 Folder=src
 Compile=1

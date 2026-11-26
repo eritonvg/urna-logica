@@ -29,8 +29,4 @@ int partida_desfazer(PartidaMapa *p);
 /* Menu completo em streams emprestados. Retorna 0 inclusive EOF;
    1 se streams NULL. Custos das operacoes escolhidas. */
 int jogo_executar(FILE *entrada, FILE *saida);
-/* Menu com login e arquivo escolhido para demo/testes isolados.
-   Retorna 0 inclusive EOF/saida ou 1 para streams/arquivo invalidos.
-   Custo das fases e da persistencia; arquivo emprestado, nao removido. */
-int jogo_executar_arquivo(FILE *entrada, FILE *saida, const char *arquivo_usuarios);
 #endif
