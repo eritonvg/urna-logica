@@ -109,7 +109,7 @@ Grafo *grafo_cenario(int grande)
     for (i = 0; i < n; i++) {
         char letra[2];
         unsigned int da = i == 3 ? AUTENTICACAO : (i == 4 ? SEQUENCIA : 0U);
-        unsigned int exige = i == 3 || i == 6 ? SEQUENCIA :
+        unsigned int exige = i == 3 ? SEQUENCIA :
                               (i == 5 ? AUTENTICACAO : 0U);
         letra[0] = (char)('A' + i); letra[1] = '\0';
         if (!grafo_definir_vertice(g, i, letra, nomes[i], da, exige)) {

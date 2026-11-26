@@ -48,8 +48,8 @@ $(BIN)/teste_fila: tests/teste_fila.c tests/apoio.h src/fila.c src/fila.h | $(BI
 $(BIN)/teste_lista: tests/teste_lista.c tests/apoio.h src/lista.c src/lista.h | $(BIN)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_lista.c src/lista.c $(LDFLAGS)
 
-$(BIN)/teste_triagem: tests/teste_triagem.c tests/apoio.h src/triagem.c src/triagem.h src/fila.c src/fila.h src/pilha.c src/pilha.h src/lista.c src/lista.h | $(BIN)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_triagem.c src/triagem.c src/fila.c src/pilha.c src/lista.c $(LDFLAGS)
+$(BIN)/teste_triagem: tests/teste_triagem.c tests/apoio.h src/triagem.c src/triagem.h src/avl.c src/avl.h src/fila.c src/fila.h src/pilha.c src/pilha.h src/lista.c src/lista.h | $(BIN)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_triagem.c src/triagem.c src/avl.c src/fila.c src/pilha.c src/lista.c $(LDFLAGS)
 
 $(BIN)/teste_grafo: tests/teste_grafo.c tests/apoio.h src/grafo.c src/grafo.h src/aleatorio.c src/aleatorio.h | $(BIN)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_grafo.c src/grafo.c src/aleatorio.c $(LDFLAGS)

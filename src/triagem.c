@@ -6,6 +6,9 @@
    quando todas as alocacoes terminam: recusa nunca corrompe o estado. */
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <limits.h>
+#include "avl.h"
 #include "tela.h"
 #include "triagem.h"
 #include "fila.h"
@@ -153,6 +156,146 @@ int triagem_fazer(Triagem *t, AcaoTriagem acao, int item, char *buf, size_t cap)
     triagem_destruir(nova);
     mensagem(buf, cap, acao == DESFAZER ? "Acao desfeita." : "Acao executada.");
     return 1;
+}
+
+/* Reconstroi t em memoria independente; dono/NULL, O(h*6).
+   Historico ja validado e reaplicado pela mesma operacao interna do jogo. */
+Triagem *triagem_copiar(const Triagem *t)
+{
+    Triagem *nova;
+    size_t i;
+    if (t == NULL) return NULL;
+    nova = triagem_criar(t->alvo,t->n);
+    if (nova == NULL) return NULL;
+    for (i = 0; i < pilha_tamanho(t->historico); i++) {
+        int codigo;
+        pilha_consultar(t->historico,i,&codigo);
+        if (!aplicar(nova,(AcaoTriagem)(codigo/10),codigo%10)) {
+            triagem_destruir(nova); return NULL;
+        }
+    }
+    return nova;
+}
+
+/* Callback de lista: anexa valor a chave long em contexto; sem retorno,
+   O(1). Digitos 1..6 distinguem evidencias do separador zero. */
+static void codificar_item(int valor, void *contexto)
+{
+    long *chave = contexto;
+    *chave = *chave * 7L + valor;
+}
+
+/* Codifica quatro sequencias ordenadas de t; -1 se NULL, O(6).
+   A sentinela impede que separadores iniciais sejam perdidos. */
+long triagem_chave(const Triagem *t)
+{
+    long chave = 1;
+    size_t i;
+    int valor;
+    if (t == NULL) return -1;
+    for (i = 0; i < fila_tamanho(t->entrada); i++) {
+        fila_consultar(t->entrada,i,&valor); codificar_item(valor,&chave);
+    }
+    chave *= 7L;
+    for (i = 0; i < pilha_tamanho(t->temporaria); i++) {
+        pilha_consultar(t->temporaria,i,&valor); codificar_item(valor,&chave);
+    }
+    chave *= 7L; lista_percorrer(t->custodia,codificar_item,&chave);
+    chave *= 7L; lista_percorrer(t->morto,codificar_item,&chave);
+    return chave;
+}
+
+typedef struct {
+    Triagem *estado;
+    int pai, item;
+    AcaoTriagem acao;
+} NoTriagem;
+
+/* Acrescenta estado possuido ao vetor *nos; transfere posse so no sucesso.
+   n/capacidade sao atualizados; retorna 1/0, O(1) amortizado, O(S) no realloc. */
+static int anexar_no(NoTriagem **nos, int *n, int *capacidade,
+                     Triagem *estado, int pai, AcaoTriagem acao, int item)
+{
+    if (*n == *capacidade) {
+        int nova;
+        NoTriagem *p;
+        if (*capacidade > INT_MAX/2) return 0;
+        nova = *capacidade ? *capacidade*2 : 32;
+        if ((size_t)nova > (size_t)-1/sizeof **nos) return 0;
+        p = realloc(*nos,(size_t)nova*sizeof *p);
+        if (p == NULL) return 0;
+        *nos = p; *capacidade = nova;
+    }
+    (*nos)[*n].estado = estado; (*nos)[*n].pai = pai;
+    (*nos)[*n].acao = acao; (*nos)[*n].item = item; (*n)++;
+    return 1;
+}
+
+/* Explora por camadas com validacao publica unica; retorna 1 calculado,
+   0 erro, com caminho/metricas em saida. inicio e emprestado e imutavel.
+   Cada estado descoberto entra uma vez na fila; O(S*24*(h*6+log S)). */
+int triagem_resolver(const Triagem *inicio, SolucaoTriagem *saida)
+{
+    NoTriagem *nos = NULL;
+    int n = 0, capacidade = 0, indice, i, ok = 0;
+    Fila *fila = NULL;
+    Avl *vistos = NULL;
+    Triagem *raiz = NULL;
+    clock_t comeco = clock(), fim;
+    if (inicio == NULL || saida == NULL) return 0;
+    memset(saida,0,sizeof *saida);
+    fila = fila_criar(32); vistos = avl_criar(NULL); raiz = triagem_copiar(inicio);
+    if (fila == NULL || vistos == NULL || raiz == NULL) goto liberar;
+    if (!anexar_no(&nos,&n,&capacidade,raiz,-1,VER,0)) goto liberar;
+    raiz = NULL;
+    if (!fila_enqueue(fila,0) || !avl_inserir(vistos,triagem_chave(inicio),0,NULL)) goto liberar;
+    saida->gerados = 1;
+    while (fila_dequeue(fila,&indice)) {
+        AcaoTriagem acao;
+        int item;
+        saida->expandidos++;
+        if (triagem_concluida(nos[indice].estado)) {
+            int atual = indice, reversa[12], qtd = 0;
+            while (nos[atual].pai >= 0) {
+                if (qtd == 12) goto liberar;
+                reversa[qtd++] = atual; atual = nos[atual].pai;
+            }
+            saida->encontrou = 1; saida->n = qtd;
+            for (i = 0; i < qtd; i++) {
+                NoTriagem no = nos[reversa[qtd-1-i]];
+                saida->acoes[i] = no.acao; saida->itens[i] = no.item;
+            }
+            break;
+        }
+        /* Enumera candidatos, nunca decide regras aqui: so a API autoriza.
+           Copias independentes deixam recusas/erros sem efeito no pai. */
+        for (acao = ACEITAR; acao <= DESCARTAR; acao++) {
+            for (item = 1; item <= 6; item++) {
+                Triagem *filho;
+                long chave;
+                if (!triagem_pode(nos[indice].estado,acao,item,NULL,0)) continue;
+                filho = triagem_copiar(nos[indice].estado);
+                if (filho == NULL) goto liberar;
+                if (!triagem_fazer(filho,acao,item,NULL,0)) { triagem_destruir(filho); goto liberar; }
+                saida->gerados++; chave = triagem_chave(filho);
+                if (avl_buscar(vistos,chave) != NULL) {
+                    saida->podados++; triagem_destruir(filho); continue;
+                }
+                if (!anexar_no(&nos,&n,&capacidade,filho,indice,acao,item)) {
+                    triagem_destruir(filho); goto liberar;
+                }
+                if (!avl_inserir(vistos,chave,n-1,NULL) || !fila_enqueue(fila,n-1)) goto liberar;
+            }
+        }
+    }
+    ok = 1;
+liberar:
+    for (i = 0; i < n; i++) triagem_destruir(nos[i].estado);
+    triagem_destruir(raiz); free(nos); fila_destruir(fila); avl_destruir(vistos);
+    fim = clock();
+    saida->tempo_ms = comeco == (clock_t)-1 || fim == (clock_t)-1 ? -1.0 :
+        (double)(fim-comeco)*1000.0/CLOCKS_PER_SEC;
+    return ok;
 }
 
 /* Detecta ausencia de progresso sem considerar DESFAZER. O(6), retorna 1/0. */

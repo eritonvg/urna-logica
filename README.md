@@ -238,7 +238,7 @@ O quadro explica portas trancadas, pistas, energia e trilha a cada passo.
 Mapa grande não dirigido: 8 vértices, 10 arestas, início A, energia 8.
 Cada aresta custa 1. Comandos: **letra do vizinho**, DESFAZER, R, AJUDA, 0.
 Tela mostra local, vizinhos com [TRANCADA: falta X], pistas, energia e caminho.
-`[X]` marca porta trancada em D/F/G; `[?]` identifica pistas em E/D na legenda.
+`[X]` marca porta trancada somente em D/F; G não tem porta. `[?]` identifica pistas em E/D na legenda.
 Energia começa em `[########] 8/8`, perdendo um `#` por movimento.
 
 ```text
@@ -261,7 +261,7 @@ Arestas: A-B, A-C, B-D, C-D, C-E, D-F, E-F, E-G, G-H, H-F.
 | D | Unidade Leste | SEQUENCIA | AUTENTICACAO |
 | E | Unidade Oeste | — | SEQUENCIA |
 | F | Centro de Validacao, destino | AUTENTICACAO | — |
-| G | Arquivo Oeste | SEQUENCIA | — |
+| G | Arquivo Oeste | — | — |
 | H | Torre de Sincronizacao | — | — |
 
 Regra única movimento_valido: estado/destino válidos → vizinhança → porta
@@ -328,7 +328,86 @@ Grava **resultados/relatorio_<semente>.txt**, com benchmark, comparativo,
 consistência e IAG/aviso, antes de conceder selo 5. Erro de IO informa e
 permite tentar novamente. Mesma seed sobrescreve relatório anterior.
 
-### Solver e relatórios
+### Solver das 5 fases (menu 2)
+
+O Solver agora demonstra **as cinco fases**. Abra o menu 2 e escolha:
+**1** ordenar registros, **2** resolver a triagem, **3** investigar o mapa,
+**4** estudar estados/AVL, **5** auditar automaticamente ou **6** executar
+todas em sequência. **0** volta. Não precisa do modo avaliador.
+
+Nenhuma opção concede selo, altera a trilha manual ou grava progresso.
+A opção 6 pausa entre fases; ENTER continua e EOF encerra limpo. A Fase 3
+individual mantém escolha de cenário, estratégia, narrativa e árvore.
+Na sequência automática usa o mapa grande e quinze eventos BFS sem perguntas
+extras. O resumo final informa se todas as demonstrações foram aprovadas.
+
+- **F1:** mesma semente e N atuais, lote gerado/embaralhado uma vez. Mostra
+  até oito registros antes/depois de cada sort; Bubble, Merge e Quick recebem
+  cópias independentes, usam critério 4 e passam por ordem + integridade.
+- **F2:** busca real, não uma receita de comandos. BFS usa a fila própria e
+  AVL de configurações já descobertas. Cada transferência custa 1; a primeira
+  solução retirada da fila é mínima. Enumera ACEITAR/GUARDAR/RECUPERAR/DESCARTAR
+  e itens E1..E6, mas só cria uma transição se `triagem_pode` permitir, então
+  aplica `triagem_fazer` em cópia profunda. VER e DESFAZER ficam fora da busca.
+  O replay revalida cada ação e explica por que ela é permitida. Pode haver
+  soluções mínimas diferentes: guardar E5 ou descartá-la no fim pode valer.
+- **F3:** BFS, DFS iterativa e recursiva compartilham as regras manuais. No
+  mapa corrigido, **somente D/F possuem portas**, com pistas em E/D. G é livre.
+  Logo abaixo do desenho: <@> local, [X] porta, [?] pista, # energia, + curva.
+- **F4:** calcula C sem pista = 502 e C com SEQUENCIA = 10502, insere os
+  estados descobertos pela BFS em AVL, desenha altura/fator e informa rotações
+  EE/DD/ED/DE. Busca a chave existente 800 e a inexistente -1.
+- **F5:** executa novamente F1/F2/F3 resumidos e combina os resultados reais.
+  Confere a trilha por `validar_caminho`; compara as três buscas em quatro
+  cenários (pequeno, grande, procedural20/40). O vetor do relatório é ordenado
+  pelo **Merge próprio**, por estados explorados. Caminho, energia, estados e
+  tempo são medidos. O cofre aberto é **ilustrativo**, não são selos manuais.
+  O relatório é impresso; exportar arquivo continua disponível no menu 4.
+
+#### Chave canônica e prova do mínimo da triagem
+
+`triagem_chave` serializa **fila frente→fim | pilha base→topo |
+custódia início→fim | descartados início→fim** em base 7. IDs são dígitos
+1..6, zero separa as quatro partes, e a sentinela inicial 1 preserva partes
+vazias iniciais. São seis IDs e três separadores; valor menor que 7^10,
+compatível com long de 32 bits. A representação é injetiva nas configurações
+válidas, preservando ordem e limites de cada estrutura.
+
+O alvo é constante em uma busca. O histórico não entra na chave porque,
+sem DESFAZER, não muda os sucessores: duas histórias que chegam à mesma
+configuração representam o mesmo estado. `triagem_copiar` mantém histórico
+independente para reutilizar a execução transacional existente.
+
+Para S configurações e histórico h<=12, a BFS custa
+**O(S × 24 × (h×6 + log S))**, memória **O(S × (h+6))**. Cada pai testa no
+máximo quatro ações × seis itens. Somente sucessores inéditos entram na fila.
+Parar no primeiro objetivo evita explorar o restante sem perder a minimalidade.
+
+O teste do alvo padrão prova um limite inferior independente: seis itens
+precisam sair da fila para alcançar E6, e E1 precisa de GUARDAR + RECUPERAR
+porque não pode entrar antes de E2/E4. Portanto são **pelo menos sete ações**;
+o resultado encontrado tem sete e seu replay é válido. Alvo reverso
+E6,E5,E4,E3,E2,E1 é impossível com pilha de três vagas: a BFS esgota a fronteira.
+Há testes de vazio, NULL, cópia independente e equivalência de histórias.
+
+#### Requisito -> onde está no código
+
+| Requisito do enunciado | Onde está no código / evidência |
+|---|---|
+| Seção 6: fila FIFO, pilha LIFO, lista e movimentos legais | `fila.c`, `pilha.c`, `lista.c`; `triagem_pode/fazer`; modo manual e replay F2 |
+| Seção 6: desfazer e exibir estruturas | `triagem_fazer(DESFAZER)`, `triagem_imprimir`; testes de snapshots |
+| Seção 9.1: integração sem resposta fixa | `jogo.c:solver_f5`; `triagem_resolver`; `busca_executar` |
+| Seção 9.1: caminho/custo/energia/estados/tempo, BFS x DFS em 2+ cenários | `solver_mapa_resumo`, `relatorio_comparativo` (4 cenários) |
+| Seção 9.2: recursão e árvore de exploração | `busca.c` DFS recursiva comentada; `busca_imprimir_arvore`; solver F3 |
+| Seção 9.3: ordenação na auditoria, três sorts disponíveis | `relatorio_comparativo` chama Merge próprio; `solver_f1` executa B/M/Q |
+| Checklist 19: solver explora estados reais | BFS da triagem com fila/AVL; BFS/DFS do mapa, nenhuma solução embutida |
+| Checklist 19: registros/vetor e semente reproduzível | `registro.c:lote_gerar/lote_embaralhar`, `aleatorio.c` |
+| Checklist 19: AVL, estados completos e árvore | `triagem_chave`, `estado.c:chave_estado`, `solver_f4` desenha AVL |
+| Checklist 19: testes, limites e integração | `teste_triagem.c:testar_solver`, `teste_jogo.c`, `teste_integracao.c` |
+| Checklist 19: narrativa fictícia, manual e documentação de IAG | cinco fases manuais, README e `dados/iag_log.csv` (modelo para revisão humana) |
+
+### Solver F3 e relatórios
+
 
 **O que é o Solver?** É o computador procurando sozinho um caminho válido.
 Usa as mesmas regras do jogador: no mapa grande começa com energia **8**,
@@ -337,7 +416,8 @@ pega AUTENTICAÇÃO em **D** para entrar em **F**. **Não dá selo.**
 Um **estado** reúne local, pistas e energia. A AVL guarda estados já vistos
 para evitar trabalho repetido: voltar a C com outra pista é outro estado.
 
-1. Escolha **2) Solver** e leia **O QUE E O SOLVER**. Pressione ENTER.
+1. Escolha **2) Solver**, depois **3) Fase 3**, e leia **O QUE E O SOLVER**.
+   Pressione ENTER. As outras fases têm demonstrações próprias no submenu.
 2. Para reproduzir o jogo, escolha **2) Grande**. O mapa pequeno começa
    com energia 6; os procedurais têm locais, destino e energia próprios.
 3. Escolha a estratégia que quer ver em detalhes: **1) BFS** olha primeiro
@@ -368,8 +448,8 @@ No mapa grande, BFS encontra **A -> C -> E -> C -> D -> F**, com cinco
 movimentos: coleta SEQUÊNCIA no segundo e AUTENTICAÇÃO no quarto. As duas
 DFS encontram aqui um caminho válido de sete movimentos; não garantem o
 menor caminho. A conclusão exibida usa os resultados reais do mapa escolhido.
-Capturas reais da abertura, prévia, pistas, legenda/tabela e recusa da Fase 1:
-[docs/capturas_interface.txt](docs/capturas_interface.txt), seção final.
+Capturas reais do submenu, BFS da triagem, AVL e relatório final:
+[docs/capturas_interface.txt](docs/capturas_interface.txt).
 
 A API técnica `busca_executar_passos` continua disponível para estudar a
 fila/pilha/chamadas reais, sem alterações nos algoritmos ou seus testes.
@@ -459,7 +539,7 @@ ser preenchidos na ordem do alvo. O mapa desenha exatamente as dez arestas.
 +======================================================================+
 ```
 
-Verificação da execução completa: **1.721 linhas ASCII**, largura máxima
+Verificação da execução completa: **2.412 linhas ASCII**, largura máxima
 **72 colunas**, cinco selos e cofre aberto. `teste_jogo` também verifica
 ASCII imprimível e limite de 78 colunas no roteiro integrado.
 
@@ -476,7 +556,7 @@ edição Cormen 22.1–22.3 correspondem a 20.1–20.3 da 4ª.
 | pilha | pilha.h/.c | int dinâmico, histórico, DFS | 2,3,5 | 05 | 10.1 PUSH/POP |
 | fila | fila.h/.c | circular dinâmica int, BFS | 2,5 | 06 | 10.1 ENQUEUE/DEQUEUE |
 | lista | lista.h/.c | duplamente ligada int | 2 | 07 | 10.2 LIST-INSERT/DELETE |
-| triagem | triagem.h/.c | validação/replay/impasse | 2 | 08 | 10.1/10.2 + EP |
+| triagem | triagem.h/.c | validação, cópia, chave canônica, BFS e replay | 2 | 08 | 10.1/10.2 + EP |
 | grafo | grafo.h/.c | adjacência e cenários | 3,5 | 09 | 22.1/20.1 |
 | estado | estado.h/.c | chave/regra única | 3,4,5 | 09,11 | grafos + regras EP |
 | avl | avl.h/.c | estados visitados | 3,4,5 | 11 | 12.2/12.3 TREE-SEARCH/INSERT, 13.2 LEFT-ROTATE, Problema 13-3 |
@@ -651,13 +731,13 @@ Resultado ordenacao: 83 OK, 0 FALHA
 Resultado pilha: 14 OK, 0 FALHA
 Resultado fila: 16 OK, 0 FALHA
 Resultado lista: 20 OK, 0 FALHA
-Resultado triagem: 44 OK, 0 FALHA
+Resultado triagem: 53 OK, 0 FALHA
 Resultado grafo: 19 OK, 0 FALHA
 Resultado estado: 15 OK, 0 FALHA
 Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
-Resultado jogo: 39 OK, 0 FALHA
+Resultado jogo: 47 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
 ```
 
@@ -670,13 +750,13 @@ Resultado ordenacao: 83 OK, 0 FALHA
 Resultado pilha: 14 OK, 0 FALHA
 Resultado fila: 16 OK, 0 FALHA
 Resultado lista: 20 OK, 0 FALHA
-Resultado triagem: 44 OK, 0 FALHA
+Resultado triagem: 53 OK, 0 FALHA
 Resultado grafo: 19 OK, 0 FALHA
 Resultado estado: 15 OK, 0 FALHA
 Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
-Resultado jogo: 39 OK, 0 FALHA
+Resultado jogo: 47 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
 ```
 
@@ -829,7 +909,8 @@ ou desfazer deste jogo. Estas vêm do enunciado/design e estão explicadas aqui.
   Falha real de disco não foi injetada.
   Exportação direta pode deixar arquivo parcial em erro, sinalizado ao usuário;
   preserve cópia se precisar de histórico. Salvamento atômico é melhoria futura.
-- Sem solver de triagem nem carregador textual de mapa (bônus opcionais).
+- Sem DFS opcional da triagem nem carregador textual de mapa.
+  A triagem agora tem BFS real, com caminho mínimo e replay validado.
 - LCG determinístico de 32 bits, não criptográfico; módulo tem pequeno viés.
   Adequado a dados didáticos, não a sistemas reais.
 - Limites: 9999 IDs, 100 vértices, duas pistas, energia 0..99,
@@ -842,8 +923,8 @@ ou desfazer deste jogo. Estas vêm do enunciado/design e estão explicadas aqui.
 
 projeto_urna_entrega.zip inclui fontes/headers, testes, dados, Makefile,
 UrnaLogica.dev, build.bat, README, capturas em docs/, configurações Git/CI/
-devcontainer e resultados/ vazia. Nesta etapa A, o ZIP anterior não foi
-regenerado: use a árvore de fontes atualizada; o pacote será revisto depois.
+devcontainer e resultados/ vazia. Na etapa B, o pacote foi regenerado após os checks,
+sem binários, logs ou histórico Git.
 **Sem binários, build/, build_san/ e verificacao_*.txt**.
 Relatórios são recriados ao jogar a demo ou pelo menu 4. Saídas e métricas
 úteis estão neste README, sem depender de logs externos.

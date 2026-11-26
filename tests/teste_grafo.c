@@ -72,7 +72,7 @@ int main(void)
                   b->vertices[3].pista_que_da == AUTENTICACAO &&
                   b->vertices[4].pista_que_da == SEQUENCIA &&
                   b->vertices[5].pista_exigida == AUTENTICACAO &&
-                  b->vertices[6].pista_exigida == SEQUENCIA, "portas e pistas corretas");
+                  b->vertices[6].pista_exigida == 0U, "somente D e F tem portas; E e D dao pistas");
     }
     grafo_destruir(a); grafo_destruir(b);
     a = grafo_procedural(20, 35, 2042); b = grafo_procedural(20, 35, 2042);

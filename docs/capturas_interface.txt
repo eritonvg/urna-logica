@@ -1,7 +1,7 @@
-CAPTURAS REAIS - ETAPA A
+CAPTURAS REAIS - ETAPAS A E B
 Origem: make demo (dados/demo_completa.txt, Linux/GCC).
 Somente recortes; as entradas sao as do roteiro versionado.
-ASCII 32..126; saida completa conferida: 1721 linhas, maximo 72 colunas.
+ASCII 32..126; saida completa conferida: 2412 linhas, maximo 72 colunas.
 
 ABERTURA - ENTER antes do menu
 +======================================================================+
@@ -106,7 +106,7 @@ FASE 2 - apos GUARDAR E1 e ACEITAR E2
 | IMPASSE               : nao                                          |
 +======================================================================+
 
-FASE 3 - mapa inicial com dez arestas
+FASE 3 - mapa corrigido e legenda
 +======================================================================+
 |                      MAPA - <@> VOCE ESTA AQUI                       |
 +======================================================================+
@@ -116,14 +116,183 @@ FASE 3 - mapa inicial com dez arestas
 |  |                       |      |                                    |
 | [E]   -------------------+      |                                    |
 |  |                              |                                    |
-| [G][X]------[H]   --------------+                                    |
-| [X] porta trancada | [?] pista: E=SEQUENCIA; D=AUTENTICACAO          |
-| D [?]: [X] falta SEQUENCIA | F: [X] falta AUTENTICACAO | G: exige    |
-| SEQUENCIA                                                            |
+| [G]   ------[H]   --------------+                                    |
+| LEGENDA: <@> voce aqui; [X] porta trancada; [?] pista.               |
+| Linhas sao caminhos nos dois sentidos; + e apenas uma curva.         |
+| Somente D e F tem portas. G e livre. # energia; . ja gasta.          |
+| D [?]: [X] falta SEQUENCIA | F: [X] falta AUTENTICACAO               |
 | E [?] da SEQUENCIA. ENERGIA [########] 8/8 (1 por movimento)         |
 +======================================================================+
 
 FINAL - cinco cadeados abertos
++======================================================================+
+|                         COFRE DE VERIFICACAO                         |
++======================================================================+
+|       .---------------------------------------------.                |
+|       | VERIDIA | CADA SELO ABRE UM CADEADO         |                |
+|       |   .-/    .-/    .-/    .-/    .-/           |                |
+|       |  [/] 1  [/] 2  [/] 3  [/] 4  [/] 5          |                |
+|       |                           |  PORTA ABERTA  /                 |
+|       |   * AUDITORIA CONCLUIDA *  |              /                  |
+|       |___________________________|_____________/                    |
+| [X] cadeado fechado   [/] cadeado aberto por um selo                 |
++======================================================================+
+
+SUBMENU SOLVER
++======================================================================+
+|              SOLVER DAS CINCO FASES - NAO CONCEDE SELO               |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
+| 1) Fase 1 - ordenar e auditar o lote atual                           |
+| 2) Fase 2 - BFS real da triagem e replay                             |
+| 3) Fase 3 - BFS/DFS do mapa, passo a passo e arvore                  |
+| 4) Fase 4 - chaves de estados e desenho da AVL                       |
+| 5) Fase 5 - auditoria automatica integrada                           |
+| 6) Resolver todas - fases 1 a 5 em sequencia                         |
+| 0) VOLTAR - menu principal                                           |
+| >                                                                    |
++======================================================================+
+
+SOLVER F2 - RESUMO E DOIS PASSOS REAIS
+| BFS triagem: SOLUCAO ENCONTRADA | menor sequencia: 7 acoes.          |
+| Expandidos=29 Gerados=39 Repetidos podados=7 Tempo_ms=0.068000       |
++======================================================================+
+|                           MESA DE TRIAGEM                            |
++======================================================================+
+| FILA / ENTRADA >> [E1][E2][E3][E4][E5][E6] >> (so sai pela frente)   |
+| PILHA TEMPORARIA (topo em cima; limite 3)                            |
+|        +------+                                                      |
+|        |  -   | <- VAZIA                                             |
+|        +------+                                                      |
+| CUSTODIA: [ ? ]->[ ? ]->[ ? ]->[ ? ]                                 |
+| ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
+| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
+| MORTO:                                                               |
+|                         +--------------------------+                 |
+| ACOES   para desfazer : 0                                            |
+| PROXIMA EVIDENCIA QUE FALTA: E2                                      |
+| NA FRENTE DA FILA:          E1                                       |
+| TOPO DA PILHA:              -                                        |
+| [DICA] E1 nao e a proxima; ha vaga na pilha: GUARDAR E1.             |
+| IMPASSE               : nao                                          |
++======================================================================+
+| Replay F2 passo 1: GUARDAR E1; ha vaga: guardar libera a frente sem  |
+| perder a evidencia.                                                  |
++======================================================================+
+|                           MESA DE TRIAGEM                            |
++======================================================================+
+| FILA / ENTRADA >> [E2][E3][E4][E5][E6] >> (so sai pela frente)       |
+| PILHA TEMPORARIA (topo em cima; limite 3)                            |
+|        +------+                                                      |
+|        |  E1  | <- TOPO                                              |
+|        +------+                                                      |
+| CUSTODIA: [ ? ]->[ ? ]->[ ? ]->[ ? ]                                 |
+| ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
+| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
+| MORTO:                                                               |
+|                         +--------------------------+                 |
+| ACOES   para desfazer : 1                                            |
+| PROXIMA EVIDENCIA QUE FALTA: E2                                      |
+| NA FRENTE DA FILA:          E2                                       |
+| TOPO DA PILHA:              E1                                       |
+| [DICA] E2 esta na frente e e a proxima: ACEITAR E2.                  |
+| IMPASSE               : nao                                          |
++======================================================================+
+| Replay F2 passo 2: ACEITAR E2; a frente e o proximo alvo da          |
+| custodia.                                                            |
++======================================================================+
+|                           MESA DE TRIAGEM                            |
++======================================================================+
+| FILA / ENTRADA >> [E3][E4][E5][E6] >> (so sai pela frente)           |
+| PILHA TEMPORARIA (topo em cima; limite 3)                            |
+|        +------+                                                      |
+|        |  E1  | <- TOPO                                              |
+|        +------+                                                      |
+| CUSTODIA: [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
+| ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
+| LIXEIRA / ARQUIVO MORTO: +--------------------------+                |
+| MORTO:                                                               |
+|                         +--------------------------+                 |
+| ACOES   para desfazer : 2                                            |
+| PROXIMA EVIDENCIA QUE FALTA: E4                                      |
+| NA FRENTE DA FILA:          E3                                       |
+| TOPO DA PILHA:              E1                                       |
+| [DICA] E3 nao faz parte do alvo: DESCARTAR E3.                       |
+| IMPASSE               : nao                                          |
++======================================================================+
+
+SOLVER F4 - ARVORE AVL REAL
++======================================================================+
+|                      SOLVER F4 - ESTADOS E AVL                       |
++======================================================================+
+| Mesmo lugar nao significa mesmo estado: pistas liberam portas.       |
+| Vou inserir os estados descobertos pela BFS numa AVL propria.        |
+| No desenho de lado: direita em cima; chave(h=altura, fb=fator).      |
++======================================================================+
+| C sem pista: (0*100+5)*100+2 = 502                                   |
+| C com SEQUENCIA: (1*100+5)*100+2 = 10502                             |
+| Chaves diferentes! Mesmos tres valores por outra trilha: mesma       |
+| chave.                                                               |
+|             30403(h=2, fb=1)                                         |
+|                 30305(h=1, fb=0)                                     |
+|         30302(h=4, fb=1)                                             |
+|                 30301(h=2, fb=1)                                     |
+|                     30204(h=1, fb=0)                                 |
+|             30203(h=3, fb=-1)                                        |
+|                 30200(h=1, fb=0)                                     |
+|     10604(h=5, fb=-1)                                                |
+|             10506(h=1, fb=0)                                         |
+|         10502(h=3, fb=1)                                             |
+|                 10407(h=1, fb=0)                                     |
+|             10404(h=2, fb=-1)                                        |
+| 10400(h=6, fb=0)                                                     |
+|                 10306(h=1, fb=0)                                     |
+|             10302(h=3, fb=1)                                         |
+|                 10301(h=2, fb=1)                                     |
+|                     10207(h=1, fb=0)                                 |
+|         10204(h=4, fb=-1)                                            |
+|                 10200(h=1, fb=0)                                     |
+|             800(h=2, fb=-1)                                          |
+|     702(h=5, fb=0)                                                   |
+|                 701(h=1, fb=0)                                       |
+|             600(h=2, fb=0)                                           |
+|                 502(h=1, fb=0)                                       |
+|         501(h=4, fb=1)                                               |
+|                 400(h=1, fb=0)                                       |
+|             302(h=3, fb=1)                                           |
+|                 301(h=2, fb=1)                                       |
+|                     200(h=1, fb=0)                                   |
+| AVL: nos=29 altura=6 EE=5 DD=3 ED=3 DE=4                             |
+| Busca existente 800: ENCONTRADA | Busca inexistente -1: AUSENTE      |
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [OK] AVL balanceada; buscas conferidas.                              |
++======================================================================+
+
+SOLVER F5 - RELATORIO FINAL
++======================================================================+
+|                  RELATORIO F5 - CONSISTENCIA FINAL                   |
++======================================================================+
+| F1: ordem + integridade. F2: replay valido da menor sequencia.       |
+| F3: trilha autenticada; comparativo ordenado por estados explorados. |
++======================================================================+
+| F1=OK | F2=OK | F3=OK | Comparativo=OK                               |
++======================================================================+
+| Caminho: A -> C -> E -> C -> D -> F                                  |
+| Expandidos=22 Gerados=43 Podados=14 Fronteira_max=9                  |
+| AVL altura=6 EE=5 DD=3 ED=3 DE=4                                     |
+| Movimentos=5 Energia=5 Tempo_medio_ms=0.008000 R=1                   |
+| Ordem (local/pistas/energia): A/0/8 B/0/7 C/0/7 A/0/6 E/1/6 B/0/5    |
+|  C/0/5 C/1/5 G/1/5 A/0/4 E/1/4 A/1/4 D/3/4 H/1/4 B/0/3 C/0/3 C/1/3   |
+|  G/1/3 B/1/3 B/3/3 C/3/3 F/3/3                                       |
++======================================================================+
+| Trilha: Trilha consistente.                                          |
++======================================================================+
+|                          RESULTADO DA ACAO                           |
++======================================================================+
+| [OK] trilha consistente - auditoria automatica aprovada.             |
++======================================================================+
 +======================================================================+
 |                         COFRE DE VERIFICACAO                         |
 +======================================================================+

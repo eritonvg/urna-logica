@@ -498,7 +498,7 @@ static void mapa(FILE *s, Estado e)
     int i;
     for (i = 0; i < 8; i++) {
         const char *icone = "   ";
-        if (((i == 3 || i == 6) && !(e.pistas & SEQUENCIA)) ||
+        if ((i == 3 && !(e.pistas & SEQUENCIA)) ||
             (i == 5 && !(e.pistas & AUTENTICACAO))) icone = "[X]";
         if (i == e.posicao) icone = "<@>";
         snprintf(nos[i],sizeof nos[i],"[%c]%s",'A'+i,icone);
@@ -511,8 +511,10 @@ static void mapa(FILE *s, Estado e)
     TELA_DIZER(s,"%s-------------------+      |",nos[4]);
     tela_linha(s," |                              |");
     TELA_DIZER(s,"%s------%s--------------+",nos[6],nos[7]);
-    tela_linha(s,"[X] porta trancada | [?] pista: E=SEQUENCIA; D=AUTENTICACAO");
-    TELA_DIZER(s,"D [?]: %s | F: %s | G: exige SEQUENCIA",
+    tela_linha(s,"LEGENDA: <@> voce aqui; [X] porta trancada; [?] pista.");
+    tela_linha(s,"Linhas sao caminhos nos dois sentidos; + e apenas uma curva.");
+    tela_linha(s,"Somente D e F tem portas. G e livre. # energia; . ja gasta.");
+    TELA_DIZER(s,"D [?]: %s | F: %s",
         e.pistas & SEQUENCIA ? "porta aberta" : "[X] falta SEQUENCIA",
         e.pistas & AUTENTICACAO ? "porta aberta" : "[X] falta AUTENTICACAO");
     for (i = 0; i < 8; i++) barra[i] = i < e.energia ? '#' : '.';
@@ -812,7 +814,7 @@ static void pistas_caminho(Jogo *j, const Grafo *g, const ResultadoBusca *r)
 
 /* Menu solver: previa opcional da arvore real e comparacao dos metodos.
    EOF retorna; custo das tres buscas e da releitura limitada. */
-static void solver(Jogo *j)
+static void solver_mapa(Jogo *j)
 {
     int c, a, passos, profundidade;
     Grafo *g;
@@ -876,6 +878,216 @@ static void solver(Jogo *j)
     }
     for (metodo = 0; metodo < 3; metodo++) busca_destruir(resultados[metodo]);
     grafo_destruir(g); pausar(j);
+}
+
+/* Mostra ate oito registros do lote l sem transferir posse; j recebe tela.
+   Sem retorno, O(8); somente a vista local tem seu tamanho reduzido. */
+static void amostra_solver(Jogo *j, const Lote *l)
+{
+    Lote vista = *l;
+    if (vista.n > 8) vista.n = 8;
+    lote_mostrar(&vista,j->saida);
+    TELA_DIZER(j->saida,"Amostra: %d de %d registros.",vista.n,l->n);
+}
+
+/* Resolve F1 com a mesma geracao/auditoria manual. j e emprestado,
+   detalhar controla amostras; 1 aprovado/0 erro. O(N^2), memoria O(N). */
+static int solver_f1(Jogo *j, int detalhar)
+{
+    Lote *l = gerar_lote(j);
+    Metricas metricas[3];
+    const char *nomes[] = {"Bubble","Merge","Quick"};
+    int a, ok = l != NULL;
+    tela_caixa(j->saida,"SOLVER F1 - ORDENACAO",
+        "Vou copiar o mesmo lote embaralhado para os tres algoritmos.\n"
+        "Criterio 4 compara zona, secao, horario e id. A auditoria confere\n"
+        "ordem completa e integridade: nao pode perder ou alterar registro.");
+    if (l == NULL) { feedback(j,0,"Falha ao gerar lote do solver."); return 0; }
+    if (detalhar) { tela_linha(j->saida,"ANTES -> lote embaralhado"); amostra_solver(j,l); }
+    for (a = 0; a < 3; a++) {
+        Lote *c = lote_copiar(l);
+        int aprovado = c != NULL && ordenar_registros(c->itens,c->n,a+1,4,&metricas[a]) &&
+            esta_ordenado(c->itens,c->n,4) == -1 && conferir_integridade(l->itens,l->n,c->itens,c->n);
+        ok = ok && aprovado;
+        TELA_DIZER(j->saida,"Auditoria %s: %s (ordem + integridade).",nomes[a],aprovado ? "APROVADA" : "RECUSADA");
+        if (aprovado && detalhar) { tela_linha(j->saida,"DEPOIS -> chave completa"); amostra_solver(j,c); }
+        lote_destruir(c);
+        if (!aprovado) break;
+    }
+    if (ok) {
+        tela_caixa(j->saida,"METRICAS REAIS - MESMA ENTRADA","Algoritmo | Comparacoes | Movimentos | Tempo ms");
+        for (a = 0; a < 3; a++) TELA_DIZER(j->saida,"%-9s | %11ld | %10ld | %.6f",
+            nomes[a],metricas[a].comparacoes,metricas[a].movimentos,metricas[a].tempo_ms);
+        tela_borda(j->saida);
+    }
+    lote_destruir(l); return ok;
+}
+
+/* Busca e reaplica F2 usando somente triagem_pode/fazer. j e emprestado,
+   detalhar desenha cada estado; 1 resolveu e validou/0 erro ou sem solucao.
+   Custo da BFS mais O(h^2*6) do replay, sem mudar os selos de j. */
+static int solver_f2(Jogo *j, int detalhar)
+{
+    const int alvo[] = {2,4,1,6};
+    const char *nomes[] = {"VER","ACEITAR","GUARDAR","RECUPERAR","DESCARTAR"};
+    const char *porques[] = {"", "a frente e o proximo alvo da custodia",
+        "ha vaga: guardar libera a frente sem perder a evidencia",
+        "o topo e o proximo alvo da custodia", "a frente nao pertence ao alvo"};
+    Triagem *t = triagem_criar(alvo,4);
+    SolucaoTriagem r;
+    int i, ok;
+    tela_caixa(j->saida,"SOLVER F2 - BFS REAL DA TRIAGEM",
+        "Vou testar movimentos permitidos, por camadas de numero de acoes.\n"
+        "A fila propria organiza a busca; a AVL evita configuracoes repetidas.\n"
+        "Nao ha receita fixa: cada transicao consulta a regra do modo manual.\n"
+        "VER e DESFAZER nao entram na busca. Cada transferencia custa 1.");
+    if (t == NULL || !triagem_resolver(t,&r)) {
+        triagem_destruir(t); feedback(j,0,"Falha de memoria/argumento na BFS da triagem."); return 0;
+    }
+    TELA_DIZER(j->saida,"BFS triagem: %s | menor sequencia: %d acoes.",r.encontrou ? "SOLUCAO ENCONTRADA" : "sem solucao",r.n);
+    TELA_DIZER(j->saida,"Expandidos=%ld Gerados=%ld Repetidos podados=%ld Tempo_ms=%.6f",
+        r.expandidos,r.gerados,r.podados,r.tempo_ms);
+    ok = r.encontrou;
+    if (detalhar) triagem_imprimir(t,j->saida);
+    for (i = 0; ok && i < r.n; i++) {
+        if (detalhar) TELA_DIZER(j->saida,"Replay F2 passo %d: %s E%d; %s.",
+            i+1,nomes[r.acoes[i]],r.itens[i],porques[r.acoes[i]]);
+        ok = triagem_pode(t,r.acoes[i],r.itens[i],NULL,0) && triagem_fazer(t,r.acoes[i],r.itens[i],NULL,0);
+        if (detalhar && ok) triagem_imprimir(t,j->saida);
+    }
+    ok = ok && triagem_concluida(t);
+    feedback(j,ok,ok ? "Replay aprovado pela validacao manual; custodia completa." : "Sem solucao ou replay recusado.");
+    triagem_destruir(t); return ok;
+}
+
+/* Compara metodos no mapa g, valida caminhos e mostra tabela resumida em j.
+   narrar ativa quinze eventos BFS; 1 todos validos/0 erro ou sem caminho.
+   Tempo/memoria das tres buscas sequenciais, sem mudar progresso. */
+static int solver_mapa_resumo(Jogo *j, const Grafo *g, int narrar)
+{
+    const char *nomes[] = {"BFS","DFS iterativa","DFS recursiva"};
+    int metodo, ok = 1;
+    tela_caixa(j->saida,"SOLVER F3 - MESMAS REGRAS DO JOGADOR",
+        "BFS olha por camadas e minimiza movimentos de custo 1.\n"
+        "DFS segue um ramo; se necessario volta. A recursiva usa chamadas.\n"
+        "As tres usam movimento_valido e visitados na AVL, sem ganhar selo.");
+    for (metodo = 0; metodo < 3; metodo++) {
+        ResultadoBusca *r = busca_executar(g,(MetodoBusca)metodo);
+        int passo;
+        char motivo[180];
+        if (r == NULL) { feedback(j,0,"Falha ao buscar no mapa."); return 0; }
+        if (metodo == 0 && narrar) narrar_solver(j,g,r,15);
+        if (metodo == 0) { busca_imprimir(g,r,j->saida); pistas_caminho(j,g,r); }
+        TELA_DIZER(j->saida,"%-13s | passos=%d | expandidos=%ld | tempo_ms=%.6f",
+            nomes[metodo],r->metricas.comprimento,r->metricas.expandidos,r->metricas.tempo_ms);
+        if (!r->encontrou || !validar_caminho(g,r->caminho,r->n_caminho,&passo,motivo,sizeof motivo)) ok = 0;
+        busca_destruir(r);
+    }
+    return ok;
+}
+
+/* Demonstra chaves e constroi AVL dos estados descobertos pela BFS em j.
+   Retorna 1 se estrutura/buscas conferem, 0 erro; O(S log S + desenho S*h). */
+static int solver_f4(Jogo *j)
+{
+    Grafo *g = grafo_cenario(1);
+    ResultadoBusca *r = g == NULL ? NULL : busca_executar(g,BUSCA_BFS);
+    Avl *a = avl_criar(NULL);
+    Estado x = {2,0,5}, y = {2,SEQUENCIA,5};
+    int i, ok = r != NULL && a != NULL;
+    tela_caixa(j->saida,"SOLVER F4 - ESTADOS E AVL",
+        "Mesmo lugar nao significa mesmo estado: pistas liberam portas.\n"
+        "Vou inserir os estados descobertos pela BFS numa AVL propria.\n"
+        "No desenho de lado: direita em cima; chave(h=altura, fb=fator).");
+    TELA_DIZER(j->saida,"C sem pista: (0*100+5)*100+2 = %ld",chave_estado(x));
+    TELA_DIZER(j->saida,"C com SEQUENCIA: (1*100+5)*100+2 = %ld",chave_estado(y));
+    tela_linha(j->saida,"Chaves diferentes! Mesmos tres valores por outra trilha: mesma chave.");
+    if (ok) {
+        for (i = 0; i < r->n; i++) {
+            if (!r->nos[i].podado_repetido && !avl_inserir(a,chave_estado(r->nos[i].estado),i,NULL)) { ok = 0; break; }
+        }
+        avl_imprimir(a,j->saida);
+        TELA_DIZER(j->saida,"AVL: nos=%lu altura=%d EE=%lu DD=%lu ED=%lu DE=%lu",
+            (unsigned long)a->n,avl_altura(a),a->rotacoes[0],a->rotacoes[1],a->rotacoes[2],a->rotacoes[3]);
+        TELA_DIZER(j->saida,"Busca existente 800: %s | Busca inexistente -1: %s",
+            avl_buscar(a,800) ? "ENCONTRADA" : "FALHOU",avl_buscar(a,-1) ? "FALHOU" : "AUSENTE");
+        ok = ok && avl_verificar(a) && avl_buscar(a,800) != NULL && avl_buscar(a,-1) == NULL;
+    }
+    feedback(j,ok,ok ? "AVL balanceada; buscas conferidas." : "Falha na demonstracao AVL.");
+    avl_destruir(a); busca_destruir(r); grafo_destruir(g); return ok;
+}
+
+/* Integra resultados reais F1/F2/F3, valida trilha e compara cenarios em j.
+   1 consistente/0 erro, custo dos sorts e buscas. Cofre e ilustrativo:
+   nao usa selos como pre-requisito nem altera conquistas do modo manual. */
+static int solver_f5(Jogo *j)
+{
+    Grafo *g = NULL;
+    ResultadoBusca *r = NULL;
+    int ok1, ok2, ok3 = 0, passo, comparou = 0, consistente;
+    char motivo[180] = "Falha ao construir mapa/busca.";
+    tela_caixa(j->saida,"SOLVER F5 - AUDITORIA AUTOMATICA INTEGRADA",
+        "Vou executar F1, F2 e F3 em resumo e conferir seus resultados.\n"
+        "O relatorio abaixo usa provas automaticas, nao selos do jogador.\n"
+        "O cofre aberto ao final e ilustrativo. Nenhum selo sera concedido.");
+    ok1 = solver_f1(j,0); ok2 = solver_f2(j,0);
+    g = grafo_cenario(1);
+    if (g != NULL) {
+        ok3 = solver_mapa_resumo(j,g,0);
+        r = busca_executar(g,BUSCA_BFS);
+        ok3 = ok3 && r != NULL && r->encontrou &&
+            validar_caminho(g,r->caminho,r->n_caminho,&passo,motivo,sizeof motivo);
+        comparou = relatorio_comparativo(j->saida,j->semente,1,2);
+    }
+    consistente = ok1 && ok2 && ok3 && comparou;
+    tela_caixa(j->saida,"RELATORIO F5 - CONSISTENCIA FINAL",
+        "F1: ordem + integridade. F2: replay valido da menor sequencia.\n"
+        "F3: trilha autenticada; comparativo ordenado por estados explorados.");
+    TELA_DIZER(j->saida,"F1=%s | F2=%s | F3=%s | Comparativo=%s",
+        ok1 ? "OK" : "FALHA",ok2 ? "OK" : "FALHA",ok3 ? "OK" : "FALHA",comparou ? "OK" : "FALHA");
+    if (r != NULL) busca_imprimir(g,r,j->saida);
+    TELA_DIZER(j->saida,"Trilha: %s",motivo);
+    feedback(j,consistente,consistente ? "trilha consistente - auditoria automatica aprovada." : "Auditoria incompleta; revise as falhas acima.");
+    if (consistente) tela_cofre(j->saida,31U);
+    busca_destruir(r); grafo_destruir(g); return consistente;
+}
+
+/* Submenu 1..5 ou execucao sequencial 6 em j; nao escreve selos/trilha.
+   Sem retorno, custo das demonstracoes; EOF em qualquer pausa interrompe. */
+static void solver(Jogo *j)
+{
+    int opcao;
+    while (!j->fim) {
+        topo(j,"SOLVER DAS CINCO FASES - NAO CONCEDE SELO");
+        if (!perguntar(j,
+            "1) Fase 1 - ordenar e auditar o lote atual\n"
+            "2) Fase 2 - BFS real da triagem e replay\n"
+            "3) Fase 3 - BFS/DFS do mapa, passo a passo e arvore\n"
+            "4) Fase 4 - chaves de estados e desenho da AVL\n"
+            "5) Fase 5 - auditoria automatica integrada\n"
+            "6) Resolver todas - fases 1 a 5 em sequencia\n"
+            "0) VOLTAR - menu principal",0,6,&opcao) || opcao == 0) return;
+        if (opcao == 3) { solver_mapa(j); continue; }
+        {
+            int fase, ok = 1;
+            for (fase = opcao == 6 ? 1 : opcao; fase <= (opcao == 6 ? 5 : opcao) && !j->fim; fase++) {
+                int passou;
+                if (fase == 1) passou = solver_f1(j,1);
+                else if (fase == 2) passou = solver_f2(j,1);
+                else if (fase == 4) passou = solver_f4(j);
+                else if (fase == 5) passou = solver_f5(j);
+                else {
+                    Grafo *g = grafo_cenario(1);
+                    passou = g != NULL && solver_mapa_resumo(j,g,1);
+                    grafo_destruir(g);
+                }
+                ok = ok && passou;
+                tela_linha(j->saida,"Demonstracao encerrada: seus selos e sua trilha nao mudaram.");
+                pausar(j);
+            }
+            if (opcao == 6 && !j->fim) feedback(j,ok,ok ? "Resumo: cinco solvers concluidos, nenhum selo concedido." : "Resumo: ocorreu falha em uma demonstracao.");
+        }
+    }
 }
 
 /* Configuracao com parametros limitados. Semente igual reproduz dados/mapas.

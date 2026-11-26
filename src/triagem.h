@@ -30,4 +30,25 @@ void triagem_imprimir(const Triagem *t, FILE *saida);
    Grava acao/item opcionais e texto em buf/cap; 1 sugestao valida,
    0 concluida/NULL/sem acao. Nao muda t; O(6), memoria constante. */
 int triagem_sugerir(const Triagem *t, AcaoTriagem *acao, int *item, char *buf, size_t cap);
+/* Copia profunda por replay do historico de t; dono/NULL, O(h*6).
+   A copia preserva alvo, configuracao e possibilidade de desfazer. */
+Triagem *triagem_copiar(const Triagem *t);
+/* Codifica fila, pilha base->topo, custodia e morto em base 7, separados
+   por zero, com sentinela inicial 1. Retorna chave positiva ou -1 (NULL).
+   Alvo e constante do problema, historico nao afeta sucessores sem undo.
+   Seis IDs e tres separadores: menos de 7^10, cabe em long de 32 bits.
+   Tempo O(6), memoria O(1); ordens e limites das quatro partes preservados. */
+long triagem_chave(const Triagem *t);
+typedef struct {
+    int encontrou, n;
+    AcaoTriagem acoes[12];
+    int itens[12];
+    long expandidos, gerados, podados;
+    double tempo_ms;
+} SolucaoTriagem;
+/* BFS real desde configuracao inicial emprestada, fila e AVL proprias.
+   Saida recebe caminho minimo e metricas, sem alterar inicio; 1 calculou
+   (encontrou=0 significa sem solucao), 0 argumento/memoria. Ignora undo/VER.
+   O(S*24*(h*6+log S)), memoria O(S*(h+6)), h<=12; clock=-1 indisponivel. */
+int triagem_resolver(const Triagem *inicio, SolucaoTriagem *saida);
 #endif

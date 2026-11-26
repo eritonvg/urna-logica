@@ -10,7 +10,7 @@ static int sessao(const char *roteiro, const char *esperado, const char *proibid
 {
     FILE *in = tmpfile(), *out = tmpfile();
     char linha[1024];
-    int achou = 0, indevido = 0, retorno;
+    int achou = 0, indevido = 0, retorno, formato = 1;
     if (in == NULL || out == NULL) {
         if (in != NULL) fclose(in);
         if (out != NULL) fclose(out);
@@ -20,10 +20,13 @@ static int sessao(const char *roteiro, const char *esperado, const char *proibid
     retorno = jogo_executar(in,out);
     rewind(out);
     while (fgets(linha,sizeof linha,out) != NULL) {
+        size_t k, n = strlen(linha);
+        if (n > 79) formato = 0;
+        for (k = 0; k < n; k++) if (linha[k] != '\n' && ((unsigned char)linha[k] < 32 || (unsigned char)linha[k] > 126)) formato = 0;
         if (strstr(linha,esperado) != NULL) achou = 1;
         if (proibido != NULL && strstr(linha,proibido) != NULL) indevido = 1;
     }
-    fclose(in); fclose(out); return retorno == 0 && achou && !indevido;
+    fclose(in); fclose(out); return retorno == 0 && achou && !indevido && formato;
 }
 
 /* Joga quatro fases, reinicia mantendo selos e explora solver/erros.
@@ -37,7 +40,7 @@ int main(void)
         "1\n3\n2\n4\nDESFAZER\nR\nAJUDA\nC\nE\nC\nD\nF\n"
         "1\n4\nI\nD\nD\nI\nI 10\nI 20\nI 30\nB 20\nB 99\nFIM\n"
         "1\n1\nR\n0\n"
-        "2\n2\n1\n2\n2\n"
+        "2\n3\n2\n1\n2\n2\n0\n"
         "4\n2\n1\n2\n"
         "1\n5\nA B D\nA C E F\nR\nAJUDA\n0\n5\n0\n";
     const char *esperados[] = {
@@ -88,15 +91,15 @@ int main(void)
         "[DICA] O criterio 1 so compara zona.",NULL),"dica explica campos comparados pelo criterio escolhido");
     verificar(sessao("6\n2042\n0\n0\n1\n1\nM 1\nM 4\n0\n",
         "Neste lote a ordem coincidiu",NULL),"vazio ordenado por criterio incompleto ainda pede criterio 4");
-    verificar(sessao("2\n2\n1\n15\n-1\n0\n",
+    verificar(sessao("2\n3\n2\n1\n15\n-1\n0\n0\n",
         "O QUE E O SOLVER",NULL),"solver abre explicando finalidade");
-    verificar(sessao("2\n2\n1\n15\n-1\n0\n",
+    verificar(sessao("2\n3\n2\n1\n15\n-1\n0\n0\n",
         "[DESCARTADO] D: Porta trancada: falta SEQUENCIA.",NULL),"narrativa explica porta com mesma validacao");
-    verificar(sessao("2\n2\n1\n15\n-1\n0\n",
+    verificar(sessao("2\n3\n2\n1\n15\n-1\n0\n0\n",
         "Na trilha, passo 2: em E pegou SEQUENCIA.",NULL),"solver explica pista efetivamente coletada");
-    verificar(sessao("2\n2\n1\n0\n-1\n0\n",
+    verificar(sessao("2\n3\n2\n1\n0\n-1\n0\n0\n",
         "COMPARACAO NO MESMO MAPA","PASSO A PASSO - RELEITURA"),"sem passo a passo ainda compara tres estrategias");
-    verificar(sessao("2\n2\n1\n15\n-1\n0\n",
+    verificar(sessao("2\n3\n2\n1\n15\n-1\n0\n0\n",
         "LEGENDA - O QUE OS NUMEROS CONTAM","Evento 16:"),"legenda e previa limitada a quinze eventos");
     verificar(sessao("2\n", "Fim da entrada",NULL),"EOF na pausa de abertura do solver encerra");
     fixture = fopen("dados/teste_recusa_temporario.csv","w");
@@ -117,5 +120,15 @@ int main(void)
             "Campo que causou a quebra: id.",NULL),"recusa identifica desempate pelo ID");
     } else verificar(0,"cria registros para recusa de ID");
     remove("dados/teste_recusa_temporario.csv");
+    verificar(sessao("2\n0\n0\n","SOLVER DAS CINCO FASES","Selo 1 conquistado"),"submenu solver explicito sem selo");
+    verificar(sessao("2\n6\n\n\n\n\n\n0\n0\n",
+        "Resumo: cinco solvers concluidos, nenhum selo concedido.","Selo 1 conquistado"),
+        "solver 6 executa todas as fases com ASCII ate 78 colunas sem conceder selos");
+    verificar(sessao("2\n2\n\n0\n0\n","menor sequencia: 7 acoes.",NULL),"solver F2 encontra minimo e reaplica");
+    verificar(sessao("2\n4\n\n0\n0\n","AVL balanceada; buscas conferidas.",NULL),"solver F4 desenha AVL e valida buscas");
+    verificar(sessao("2\n5\n\n0\n0\n","trilha consistente - auditoria automatica aprovada.","Selo 5 conquistado"),"solver F5 integra provas sem selo manual");
+    verificar(sessao("6\n2042\n0\n0\n2\n1\n\n0\n0\n","Auditoria Quick: APROVADA",NULL),"solver F1 audita lote vazio");
+    verificar(sessao("2\n6\n","Fim da entrada",NULL),"EOF na primeira pausa interrompe resolver todas");
+    verificar(sessao("6\n2042\n12\n1\n1\n3\n0\n0\n","G e livre.","[G][X]"),"G sem porta e legenda explicita");
     return concluir("jogo");
 }

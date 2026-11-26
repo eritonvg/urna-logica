@@ -29,6 +29,49 @@ static void recusar(Triagem *t, AcaoTriagem acao, int item, const char *descrica
               strcmp(antes, depois) == 0, descricao);
 }
 
+/* Compara BFS real com limite inferior independente: os seis itens saem
+   da fila e E1 exige uma recuperacao extra, portanto pelo menos 7 acoes.
+   Reaplica resultado nas APIs manuais, testa copias, chaves, vazio e erro.
+   Sem parametros/retorno, O(custo das buscas + h*6). */
+static void testar_solver(void)
+{
+    const int alvo[] = {2,4,1,6}, impossivel[] = {6,5,4,3,2,1}, curto[] = {1};
+    Triagem *t = triagem_criar(alvo,4), *c;
+    SolucaoTriagem r = {0};
+    int i, ok;
+    long chave = triagem_chave(t);
+    verificar(t != NULL && triagem_resolver(t,&r) && r.encontrou && r.n == 7,
+              "BFS minima: 6 saidas obrigatorias da fila + recuperar E1 = 7");
+    verificar(triagem_chave(t) == chave,"solver nao modifica configuracao inicial");
+    ok = r.encontrou;
+    for (i = 0; ok && i < r.n; i++) ok = triagem_pode(t,r.acoes[i],r.itens[i],NULL,0) &&
+        triagem_fazer(t,r.acoes[i],r.itens[i],NULL,0);
+    verificar(ok && triagem_concluida(t),"replay da solucao usa as mesmas regras manuais");
+    c = triagem_copiar(t);
+    verificar(c != NULL && triagem_chave(c) == triagem_chave(t) &&
+        triagem_fazer(c,DESFAZER,0,NULL,0) && !triagem_concluida(c) && triagem_concluida(t),
+        "copia profunda preserva historico e desfaz sem afetar origem");
+    verificar(chave != triagem_chave(t) && triagem_chave(c) != triagem_chave(t),
+              "configuracoes distintas tem chaves distintas");
+    triagem_destruir(c); triagem_destruir(t);
+    t = triagem_criar(impossivel,6);
+    verificar(triagem_resolver(t,&r) && !r.encontrou && r.expandidos > 0,
+              "alvo reverso impossivel esgota BFS e retorna sem solucao");
+    triagem_destruir(t); t = triagem_criar(NULL,0);
+    verificar(triagem_resolver(t,&r) && r.encontrou && r.n == 0 && r.expandidos == 1,
+              "alvo vazio exige zero acoes");
+    triagem_destruir(t); t = triagem_criar(curto,1); c = triagem_copiar(t);
+    triagem_fazer(t,GUARDAR,1,NULL,0); triagem_fazer(t,DESCARTAR,2,NULL,0);
+    triagem_fazer(t,RECUPERAR,1,NULL,0);
+    triagem_fazer(c,GUARDAR,1,NULL,0); triagem_fazer(c,RECUPERAR,1,NULL,0);
+    triagem_fazer(c,DESCARTAR,2,NULL,0);
+    verificar(triagem_chave(t) == triagem_chave(c),
+              "mesma configuracao por historicos diferentes tem chave canonica igual");
+    triagem_destruir(t); triagem_destruir(c);
+    verificar(!triagem_resolver(NULL,&r) && !triagem_resolver(NULL,NULL) &&
+              triagem_copiar(NULL) == NULL && triagem_chave(NULL) == -1,"solver/copia/chave recusam NULL");
+}
+
 /* Exercita regras, todos os inversos e impasse; retorna 0/1, O(h^2*6). */
 int main(void)
 {
@@ -112,5 +155,6 @@ int main(void)
     verificar(!triagem_sugerir(NULL,NULL,NULL,motivo,sizeof motivo) && strstr(motivo,"invalida") != NULL,
               "dica NULL devolve motivo sem falhar");
     verificar(!triagem_pode(NULL, VER, 0, motivo, sizeof motivo), "triagem NULL recusada");
+    testar_solver();
     return concluir("triagem");
 }

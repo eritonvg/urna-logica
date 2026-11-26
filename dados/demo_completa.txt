@@ -40,4 +40,12 @@ ORDEM 2
 ANTERIOR
 
 5
+2
+6
+
+
+
+
+
+0
 0
