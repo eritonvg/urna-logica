@@ -24,7 +24,7 @@ int main(void)
     FILE *log = tmpfile();
     Avl *a;
     int tipo, i, ja, ok = 1;
-    char texto[1024];
+    char texto[2048];
     verificar(log != NULL, "cria log de rotacoes");
     for (tipo = 0; tipo < 4; tipo++) {
         a = avl_criar(log);
@@ -44,8 +44,8 @@ int main(void)
     if (log != NULL) {
         size_t n;
         rewind(log); n = fread(texto, 1, sizeof texto-1, log); texto[n] = '\0';
-        verificar(strstr(texto, "Rotacao dupla direita-esquerda no no 10") != NULL &&
-                  strstr(texto, "Rotacao dupla esquerda-direita no no 30") != NULL,
+        verificar(strstr(texto, "Rotacao dupla direita-esquerda perto do numero 10") != NULL &&
+                  strstr(texto, "Rotacao dupla esquerda-direita perto do numero 30") != NULL,
                   "log informa rotacoes duplas e no");
         fclose(log);
     }

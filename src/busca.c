@@ -303,20 +303,20 @@ void busca_imprimir(const Grafo *g, const ResultadoBusca *r, FILE *saida)
         strcat(linha,item);
     }
     tela_borda(saida); tela_linha(saida,linha);
-    TELA_DIZER(saida,"Expandidos=%ld Gerados=%ld Podados=%ld Fronteira_max=%lu",
-        m->expandidos,m->gerados,m->podados,(unsigned long)m->fronteira_max);
-    TELA_DIZER(saida,"AVL altura=%d EE=%lu DD=%lu ED=%lu DE=%lu",m->altura_avl,
-        m->rotacoes[0],m->rotacoes[1],m->rotacoes[2],m->rotacoes[3]);
-    TELA_DIZER(saida,"Movimentos=%d Energia=%d Tempo_medio_ms=%.6f R=%d",
+    TELA_DIZER(saida,"Estados examinados: %ld; criados: %ld; repetidos ignorados: %ld.",
+        m->expandidos,m->gerados,m->podados);
+    TELA_DIZER(saida,"Maior grupo esperando sua vez: %lu fichas.",(unsigned long)m->fronteira_max);
+    TELA_DIZER(saida,"Altura da Arvore AVL: %d niveis.",m->altura_avl);
+    tela_rotacoes(saida,m->rotacoes);
+    TELA_DIZER(saida,"Movimentos: %d; energia usada: %d.\nTempo medio em milissegundos: %.6f; repeticoes: %d.",
         m->comprimento,m->energia_gasta,m->tempo_ms,m->repeticoes);
-    strcpy(linha,"Ordem (local/pistas/energia):");
+    tela_linha(saida,"Fichas examinadas, na ordem da busca (local, chaves e energia):");
     for (i = 0; i < m->expandidos; i++) {
         Estado e = r->nos[r->ordem[i]].estado;
-        snprintf(item,sizeof item," %s/%u/%d",g->vertices[e.posicao].letra,e.pistas,e.energia);
-        if (strlen(linha)+strlen(item)>68) { tela_linha(saida,linha); linha[0]='\0'; }
-        strcat(linha,item);
+        TELA_DIZER(saida,"Local %s; chaves: %s; energia: %d.",
+            g->vertices[e.posicao].letra,tela_nome_pistas(e.pistas),e.energia);
     }
-    tela_linha(saida,linha); tela_borda(saida);
+    tela_borda(saida);
 }
 
 /* Percorre filhos da arvore real usando encadeamento de indices construido.
@@ -327,10 +327,10 @@ static void imprimir_ramo(const Grafo *g, const ResultadoBusca *r, int id, int l
     const NoBusca *no = &r->nos[id];
     int filho;
     if (limite >= 0 && no->profundidade > limite) return;
-    TELA_DIZER(saida, "%*s#%d %s pistas=%u energia=%d pai=%d prof=%d %s\n", no->profundidade < 16 ? no->profundidade*2 : 32, "", id,
-            g->vertices[no->estado.posicao].letra, no->estado.pistas, no->estado.energia,
-            no->pai, no->profundidade, no->podado_repetido ? "[podado-repetido]" :
-            (no->expandido ? "[expandido]" : "[pendente]"));
+    TELA_DIZER(saida, "%*sFicha %d: local %s; chaves %s; energia %d; anterior %d; nivel %d; %s.", no->profundidade < 16 ? no->profundidade*2 : 32, "", id,
+            g->vertices[no->estado.posicao].letra, tela_nome_pistas(no->estado.pistas), no->estado.energia,
+            no->pai, no->profundidade, no->podado_repetido ? "[repetido ignorado]" :
+            (no->expandido ? "[ficha examinada]" : "[pendente]"));
     for (filho = primeiro[id]; filho >= 0; filho = proximo[filho])
         imprimir_ramo(g, r, filho, limite, primeiro, proximo, saida);
 }

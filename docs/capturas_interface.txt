@@ -1,161 +1,104 @@
-CAPTURAS REAIS - FASE 2 COM MOVIMENTOS AUTOMATICOS
-Origem: make demo (dados/demo_completa.txt, Linux/GCC).
-Somente recortes; as entradas sao as do roteiro versionado.
-ASCII 32..126; saida completa conferida: 2557 linhas, maximo 72 colunas.
+URNA LOGICA - CAPTURAS REAIS DA INTERFACE DIDATICA
 
-ABERTURA - ENTER antes do menu
-+======================================================================+
-| U   U RRRR  N   N  AAA     L     OOO   GGG  III  CCC   AAA           |
-| U   U R   R NN  N A   A    L    O   O G      I  C     A   A          |
-| U   U RRRR  N N N AAAAA    L    O   O G  GG  I  C     AAAAA          |
-| U   U R  R  N  NN A   A    L    O   O G   G  I  C     A   A          |
-|  UUU  R   R N   N A   A    LLLL  OOO   GGG  III  CCC  A   A          |
-+======================================================================+
-|           .----------------------------------.                       |
-|           |  URNA DE VERIDIA     [7] [8] [9]  |                      |
-|           |  .---------------.  [4] [5] [6]  |                       |
-|           |  | VOTO FICTICIO  |  [1] [2] [3]  |                      |
-|           |  '---------------'      [0]      |                       |
-|           |  [CORRIGE]  [BRANCO]  [CONFIRMA]  |                      |
-|           '----------------------------------'                       |
-+======================================================================+
-|                    O ENIGMA DA ELEICAO DE VERIDIA                    |
-+======================================================================+
-| Uma eleicao inteiramente ficticia precisa de sua auditoria.          |
-| Registros e evidencias chegaram fora de ordem.                       |
-| Organize, investigue e encontre pistas sem quebrar as regras.        |
-| Conquiste cinco selos para abrir o Cofre de Verificacao.             |
-+======================================================================+
-| Sem cadastro. Selos duram somente ate encerrar esta execucao.        |
-| Pressione ENTER para continuar                                       |
+Origem: make demo, com dados/demo_completa.txt.
+Linux, semente 2042, 12 fichas. Tempos sao desta execucao.
+Sao trechos literais, sem mudar espacos, medidas ou desenhos.
+Todos os trechos usam ASCII e no maximo 72 colunas.
 
-COFRE - zero selos
-+======================================================================+
-|                         COFRE DE VERIFICACAO                         |
-+======================================================================+
-|       .---------------------------------------------.                |
-|       | VERIDIA | CADA SELO ABRE UM CADEADO         |                |
-|       |   .-.    .-.    .-.    .-.    .-.           |                |
-|       |  [X] 1  [X] 2  [X] 3  [X] 4  [X] 5          |                |
-|       |                  .-------.                  |                |
-|       |                  |  (+)  |                  |                |
-|       '---------------------------------------------'                |
-| [X] cadeado fechado   [/] cadeado aberto por um selo                 |
-+======================================================================+
+Fase 1: abertura e os quatro blocos.
 
-COFRE - apos conquistar selo 1
 +======================================================================+
-|                         COFRE DE VERIFICACAO                         |
-+======================================================================+
-|       .---------------------------------------------.                |
-|       | VERIDIA | CADA SELO ABRE UM CADEADO         |                |
-|       |   .-/    .-.    .-.    .-.    .-.           |                |
-|       |  [/] 1  [X] 2  [X] 3  [X] 4  [X] 5          |                |
-|       |                  .-------.                  |                |
-|       |                  |  (+)  |                  |                |
-|       '---------------------------------------------'                |
-| [X] cadeado fechado   [/] cadeado aberto por um selo                 |
-+======================================================================+
-
-FASE 2 - abertura, regras e menu inicial
-+======================================================================+
-|                             URNA LOGICA                              |
-| Selos: [1][ ][ ][ ][ ] 1/5                                           |
-+======================================================================+
-|                    FASE 2 - A CENTRAL DE TRIAGEM                     |
+|                      FASE 1 - ARRUME AS FICHAS                       |
 +======================================================================+
 | 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
-| As evidencias chegaram fora da ordem de verificacao.                 |
-| Escolha de onde tirar e para onde mover cada uma.                    |
 +======================================================================+
-|                ALVO - A CORRENTE QUE VOCE VAI MONTAR                 |
+|                              A HISTORIA                              |
 +======================================================================+
-| [E2] -> [E4] -> [E1] -> [E6]                                         |
-| Preencha da esquerda para a direita. E3 e E5 ficam fora.             |
+| As fichas de Veridia ficaram misturadas.                             |
+| Voce vai arrumar uma copia e conferir se nenhuma sumiu.              |
 +======================================================================+
 +======================================================================+
-|                  REGRAS DA MESA - UMA ACAO POR VEZ                   |
+|                       O QUE VOCE VAI APRENDER                        |
 +======================================================================+
-| FILA -> LISTA: so se for a proxima evidencia do alvo.                |
-| FILA -> PILHA: precisa de vaga; cabem no maximo 3 itens.             |
-| PILHA -> LISTA: so se o topo for a proxima evidencia do alvo.        |
-| FILA -> LIXEIRA: somente evidencia que nao pertence ao alvo.         |
-| DESFAZER: volta a ultima jogada; precisa haver uma jogada.           |
-| 6 = AJUDA; R reinicia; 0 volta. So frente da FILA/topo da PILHA.     |
+| Ordenar e arrumar fichas, como colocar cartas em ordem.              |
+| Bubble Sort compara vizinhos. Merge Sort divide e junta.             |
+| Quick Sort escolhe um pivo para separar os grupos.                   |
+| [3][1][2] -> [1][2][3]  (id e o codigo de cada ficha)                |
 +======================================================================+
 +======================================================================+
-|                   EXEMPLO RESOLVIDO - SO O COMECO                    |
+|                       O QUE VOCE PRECISA FAZER                       |
 +======================================================================+
-| Digite 2: FILA -> PILHA (E1); precisamos de E2 primeiro.             |
-| Digite 1: FILA -> LISTA (E2); e a evidencia que falta.               |
-| Digite 4: FILA -> LIXEIRA (E3); nao pertence ao alvo.                |
-| Agora e com voce: leia a proxima evidencia e a dica da mesa.         |
-+======================================================================+
-+======================================================================+
-|                             SEU OBJETIVO                             |
-+======================================================================+
-| Montar a LISTA na ordem E2 -> E4 -> E1 -> E6.                        |
+| Arrume por zona, secao, horario e id: so o criterio 4 vale selo.     |
 +======================================================================+
 +======================================================================+
 |                              COMO JOGAR                              |
 +======================================================================+
-| 1) Veja qual evidencia falta na LISTA e a frente da FILA.            |
-| 2) Digite so o numero do movimento. Nao precisa digitar E1.          |
-| 3) O item e escolhido sozinho: frente da FILA ou topo da PILHA.      |
+| 1. Escolha como arrumar as fichas no menu abaixo.                    |
+| 2. Escolha o criterio. O criterio 4 confere todos os campos.         |
+| 3. Leia o resultado. Se estiver completo, voce ganha o selo.         |
+| 1) Bubble Sort - compara vizinhos e troca (lento)                    |
+| 2) Merge Sort - divide ao meio e junta (rapido)                      |
+| 3) Quick Sort - escolhe um chefe, o pivo (rapido)                    |
+| 4) Comparar os tres - veja o trabalho de cada um                     |
+| 5) Carregar arquivo CSV - ler uma tabela de texto                    |
+| 6) Ajuda - rever esta explicacao                                     |
+| 9) Reiniciar - misturar de novo                                      |
+| 0) Voltar - menu principal                                           |
 +======================================================================+
+
+Fase 1: resultado real do Bubble Sort.
+
+| Total: 12 registro(s)                                                |
+| O Bubble Sort fez 66 comparacoes e 132 trocas/movimentos.            |
+| Tempo em milissegundos: 0.003000.                                    |
+| Ele compara vizinhos muitas vezes. Com muitas fichas, costuma        |
+| demorar.                                                             |
 +======================================================================+
-|                         COMANDOS E EXEMPLOS                          |
-+======================================================================+
-| 1 = FILA -> LISTA; 2 = FILA -> PILHA; 3 = PILHA -> LISTA.            |
-| 4 = FILA -> LIXEIRA; 5 = DESFAZER; 6 = AJUDA.                        |
-| Por texto: MOVER FILA LISTA, MOVER FILA PILHA,                       |
-| MOVER PILHA LISTA, MOVER FILA LIXEIRA ou DESFAZER.                   |
-| Exemplo: digite 2 ou MOVER FILA PILHA, sem informar a evidencia.     |
-+======================================================================+
-| R -> reiniciar; AJUDA -> uma dica; 0 / VOLTAR -> menu.               |
+
+Fase 2: abertura com fila do lanche, pilha de pratos e colar.
 
 +======================================================================+
-|                             URNA LOGICA                              |
-| Selos: [1][ ][ ][ ][ ] 1/5                                           |
-+======================================================================+
-|          FASE 2 - Mover entre FILA, PILHA, LISTA e LIXEIRA.          |
+|                   FASE 2 - ORGANIZE AS EVIDENCIAS                    |
 +======================================================================+
 | 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
 +======================================================================+
-|                           MESA DE TRIAGEM                            |
+|                              A HISTORIA                              |
 +======================================================================+
-| [FILA] --1--> [LISTA] <--3-- [PILHA]                                 |
-|    |--2------------------> [PILHA]                                   |
-|    |--4--> [LIXEIRA]         5 = DESFAZER                            |
-| FILA / ENTRADA >> [E1][E2][E3][E4][E5][E6] >> (so sai pela frente)   |
-| PILHA TEMPORARIA (topo em cima; limite 3)                            |
-|        +------+                                                      |
-|        |  -   | <- VAZIA                                             |
-|        +------+                                                      |
-| LISTA:    [ ? ]->[ ? ]->[ ? ]->[ ? ]                                 |
-| ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
-| LIXEIRA:                +--------------------------+                 |
-| LIXEIRA:                                                             |
-|                         +--------------------------+                 |
-| ACOES   para desfazer : 0                                            |
-| PROXIMA EVIDENCIA QUE FALTA: E2                                      |
-| NA FRENTE DA FILA:          E1                                       |
-| TOPO DA PILHA:              -                                        |
-| [DICA] Opcao 2: FILA -> PILHA (guarde E1 para depois).               |
-| IMPASSE               : nao                                          |
+| As evidencias chegaram fora de ordem.                                |
+| Voce vai mover cada uma para o lugar certo.                          |
 +======================================================================+
 +======================================================================+
-|                  ESCOLHA UM MOVIMENTO - SO O NUMERO                  |
+|                       O QUE VOCE VAI APRENDER                        |
 +======================================================================+
-| 1) FILA  -> LISTA   (move E1)                                        |
-| 2) FILA  -> PILHA   (move E1)                                        |
-| 3) PILHA -> LISTA   (pilha vazia)                                    |
-| 4) FILA  -> LIXEIRA (move E1)                                        |
-| 5) DESFAZER ultima jogada                                            |
-| 6) AJUDA / R reinicia / 0 volta                                      |
-| >                                                                    |
+| FILA: como a fila do lanche, sai quem chegou primeiro.               |
+| PILHA: como pratos, so pegamos o que esta em cima.                   |
+| LISTA: um colar de contas na ordem certa.                            |
+| [FILA] -> [PILHA] -> [LISTA]   [FILA] -> [LIXEIRA]                   |
++======================================================================+
++======================================================================+
+|                       O QUE VOCE PRECISA FAZER                       |
++======================================================================+
+| Monte a LISTA na ordem [E2] -> [E4] -> [E1] -> [E6].                 |
++======================================================================+
++======================================================================+
+|                              COMO JOGAR                              |
++======================================================================+
+| 1. Olhe qual evidencia falta na LISTA.                               |
+| 2. Digite so o numero. O item e escolhido automaticamente.           |
+| 3. So a frente da FILA e o topo da PILHA podem sair.                 |
+| 1) FILA -> LISTA - se a frente for a que falta                       |
+| 2) FILA -> PILHA - guardar para depois (cabem 3)                     |
+| 3) PILHA -> LISTA - se o topo for a que falta                        |
+| 4) FILA -> LIXEIRA - so evidencia fora do alvo                       |
+| 5) Desfazer - voltar uma jogada                                      |
+| 6) Ajuda - rever esta explicacao e a dica atual                      |
+| 9) Reiniciar - comecar a mesa de novo                                |
+| 0) Voltar - menu principal                                           |
+| Exemplo: 2 move E1 para a PILHA; 1 move E2 para a LISTA.             |
++======================================================================+
 
-FASE 2 - apos dois movimentos numericos: 2, depois 1
+Fase 2: apos dois movimentos, FILA -> PILHA e FILA -> LISTA.
+
 +======================================================================+
 |                           MESA DE TRIAGEM                            |
 +======================================================================+
@@ -187,68 +130,122 @@ FASE 2 - apos dois movimentos numericos: 2, depois 1
 | 3) PILHA -> LISTA   (move E1)                                        |
 | 4) FILA  -> LIXEIRA (move E3)                                        |
 | 5) DESFAZER ultima jogada                                            |
-| 6) AJUDA / R reinicia / 0 volta                                      |
+| 6) Ajuda - rever a fase                                              |
+| 9) Reiniciar - recomecar a mesa                                      |
+| 0) Voltar - menu principal                                           |
 | >                                                                    |
 
-FASE 2 - recusa ao tentar 1 com E3 na frente (falta E4)
-+======================================================================+
-|                          RESULTADO DA ACAO                           |
-+======================================================================+
-| [RECUSADO] E3 nao pode ir para a LISTA agora: a proxima que falta e  |
-| E4.                                                                  |
-+======================================================================+
-| [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
+Fase 3: em C, menu local numerado e porta trancada.
 
-FASE 3 - mapa corrigido e legenda
 +======================================================================+
-|                      MAPA - <@> VOCE ESTA AQUI                       |
+|                             SUA SITUACAO                             |
 +======================================================================+
-| [A]<@>------[B]                                                      |
-|  |           |                                                       |
-| [C]   ------[D][X]------[F][X]--+                                    |
-|  |                       |      |                                    |
-| [E]   -------------------+      |                                    |
-|  |                              |                                    |
-| [G]   ------[H]   --------------+                                    |
-| LEGENDA: <@> voce aqui; [X] porta trancada; [?] pista.               |
-| Linhas sao caminhos nos dois sentidos; + e apenas uma curva.         |
-| Somente D e F tem portas. G e livre. # energia; . ja gasta.          |
-| D [?]: [X] falta SEQUENCIA | F: [X] falta AUTENTICACAO               |
-| E [?] da SEQUENCIA. ENERGIA [########] 8/8 (1 por movimento)         |
+| Voce esta em C - Arquivo Sul.                                        |
+| Suas chaves: nenhuma.                                                |
+| Voce tem 7 de energia. Cada passo gasta 1.                           |
 +======================================================================+
-
-FINAL - cinco cadeados abertos
 +======================================================================+
-|                         COFRE DE VERIFICACAO                         |
+|                         PARA ONDE POSSO IR?                          |
 +======================================================================+
-|       .---------------------------------------------.                |
-|       | VERIDIA | CADA SELO ABRE UM CADEADO         |                |
-|       |   .-/    .-/    .-/    .-/    .-/           |                |
-|       |  [/] 1  [/] 2  [/] 3  [/] 4  [/] 5          |                |
-|       |                           |  PORTA ABERTA  /                 |
-|       |   * AUDITORIA CONCLUIDA *  |              /                  |
-|       |___________________________|_____________/                    |
-| [X] cadeado fechado   [/] cadeado aberto por um selo                 |
+| 1) A - Central de Auditoria (livre)                                  |
+| 2) D - Unidade Leste (Porta trancada: falta SEQUENCIA.)              |
+| 3) E - Unidade Oeste (livre)                                         |
++======================================================================+
++======================================================================+
+|                           TRILHA ATE AGORA                           |
++======================================================================+
+| Caminho: A C                                                         |
++======================================================================+
+| 6) Desfazer - voltar um passo                                        |
+| 7) Ajuda - rever a fase                                              |
+| 9) Reiniciar - voltar ao inicio                                      |
+| 0) Voltar - menu principal                                           |
 +======================================================================+
 
-SUBMENU SOLVER
+Fase 4: fichas lado a lado, contas e resposta por numero.
+
++======================================================================+
+| FICHA DA ESQUERDA              | FICHA DA DIREITA                    |
+| Local: C                       | Local: C                            |
+| Chaves: nenhuma                | Chaves: SEQUENCIA                   |
+| Energia: 5                     | Energia: 5                          |
+| Codigo da ficha: 502           | Codigo da ficha: 10502              |
++======================================================================+
+| COMO CALCULAR - ficha da esquerda:                                   |
+| 1. Numero das chaves (0) * 100 + energia (5) = 5.                    |
+| 2. Multiplique esse resultado por 100: 500.                          |
+| 3. Some o numero do local (C vale 2): codigo 502.                    |
+| COMO CALCULAR - ficha da direita:                                    |
+| 1. Numero das chaves (1) * 100 + energia (5) = 105.                  |
+| 2. Multiplique esse resultado por 100: 10500.                        |
+| 3. Some o numero do local (C vale 2): codigo 10502.                  |
+| Numero das chaves: 0 nenhuma; 1 SEQUENCIA; 2 AUTENTICACAO; 3 ambas.  |
+| 1) Sao iguais - todos os valores combinam                            |
+| 2) Sao diferentes - algum valor mudou                                |
+| 4) Ajuda - rever a fase                                              |
+| 9) Reiniciar - comecar as perguntas de novo                          |
+| 0) Voltar - menu principal                                           |
++======================================================================+
+
+Fase 4: insercao de 30, rotacao real e arvore com 10, 20 e 30.
+
+| Rotacao simples a esquerda perto do numero 10.                       |
+| A arvore ficou torta para a direita, entao girou para a esquerda.    |
+| Chave inserida. Sua figurinha entrou na arvore.                      |
+
++======================================================================+
+|                             URNA LOGICA                              |
+| Selos: [1][2][3][ ][ ] 3/5                                           |
++======================================================================+
+|          FASE 4 - COMPARE AS FICHAS E EXPERIMENTE A ARVORE           |
++======================================================================+
+| 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                   ARVORE AVL - COMO LER O DESENHO                    |
++======================================================================+
+| A raiz e o numero mais a esquerda. Imagine virar o papel.            |
+| Acima ficam numeros maiores; abaixo ficam numeros menores.           |
+| Altura conta niveis. Equilibrio = altura esquerda menos direita.     |
+| Como figurinhas em ordem: cada numero tem seu lugar.                 |
++======================================================================+
+|     30 (altura 1, equilibrio +0)                                     |
+| 20 (altura 2, equilibrio +0)                                         |
+|     10 (altura 1, equilibrio +0)                                     |
+| Rotacao simples a direita: 0.                                        |
+| Rotacao simples a esquerda: 1.                                       |
+| Rotacao dupla esquerda-direita: 0.                                   |
+| Rotacao dupla direita-esquerda: 0.                                   |
+| Altura da Arvore AVL: 2 niveis. Arvore em ordem: sim.                |
+| Experimente colocar 10, depois 20 e 30. Veja a arvore girar.         |
+
+Solver: submenu, nomes completos e explicacao.
+
 +======================================================================+
 |              SOLVER DAS CINCO FASES - NAO CONCEDE SELO               |
 +======================================================================+
 | 0 / VOLTAR -> voltar ao menu (no principal: sair)                    |
++======================================================================+
+|                          O QUE O SOLVER FAZ                          |
++======================================================================+
+| Solver e o ajudante que resolve e mostra como pensou.                |
+| Escolha uma fase ou veja todas. Ele segue as mesmas regras.          |
+| So voce ganha selos ao jogar. Aqui e apenas demonstracao.            |
++======================================================================+
 | 1) Fase 1 - ordenar e auditar o lote atual                           |
-| 2) Fase 2 - BFS real da triagem e replay                             |
-| 3) Fase 3 - BFS/DFS do mapa, passo a passo e arvore                  |
-| 4) Fase 4 - chaves de estados e desenho da AVL                       |
+| 2) Fase 2 - Busca em Largura (BFS) e jogadas explicadas              |
+| 3) Fase 3 - comparar as buscas do mapa e ver cada passo              |
+| 4) Fase 4 - fichas e desenho da Arvore AVL                           |
 | 5) Fase 5 - auditoria automatica integrada                           |
 | 6) Resolver todas - fases 1 a 5 em sequencia                         |
 | 0) VOLTAR - menu principal                                           |
 | >                                                                    |
-+======================================================================+
 
-SOLVER F2 - RESUMO E DOIS PASSOS REAIS
-| BFS triagem: SOLUCAO ENCONTRADA | menor sequencia: 7 acoes.          |
-| Expandidos=29 Gerados=39 Repetidos podados=7 Tempo_ms=0.065000       |
+Solver da fase 2: resumo e os dois primeiros passos reais.
+
+| Busca em Largura (BFS): SOLUCAO ENCONTRADA; menor sequencia: 7       |
+| acoes.                                                               |
+| Fichas examinadas: 29; criadas: 39; repetidos ignorados: 7.          |
+| Tempo em milissegundos: 0.065000.                                    |
 +======================================================================+
 |                           MESA DE TRIAGEM                            |
 +======================================================================+
@@ -320,73 +317,103 @@ SOLVER F2 - RESUMO E DOIS PASSOS REAIS
 | TOPO DA PILHA:              E1                                       |
 | [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
 | IMPASSE               : nao                                          |
-+======================================================================+
 
-SOLVER F4 - ARVORE AVL REAL
+Solver da fase 4: arvore real dos estados, contadores e procuras.
+
 +======================================================================+
-|                      SOLVER F4 - ESTADOS E AVL                       |
+|                   ARVORE AVL - COMO LER O DESENHO                    |
 +======================================================================+
-| Mesmo lugar nao significa mesmo estado: pistas liberam portas.       |
-| Vou inserir os estados descobertos pela BFS numa AVL propria.        |
-| No desenho de lado: direita em cima; chave(h=altura, fb=fator).      |
+| A raiz e o numero mais a esquerda. Imagine virar o papel.            |
+| Acima ficam numeros maiores; abaixo ficam numeros menores.           |
+| Altura conta niveis. Equilibrio = altura esquerda menos direita.     |
+| Como figurinhas em ordem: cada numero tem seu lugar.                 |
 +======================================================================+
-| C sem pista: (0*100+5)*100+2 = 502                                   |
-| C com SEQUENCIA: (1*100+5)*100+2 = 10502                             |
-| Chaves diferentes! Mesmos tres valores por outra trilha: mesma       |
-| chave.                                                               |
-|             30403(h=2, fb=1)                                         |
-|                 30305(h=1, fb=0)                                     |
-|         30302(h=4, fb=1)                                             |
-|                 30301(h=2, fb=1)                                     |
-|                     30204(h=1, fb=0)                                 |
-|             30203(h=3, fb=-1)                                        |
-|                 30200(h=1, fb=0)                                     |
-|     10604(h=5, fb=-1)                                                |
-|             10506(h=1, fb=0)                                         |
-|         10502(h=3, fb=1)                                             |
-|                 10407(h=1, fb=0)                                     |
-|             10404(h=2, fb=-1)                                        |
-| 10400(h=6, fb=0)                                                     |
-|                 10306(h=1, fb=0)                                     |
-|             10302(h=3, fb=1)                                         |
-|                 10301(h=2, fb=1)                                     |
-|                     10207(h=1, fb=0)                                 |
-|         10204(h=4, fb=-1)                                            |
-|                 10200(h=1, fb=0)                                     |
-|             800(h=2, fb=-1)                                          |
-|     702(h=5, fb=0)                                                   |
-|                 701(h=1, fb=0)                                       |
-|             600(h=2, fb=0)                                           |
-|                 502(h=1, fb=0)                                       |
-|         501(h=4, fb=1)                                               |
-|                 400(h=1, fb=0)                                       |
-|             302(h=3, fb=1)                                           |
-|                 301(h=2, fb=1)                                       |
-|                     200(h=1, fb=0)                                   |
-| AVL: nos=29 altura=6 EE=5 DD=3 ED=3 DE=4                             |
+|             30403 (altura 2, equilibrio +1)                          |
+|                 30305 (altura 1, equilibrio +0)                      |
+|         30302 (altura 4, equilibrio +1)                              |
+|                 30301 (altura 2, equilibrio +1)                      |
+|                     30204 (altura 1, equilibrio +0)                  |
+|             30203 (altura 3, equilibrio -1)                          |
+|                 30200 (altura 1, equilibrio +0)                      |
+|     10604 (altura 5, equilibrio -1)                                  |
+|             10506 (altura 1, equilibrio +0)                          |
+|         10502 (altura 3, equilibrio +1)                              |
+|                 10407 (altura 1, equilibrio +0)                      |
+|             10404 (altura 2, equilibrio -1)                          |
+| 10400 (altura 6, equilibrio +0)                                      |
+|                 10306 (altura 1, equilibrio +0)                      |
+|             10302 (altura 3, equilibrio +1)                          |
+|                 10301 (altura 2, equilibrio +1)                      |
+|                     10207 (altura 1, equilibrio +0)                  |
+|         10204 (altura 4, equilibrio -1)                              |
+|                 10200 (altura 1, equilibrio +0)                      |
+|             800 (altura 2, equilibrio -1)                            |
+|     702 (altura 5, equilibrio +0)                                    |
+|                 701 (altura 1, equilibrio +0)                        |
+|             600 (altura 2, equilibrio +0)                            |
+|                 502 (altura 1, equilibrio +0)                        |
+|         501 (altura 4, equilibrio +1)                                |
+|                 400 (altura 1, equilibrio +0)                        |
+|             302 (altura 3, equilibrio +1)                            |
+|                 301 (altura 2, equilibrio +1)                        |
+|                     200 (altura 1, equilibrio +0)                    |
+| Arvore AVL: 29 numeros; altura de 6 niveis.                          |
+| Rotacao simples a direita: 5.                                        |
+| Rotacao simples a esquerda: 3.                                       |
+| Rotacao dupla esquerda-direita: 3.                                   |
+| Rotacao dupla direita-esquerda: 4.                                   |
 | Busca existente 800: ENCONTRADA | Busca inexistente -1: AUSENTE      |
 +======================================================================+
 |                          RESULTADO DA ACAO                           |
 +======================================================================+
-| [OK] AVL balanceada; buscas conferidas.                              |
+| [OK] Arvore AVL equilibrada; as duas procuras deram a resposta       |
+| esperada.                                                            |
 +======================================================================+
 
-SOLVER F5 - RELATORIO FINAL
+Solver da fase 5: conferencia final e cofre ilustrativo.
+
 +======================================================================+
-|                  RELATORIO F5 - CONSISTENCIA FINAL                   |
+|                 RELATORIO DA FASE 5 - TUDO COMBINA?                  |
 +======================================================================+
-| F1: ordem + integridade. F2: replay valido da menor sequencia.       |
-| F3: trilha autenticada; comparativo ordenado por estados explorados. |
+| Fase 1: fichas em ordem, sem perder nenhuma.                         |
+| Fase 2: a menor sequencia de jogadas passou nas regras.              |
+| Fase 3: trilha valida. Veja qual busca examinou menos fichas.        |
 +======================================================================+
-| F1=OK | F2=OK | F3=OK | Comparativo=OK                               |
+| Fase 1: OK; fase 2: OK; fase 3: OK; comparacao: OK.                  |
 +======================================================================+
 | Caminho: A -> C -> E -> C -> D -> F                                  |
-| Expandidos=22 Gerados=43 Podados=14 Fronteira_max=9                  |
-| AVL altura=6 EE=5 DD=3 ED=3 DE=4                                     |
-| Movimentos=5 Energia=5 Tempo_medio_ms=0.007000 R=1                   |
-| Ordem (local/pistas/energia): A/0/8 B/0/7 C/0/7 A/0/6 E/1/6 B/0/5    |
-|  C/0/5 C/1/5 G/1/5 A/0/4 E/1/4 A/1/4 D/3/4 H/1/4 B/0/3 C/0/3 C/1/3   |
-|  G/1/3 B/1/3 B/3/3 C/3/3 F/3/3                                       |
+| Estados examinados: 22; criados: 43; repetidos ignorados: 14.        |
+| Maior grupo esperando sua vez: 9 fichas.                             |
+| Altura da Arvore AVL: 6 niveis.                                      |
+| Rotacao simples a direita: 5.                                        |
+| Rotacao simples a esquerda: 3.                                       |
+| Rotacao dupla esquerda-direita: 3.                                   |
+| Rotacao dupla direita-esquerda: 4.                                   |
+| Movimentos: 5; energia usada: 5.                                     |
+| Tempo medio em milissegundos: 0.032000; repeticoes: 1.               |
+| Fichas examinadas, na ordem da busca (local, chaves e energia):      |
+| Local A; chaves: nenhuma; energia: 8.                                |
+| Local B; chaves: nenhuma; energia: 7.                                |
+| Local C; chaves: nenhuma; energia: 7.                                |
+| Local A; chaves: nenhuma; energia: 6.                                |
+| Local E; chaves: SEQUENCIA; energia: 6.                              |
+| Local B; chaves: nenhuma; energia: 5.                                |
+| Local C; chaves: nenhuma; energia: 5.                                |
+| Local C; chaves: SEQUENCIA; energia: 5.                              |
+| Local G; chaves: SEQUENCIA; energia: 5.                              |
+| Local A; chaves: nenhuma; energia: 4.                                |
+| Local E; chaves: SEQUENCIA; energia: 4.                              |
+| Local A; chaves: SEQUENCIA; energia: 4.                              |
+| Local D; chaves: SEQUENCIA e AUTENTICACAO; energia: 4.               |
+| Local H; chaves: SEQUENCIA; energia: 4.                              |
+| Local B; chaves: nenhuma; energia: 3.                                |
+| Local C; chaves: nenhuma; energia: 3.                                |
+| Local C; chaves: SEQUENCIA; energia: 3.                              |
+| Local G; chaves: SEQUENCIA; energia: 3.                              |
+| Local B; chaves: SEQUENCIA; energia: 3.                              |
+| Local B; chaves: SEQUENCIA e AUTENTICACAO; energia: 3.               |
+| Local C; chaves: SEQUENCIA e AUTENTICACAO; energia: 3.               |
+| Local F; chaves: SEQUENCIA e AUTENTICACAO; energia: 3.               |
 +======================================================================+
 | Trilha: Trilha consistente.                                          |
 +======================================================================+

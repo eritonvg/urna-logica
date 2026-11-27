@@ -12,43 +12,21 @@ static size_t capturar(FILE *f, char *s, size_t cap)
     rewind(f); n = fread(s,1,cap-1,f); s[n] = '\0'; return n;
 }
 
-/* Confere ordem numerica de 12 linhas da tabela capturada.
-   Retorna 1/0; usa campos pequenos gerados pelo proprio relatorio. O(bytes). */
+/* Le os campos com nomes completos e confere a ordem dos 12 resultados.
+   s e a captura; criterio escolhe tempo/fichas; retorna 1/0, O(bytes). */
 static int ordenado(char *s, int criterio)
 {
-    char *linha = s;
+    const char *rotulo = criterio == 1 ? "Tempo medio em milissegundos: " : "Fichas examinadas: ";
+    char *campo = s;
     double anterior = -1.0;
     int n = 0;
-    while (*linha) {
-        char *fim = strchr(linha,'\n'), copia[1024], *campo;
-        size_t tam = fim == NULL ? strlen(linha) : (size_t)(fim-linha);
-        if (tam < sizeof copia) {
-            memcpy(copia,linha,tam); copia[tam] = '\0';
-            if (strstr(copia,"| Tempo medio (ms)") != NULL &&
-                strstr(copia,"Rotacoes") != NULL && criterio == 1) {
-                /* A proxima linha tem contadores e tempo na quarta coluna. */
-                campo = fim == NULL ? NULL : fim+1;
-                if (campo == NULL) return 0;
-                for (int i = 0; i < 4; i++) {
-                    campo = strchr(campo,'|');
-                    if (campo == NULL) return 0;
-                    campo++;
-                }
-                { double valor = strtod(campo,NULL);
-                  if (valor < anterior) return 0;
-                  anterior = valor; n++; }
-            }
-            if (strstr(copia," Expandidos | Gerados") != NULL && criterio == 2) {
-                double valor;
-                campo = fim == NULL ? NULL : strchr(fim+1,'|');
-                if (campo == NULL) return 0;
-                valor = strtod(campo+1,NULL);
-                if (valor < anterior) return 0;
-                anterior = valor; n++;
-            }
-        }
-        if (fim == NULL) break;
-        linha = fim+1;
+    while ((campo = strstr(campo,rotulo)) != NULL) {
+        double valor;
+        char *fim;
+        campo += strlen(rotulo); valor = strtod(campo,&fim);
+        if (fim == campo) continue;
+        if (valor < anterior) return 0;
+        anterior = valor; n++;
     }
     return n == 12;
 }
@@ -61,7 +39,7 @@ int main(void)
     FILE *f = tmpfile(), *dados;
     Grafo *g = grafo_cenario(1);
     const int trilha[] = {0,2,4,2,3,5};
-    char s[16000], nome[100];
+    char s[24000], nome[100];
     int criterio;
     verificar(f != NULL && g != NULL,"recursos de teste");
     if (f == NULL || g == NULL) {
@@ -72,8 +50,8 @@ int main(void)
               !relatorio_ordenacao(f,2042,21),"benchmark recusa saida/R invalidos");
     verificar(relatorio_ordenacao(f,2042,1),"benchmark 100/1000/5000 audita os nove sorts");
     capturar(f,s,sizeof s);
-    verificar(strstr(s,"100 | Bubble |") != NULL && strstr(s,"1000 | Merge  |") != NULL &&
-              strstr(s,"5000 | Quick  |") != NULL,"tabela contem tamanhos e algoritmos");
+    verificar(strstr(s,"100 | Bubble Sort |") != NULL && strstr(s,"1000 | Merge Sort  |") != NULL &&
+              strstr(s,"5000 | Quick Sort  |") != NULL,"tabela contem tamanhos e algoritmos");
     fclose(f);
     for (criterio = 1; criterio <= 2; criterio++) {
         f = tmpfile();

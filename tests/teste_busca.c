@@ -89,8 +89,8 @@ int main(void)
             size_t n;
             busca_imprimir_arvore(g, r, -1, f); rewind(f);
             n = fread(texto, 1, sizeof texto-1, f); texto[n] = '\0';
-            verificar(strstr(texto, "[podado-repetido]") != NULL &&
-                      strstr(texto, "pai=0 prof=1") != NULL, "arvore mostra pais reais e podas");
+            verificar(strstr(texto, "[repetido ignorado]") != NULL &&
+                      strstr(texto, "anterior 0") != NULL && strstr(texto, "nivel 1") != NULL, "arvore mostra pais reais e podas");
             fclose(f);
         }
         f = tmpfile();
@@ -99,7 +99,7 @@ int main(void)
             size_t n;
             busca_imprimir_arvore(g, r, 0, f); rewind(f);
             n = fread(texto, 1, sizeof texto-1, f); texto[n] = '\0';
-            verificar(strstr(texto, "prof=0") != NULL && strstr(texto, "prof=1") == NULL,
+            verificar(strstr(texto, "Ficha 0:") != NULL && strstr(texto, "Ficha 1:") == NULL,
                       "limite zero imprime so raiz e total");
             fclose(f);
         } else verificar(0, "prepara impressao limitada");

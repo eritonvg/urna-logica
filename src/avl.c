@@ -40,14 +40,23 @@ static NoAvl *direita(NoAvl *y)
     return x;
 }
 
-/* Conta/loga um rebalanceamento; sem retorno, O(1). */
+/* Conta rebalanceamento e explica seu motivo no log opcional; O(1).
+   Tipo e chave vieram do balanceamento real; nao decide rotacoes aqui. */
 static void registrar(Avl *a, TipoRotacao tipo, long chave)
 {
     static const char *nomes[] = {"simples a direita", "simples a esquerda",
         "dupla esquerda-direita", "dupla direita-esquerda"};
+    static const char *motivos[] = {
+        "A arvore ficou torta para a esquerda, entao girou para a direita.",
+        "A arvore ficou torta para a direita, entao girou para a esquerda.",
+        "O ramo esquerdo fez um cotovelo: girou a esquerda e depois a direita.",
+        "O ramo direito fez um cotovelo: girou a direita e depois a esquerda."
+    };
     a->rotacoes[tipo]++;
-    if (a->log != NULL)
-        TELA_DIZER(a->log, "Rotacao %s no no %ld\n", nomes[tipo], chave);
+    if (a->log != NULL) {
+        TELA_DIZER(a->log, "Rotacao %s perto do numero %ld.", nomes[tipo], chave);
+        tela_linha(a->log,motivos[tipo]);
+    }
 }
 
 /* Reequilibra raiz atualizada; retorna raiz nova, O(1). */
@@ -176,12 +185,20 @@ static void imprimir_no(const NoAvl *no, int nivel, FILE *saida)
 {
     if (no == NULL) return;
     imprimir_no(no->dir, nivel+1, saida);
-    TELA_DIZER(saida, "%*s%ld(h=%d, fb=%d)",nivel < 8 ? nivel*4 : 32,"",no->chave,no->altura,avl_fator(no));
+    TELA_DIZER(saida, "%*s%ld (altura %d, equilibrio %+d)",nivel < 8 ? nivel*4 : 32,"",no->chave,no->altura,avl_fator(no));
     imprimir_no(no->esq, nivel+1, saida);
 }
 
-/* Mostra AVL em saida; NULL no-op, O(n*h) caracteres. */
+/* Mostra Arvore AVL de lado e ensina a leitura; NULL no-op, O(n*h). */
 void avl_imprimir(const Avl *a, FILE *saida)
 {
-    if (a != NULL && saida != NULL) imprimir_no(a->raiz, 0, saida);
+    if (a != NULL && saida != NULL) {
+        tela_caixa(saida,"ARVORE AVL - COMO LER O DESENHO",
+            "A raiz e o numero mais a esquerda. Imagine virar o papel.\n"
+            "Acima ficam numeros maiores; abaixo ficam numeros menores.\n"
+            "Altura conta niveis. Equilibrio = altura esquerda menos direita.\n"
+            "Como figurinhas em ordem: cada numero tem seu lugar.");
+        if (a->raiz == NULL) tela_linha(saida,"Arvore vazia. Experimente colocar 10, depois 20 e 30.");
+        imprimir_no(a->raiz, 0, saida);
+    }
 }

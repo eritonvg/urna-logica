@@ -19,14 +19,14 @@ typedef struct {
 int relatorio_ordenacao(FILE *saida, unsigned long semente, int repeticoes)
 {
     const int tamanhos[] = {100,1000,5000};
-    const char *nomes[] = {"Bubble","Merge","Quick"};
+    const char *nomes[] = {"Bubble Sort","Merge Sort","Quick Sort"};
     int t, a, r;
     if (saida == NULL || repeticoes < 1 || repeticoes > 20) return 0;
     tela_borda(saida);
-    TELA_DIZER(saida, "ORDENACAO seed=%lu R=%d (tempo medio em ms)",
+    TELA_DIZER(saida, "ORDENACAO\nSemente do embaralhamento: %lu; repeticoes: %d.\nTempo medio em milissegundos; -1 significa tempo indisponivel.",
             semente, repeticoes);
     tela_borda(saida);
-    tela_linha(saida,"    N | Metodo | Comparacoes | Movimentos | Tempo medio (ms)");
+    tela_linha(saida,"Fichas | Metodo | Comparacoes | Trocas/movimentos | Tempo medio");
     tela_borda(saida);
     for (t = 0; t < 3; t++) {
         Lote *origem = lote_criar(tamanhos[t]);
@@ -54,7 +54,7 @@ int relatorio_ordenacao(FILE *saida, unsigned long semente, int repeticoes)
                 }
                 if (m.tempo_ms < 0) disponivel = 0; else tempo += m.tempo_ms;
             }
-            TELA_DIZER(saida, "%5d | %-6s | %11ld | %10ld | %16.6f", tamanhos[t], nomes[a-1],
+            TELA_DIZER(saida, "%6d | %-11s | %11ld | %16ld | %.6f", tamanhos[t], nomes[a-1],
                     primeira.comparacoes, primeira.movimentos, disponivel ? tempo/repeticoes : -1.0);
         }
         lote_destruir(origem);
@@ -119,23 +119,22 @@ int relatorio_comparativo(FILE *saida, unsigned long semente, int repeticoes, in
     }
     if (!merge_sort(resultados, qtd, sizeof resultados[0], comparar_resultado, &criterio, &ordenacao))
         return 0;
-    TELA_DIZER(saida,"BUSCAS seed=%lu R=%d; tabela ORDENADA por %s",semente,
-        repeticoes,criterio == 1 ? "tempo" : "estados expandidos");
-    tela_linha(saida,"MERGE-SORT proprio. Cada ficha segue a ordem da tabela.");
+    TELA_DIZER(saida,"BUSCAS\nSemente do embaralhamento: %lu; repeticoes: %d.\nTabela ORDENADA por %s.",semente,
+        repeticoes,criterio == 1 ? "tempo" : "fichas examinadas");
+    tela_linha(saida,"Merge Sort colocou os resultados em ordem.\nFichas examinadas: situacoes que a busca conferiu com cuidado.\nCriadas: inclui repetidas. Ignoradas: ja estavam na Arvore AVL.\nMaior grupo esperando: a fila, pilha ou chamadas no momento mais cheio.\nRotacoes sao giros para a arvore nao ficar torta.\nTempo em milissegundos; -1 significa sem medida ou sem caminho.");
     for (c = 0; c < qtd; c++) {
         const Resultado *x = &resultados[c];
         const MetricasBusca *m = &x->m;
         char titulo[80];
-        snprintf(titulo,sizeof titulo,"%02d) %s / %s",c+1,x->cenario,x->algoritmo);
+        snprintf(titulo,sizeof titulo,"%02d) %s / %s",c+1,x->cenario,tela_nome_busca(strcmp(x->algoritmo,"BFS") == 0 ? 0 : strcmp(x->algoritmo,"DFS iterativa") == 0 ? 1 : 2));
         tela_borda(saida); tela_titulo(saida,titulo); tela_borda(saida);
-        tela_linha(saida," Expandidos | Gerados | Podados | Fronteira max | Altura AVL");
-        TELA_DIZER(saida,"%11ld | %7ld | %7ld | %13lu | %10d",
-            m->expandidos,m->gerados,m->podados,(unsigned long)m->fronteira_max,m->altura_avl);
-        tela_borda(saida);
-        tela_linha(saida," Rotacoes EE/DD/ED/DE | Passos | Energia | Tempo medio (ms)");
-        TELA_DIZER(saida,"%lu/%lu/%lu/%lu | %d | %d | %.6f",
-            m->rotacoes[0],m->rotacoes[1],m->rotacoes[2],m->rotacoes[3],
-            m->comprimento,m->energia_gasta,m->tempo_ms);
+        TELA_DIZER(saida,"Fichas examinadas: %ld; criadas: %ld; repetidas ignoradas: %ld.",
+            m->expandidos,m->gerados,m->podados);
+        TELA_DIZER(saida,"Maior grupo esperando: %lu fichas. Altura da Arvore AVL: %d niveis.",
+            (unsigned long)m->fronteira_max,m->altura_avl);
+        tela_rotacoes(saida,m->rotacoes);
+        TELA_DIZER(saida,"Movimentos: %d; energia usada: %d.",m->comprimento,m->energia_gasta);
+        TELA_DIZER(saida,"Tempo medio em milissegundos: %.6f.",m->tempo_ms);
         tela_borda(saida);
         TELA_DIZER(saida,"Caminho: %s",x->caminho);
         tela_borda(saida);
@@ -195,8 +194,8 @@ int relatorio_iag(FILE *saida, const char *arquivo)
     int numero = 0;
     if (saida == NULL || arquivo == NULL) return 0;
     f = fopen(arquivo, "r");
-    if (f == NULL) { TELA_DIZER(saida, "Aviso: registro de IAG ausente.\n"); return 0; }
-    TELA_DIZER(saida, "MODELO DE IAG - datas ilustrativas, aluno deve revisar/preencher.\n");
+    if (f == NULL) { TELA_DIZER(saida, "Aviso: registro de inteligencia artificial ausente.\n"); return 0; }
+    TELA_DIZER(saida, "MODELO DE INTELIGENCIA ARTIFICIAL\nDatas de exemplo: o aluno precisa revisar e preencher.\n");
     while (fgets(linha, sizeof linha, f) != NULL) {
         size_t i, n = strlen(linha);
         int campos = 1;

@@ -4,6 +4,18 @@
 #include "jogo.h"
 #include "apoio.h"
 
+/* Rejeita rotulos internos sem explicacao em qualquer tela; O(bytes).
+   Texto vazio e permitido; retorno 1 didatico/0 contem token cru. */
+static int texto_didatico(const char *s)
+{
+    const char *proibidos[] = {"Algoritmo=","Tempo_ms","tempo_ms","EE=","DD=",
+        "ED=","DE=","fb=","h=","R="};
+    size_t i;
+    for (i = 0; i < sizeof proibidos/sizeof proibidos[0]; i++)
+        if (strstr(s,proibidos[i]) != NULL) return 0;
+    return 1;
+}
+
 /* Executa nova sessao com streams temporarios deste teste. Busca texto
    obrigatorio e rejeita proibido; retorna 1/0, O(saida+entrada). */
 static int sessao(const char *roteiro, const char *esperado, const char *proibido)
@@ -21,7 +33,7 @@ static int sessao(const char *roteiro, const char *esperado, const char *proibid
     rewind(out);
     while (fgets(linha,sizeof linha,out) != NULL) {
         size_t k, n = strlen(linha);
-        if (n > 79) formato = 0;
+        if (n > 79 || !texto_didatico(linha)) formato = 0;
         for (k = 0; k < n; k++) if (linha[k] != '\n' && ((unsigned char)linha[k] < 32 || (unsigned char)linha[k] > 126)) formato = 0;
         if (strstr(linha,esperado) != NULL) achou = 1;
         if (proibido != NULL && strstr(linha,proibido) != NULL) indevido = 1;
@@ -71,12 +83,99 @@ static void testar_movimentos(void)
     verificar(sessao_fase2("6\n0\n0\n","REGRA DE BOLSO - LEIA NESTA ORDEM",NULL),"opcao 6 abre ajuda");
     verificar(sessao_fase2("ajuda\n0\n0\n","REGRA DE BOLSO - LEIA NESTA ORDEM",NULL),"AJUDA continua funcionando");
     verificar(sessao_fase2("2\nr\n1\n0\n0\n","[RECUSADO] E1 nao pode ir para a LISTA agora:",NULL),"R reinicia estruturas");
-    verificar(sessao_fase2("MOVER LISTA FILA\nMOVER FILA LISTA E2\n2 E1\n99\n0\n0\n","[RECUSADO] Comando invalido.","[OK] FILA"),"comandos invalidos nao executam movimento");
+    verificar(sessao_fase2("MOVER LISTA FILA\nMOVER FILA LISTA E2\n2 E1\n99\n0\n0\n","[RECUSADO] Escolha um movimento","[OK] FILA"),"comandos invalidos nao executam movimento");
     verificar(sessao_fase2("VOLTAR\n0\n","Ate logo!",NULL),"VOLTAR retorna ao menu");
     verificar(sessao_fase2("","Fim da entrada",NULL),"EOF na Fase 2 encerra limpo");
     verificar(sessao_fase2("2\n","Fim da entrada",NULL),"EOF apos movimento encerra limpo");
     verificar(sessao("2\n2\n\n0\n0\n","Passo 1: FILA -> PILHA (E1)","GUARDAR E1"),"solver F2 mostra replay origem-destino");
-    verificar(sessao_fase2("0\n0\n","FILA -> LISTA: so se for a proxima evidencia do alvo.","ACEITAR"),"abertura esconde alias antigo");
+    verificar(sessao_fase2("0\n0\n","FILA -> LISTA - se a frente for a que falta","ACEITAR"),"abertura esconde alias antigo");
+}
+
+/* Usa o roteiro real da demo, nao uma copia. Confere conclusao e rejeita
+   tokens crus, ASCII fora da faixa e linhas longas; O(saida da demo). */
+static void testar_demo(void)
+{
+    FILE *in = fopen("dados/demo_completa.txt","r"), *out = tmpfile();
+    char linha[1024];
+    int formato = 1, selos = 0, solver = 0, retorno;
+    verificar(in != NULL && out != NULL,"abre roteiro real da demo e captura");
+    if (in == NULL || out == NULL) {
+        if (in != NULL) fclose(in);
+        if (out != NULL) fclose(out);
+        return;
+    }
+    retorno = jogo_executar(in,out); rewind(out);
+    while (fgets(linha,sizeof linha,out) != NULL) {
+        size_t i, n = strlen(linha);
+        if (n > 79 || !texto_didatico(linha)) formato = 0;
+        for (i = 0; i < n; i++)
+            if (linha[i] != '\n' && ((unsigned char)linha[i] < 32 ||
+                (unsigned char)linha[i] > 126)) formato = 0;
+        if (strstr(linha,"[1][2][3][4][5] 5/5") != NULL) selos = 1;
+        if (strstr(linha,"cinco solvers concluidos") != NULL) solver = 1;
+    }
+    verificar(retorno == 0 && selos && solver,"demo real conclui cinco fases e solver 6");
+    verificar(formato,"demo real sem tokens crus, ASCII e ate 78 colunas");
+    fclose(in); fclose(out);
+}
+
+/* Reabre cada fase em modo avaliador e conta os quatro blocos apos AJUDA.
+   Nao concede selos nem altera regras; O(saida das cinco sessoes). */
+static void testar_ajuda(void)
+{
+    const char *blocos[] = {"A HISTORIA","O QUE VOCE VAI APRENDER",
+        "O QUE VOCE PRECISA FAZER","COMO JOGAR"};
+    int fase;
+    for (fase = 1; fase <= 5; fase++) {
+        FILE *in = tmpfile(), *out = tmpfile();
+        char roteiro[128], linha[1024], nome[80];
+        int contagens[4] = {0}, i, ok;
+        if (in == NULL || out == NULL) {
+            if (in != NULL) fclose(in);
+            if (out != NULL) fclose(out);
+            verificar(0,"recursos para testar AJUDA"); continue;
+        }
+        snprintf(roteiro,sizeof roteiro,"6\n2042\n12\n1\n1\n%d\nAJUDA\n0\n0\n",fase);
+        fputs(roteiro,in); rewind(in); ok = jogo_executar(in,out) == 0; rewind(out);
+        while (fgets(linha,sizeof linha,out) != NULL)
+            for (i = 0; i < 4; i++) if (strstr(linha,blocos[i]) != NULL) contagens[i]++;
+        for (i = 0; i < 4; i++) if (contagens[i] != 2) ok = 0;
+        snprintf(nome,sizeof nome,"AJUDA da fase %d repete os quatro blocos",fase);
+        verificar(ok,nome); fclose(in); fclose(out);
+    }
+}
+
+/* Cobre menus novos, vazio, erros e os atalhos antigos ja testados acima.
+   Cada sessao confere ASCII e tokens; O(saida e algoritmos solicitados). */
+static void testar_didatica(void)
+{
+    const char *laboratorio = "6\n2042\n12\n1\n1\n4\n2\n1\n1\n10\n1\n20\n1\n30\n2\n20\n2\n99\n3\n0\n";
+    verificar(texto_didatico("") && texto_didatico("Bubble Sort: comparacoes"),
+        "texto didatico aceita vazio e frase normal");
+    verificar(!texto_didatico("Algoritmo=1") && !texto_didatico("Tempo_ms=1") &&
+        !texto_didatico("EE=1") && !texto_didatico("fb=0"),"detector rejeita tokens crus");
+    verificar(sessao("1\n1\n1\n4\n0\n","O Bubble Sort fez",NULL),"Bubble Sort com menu e criterio separados");
+    verificar(sessao("1\n1\n1\n4\n0\n","VOCE APRENDEU:",NULL),"selo resume o que voce aprendeu");
+    verificar(sessao("1\n1\n2\n4\n0\n","O Merge Sort fez",NULL),"Merge Sort por menu");
+    verificar(sessao("1\n1\n3\n4\n0\n","O Quick Sort fez",NULL),"Quick Sort por menu");
+    verificar(sessao("1\n1\n4\n4\n0\n","O Quick Sort fez",NULL),"comparar os tres por menu");
+    verificar(sessao("1\n1\n5\ndados/registros.csv\n1\n4\n0\n","Tabela CSV carregada",NULL),"carregar tabela por menu");
+    verificar(sessao("1\n1\n5\ndados/inexistente.csv\n0\n0\n","[RECUSADO]",NULL),"arquivo ausente explica erro");
+    verificar(sessao("6\n2042\n0\n0\n1\n1\n1\n4\n0\n","O Bubble Sort fez 0 comparacoes",NULL),"lote vazio continua valido");
+    verificar(sessao("1\n1\n1\n\n99\n4\n0\n","Entrada invalida",NULL),"criterio vazio e fora da faixa recusados");
+    verificar(sessao("1\n1\n1\n","Fim da entrada",NULL),"EOF na escolha do criterio");
+    verificar(sessao("6\n2042\n12\n1\n1\n3\n2\n0\n0\n","2) D - Unidade Leste (Porta trancada",NULL),"destinos numerados mostram nome e porta");
+    verificar(sessao("6\n2042\n12\n1\n1\n3\n2\n3\n1\n2\n3\n0\n","Selo 3 conquistado",NULL),"mapa inteiro pelos numeros locais do menu");
+    verificar(sessao("6\n2042\n12\n1\n1\n3\n5\n0\n0\n","Estado ou destino invalido.",NULL),"destino numerico inexistente nao move");
+    verificar(sessao(laboratorio,"FICHA DA ESQUERDA",NULL),"fichas lado a lado");
+    verificar(sessao(laboratorio,"20 (altura 2, equilibrio +0)",NULL),"arvore apos 10 20 30 tem raiz 20");
+    verificar(sessao(laboratorio,"A arvore ficou torta para a direita",NULL),"rotacao explica o motivo real");
+    verificar(sessao(laboratorio,"Inexistente.",NULL),"procura ausente no menu novo");
+    verificar(sessao("6\n2042\n12\n1\n1\n4\n2\n1\n2\n5\n1\nabc\n10\n3\n0\n","Entrada invalida",NULL),"numero invalido no laboratorio pede de novo");
+    verificar(sessao("6\n2042\n12\n1\n1\n4\n2\n1\n1\n","Fim da entrada",NULL),"EOF ao digitar figurinha");
+    verificar(sessao("6\n2042\n12\n1\n1\n5\n2\nA B D\n0\n0\n","Passo 2: Porta trancada",NULL),"nova trilha por menu usa mesma validacao");
+    verificar(sessao("6\n2042\n12\n1\n1\n5\n1\n0\n0\n","Caminho ou origem invalida",NULL),"trilha anterior vazia continua recusada");
+    testar_ajuda(); testar_demo();
 }
 
 /* Joga quatro fases, reinicia mantendo selos e explora solver/erros.
@@ -97,9 +196,9 @@ int main(void)
         "Selos: [1][2][3][4][ ] 4/5", "Porta trancada: falta SEQUENCIA",
         "Movimento desfeito.", "Resposta incorreta", "Chave inserida.",
         "Rotacao simples", "Encontrada.", "Inexistente.",
-        "vou explorar este estado.", "podado", "ORDENADA por estados",
+        "vou explorar este estado.", "repetido", "ORDENADA por fichas",
         "Passo 2: Porta trancada", "Passo 3: Porta trancada",
-        "Auditoria reiniciada; selos preservados.", "MODELO DE IAG"
+        "Auditoria reiniciada; selos preservados.", "MODELO DE INTELIGENCIA ARTIFICIAL"
     };
     int achou[15] = {0}, i, retorno, formato = 1;
     char linha[1024];
@@ -174,12 +273,13 @@ int main(void)
     verificar(sessao("2\n6\n\n\n\n\n\n0\n0\n",
         "Resumo: cinco solvers concluidos, nenhum selo concedido.","Selo 1 conquistado"),
         "solver 6 executa todas as fases com ASCII ate 78 colunas sem conceder selos");
-    verificar(sessao("2\n2\n\n0\n0\n","menor sequencia: 7 acoes.",NULL),"solver F2 encontra minimo e reaplica");
-    verificar(sessao("2\n4\n\n0\n0\n","AVL balanceada; buscas conferidas.",NULL),"solver F4 desenha AVL e valida buscas");
+    verificar(sessao("2\n2\n\n0\n0\n","menor sequencia: 7",NULL),"solver F2 encontra minimo e reaplica");
+    verificar(sessao("2\n4\n\n0\n0\n","Arvore AVL equilibrada;",NULL),"solver F4 desenha AVL e valida buscas");
     verificar(sessao("2\n5\n\n0\n0\n","trilha consistente - auditoria automatica aprovada.","Selo 5 conquistado"),"solver F5 integra provas sem selo manual");
-    verificar(sessao("6\n2042\n0\n0\n2\n1\n\n0\n0\n","Auditoria Quick: APROVADA",NULL),"solver F1 audita lote vazio");
+    verificar(sessao("6\n2042\n0\n0\n2\n1\n\n0\n0\n","Auditoria Quick Sort: APROVADA",NULL),"solver F1 audita lote vazio");
     verificar(sessao("2\n6\n","Fim da entrada",NULL),"EOF na primeira pausa interrompe resolver todas");
     verificar(sessao("6\n2042\n12\n1\n1\n3\n0\n0\n","G e livre.","[G][X]"),"G sem porta e legenda explicita");
     testar_movimentos();
+    testar_didatica();
     return concluir("jogo");
 }

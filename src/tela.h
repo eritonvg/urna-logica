@@ -88,4 +88,36 @@ static inline void tela_cofre(FILE *s, unsigned int selos)
     tela_linha(s,"[X] cadeado fechado   [/] cadeado aberto por um selo");
     tela_borda(s);
 }
+/* Nomes completos para escolhas numericas; retorno emprestado, O(1). */
+static inline const char *tela_nome_sort(int numero)
+{
+    const char *nomes[] = {"Bubble Sort","Merge Sort","Quick Sort"};
+    return numero >= 1 && numero <= 3 ? nomes[numero-1] : "Metodo desconhecido";
+}
+
+/* Traduz metodo 0..2 para nome didatico; retorno emprestado, O(1). */
+static inline const char *tela_nome_busca(int numero)
+{
+    const char *nomes[] = {"Busca em Largura (BFS)",
+        "Busca em Profundidade (DFS) com pilha",
+        "Busca em Profundidade (DFS) com chamadas"};
+    return numero >= 0 && numero <= 2 ? nomes[numero] : "Busca desconhecida";
+}
+
+/* Nomeia as duas pistas pelos bits do estado, sem mudar regras; O(1). */
+static inline const char *tela_nome_pistas(unsigned int pistas)
+{
+    return pistas == 0 ? "nenhuma" : pistas == 1 ? "SEQUENCIA" :
+        pistas == 2 ? "AUTENTICACAO" : "SEQUENCIA e AUTENTICACAO";
+}
+
+/* Explica contadores de rotacoes ja medidos; saida emprestada, O(1).
+   As posicoes seguem EE/DD/ED/DE da implementacao, nao novos calculos. */
+static inline void tela_rotacoes(FILE *saida, const unsigned long *rotacoes)
+{
+    TELA_DIZER(saida,"Rotacao simples a direita: %lu.",rotacoes[0]);
+    TELA_DIZER(saida,"Rotacao simples a esquerda: %lu.",rotacoes[1]);
+    TELA_DIZER(saida,"Rotacao dupla esquerda-direita: %lu.",rotacoes[2]);
+    TELA_DIZER(saida,"Rotacao dupla direita-esquerda: %lu.",rotacoes[3]);
+}
 #endif

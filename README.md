@@ -94,293 +94,235 @@ Evitar extensões não substitui validação na máquina de destino.
 
 ## 3. Como jogar
 
-### Abertura e cofre
+### Comece em cinco minutos
 
-O programa abre diretamente com o banner **URNA LOGICA**, uma urna eletrônica
-ASCII e quatro linhas de história. Pressione ENTER para chegar ao menu.
-Os selos existem **somente nesta execução**: fechar o programa apaga progresso.
-Reiniciar uma fase preserva os selos da sessão. Não há autenticação ou arquivo
-de contas. O cofre do menu tem cinco cadeados: `[X]` fechado, `[/]` aberto.
-Cada conquista mostra uma medalha, abre seu cadeado e mantém a barra de selos.
-No quinto selo, a porta aparece aberta. Todas as telas usam caracteres ASCII
-imprimíveis (32–126, além das quebras de linha), com até **78 colunas**;
-a moldura continua com 72. EOF na pausa encerra sem esperar outra entrada.
+Voce e o detetive dos arquivos de Veridia. Tudo e inventado. Nao e preciso
+saber jogar: digite um numero e pressione ENTER. O desenho da urna abre o
+jogo. Pressione ENTER de novo para ver o menu.
 
-### Como jogar em 5 minutos
+1. Escolha **1) Jogar**, depois **1) Arquivo Embaralhado**.
+2. Na fase 1, escolha **2) Merge Sort**. Na pergunta seguinte, escolha
+   **4) Ordem completa**. Leia a conferencia das fichas.
+3. Ganhou um selo? Leia **VOCE APRENDEU:** e pressione ENTER.
+   Escolha Jogar outra vez e abra a proxima fase.
+4. Em cada fase, a opcao **Ajuda** repete a explicacao inteira. **9** recomeca
+   a tentativa sem tirar seus selos. **0** volta ao menu principal.
+5. No menu principal, **3) Instrucoes** repete o guia. **2) Solver** e o
+   ajudante que resolve e explica, mas **nao ganha selos por voce**.
 
-**Sem experiência em jogos? Siga uma linha de cada vez.** Digite uma opção
-e pressione ENTER. Cada fase mostra história, **SEU OBJETIVO**, **COMO JOGAR**
-e exemplos. `[OK]` confirma; `[RECUSADO]` explica o que corrigir sem punição;
-`[DICA]` orienta. A moldura ASCII tem 72 colunas e a barra mostra os cinco
-selos. Quando aparecer **Pressione ENTER para continuar**, pressione ENTER.
+Cada fase abre com **A HISTORIA**, **O QUE VOCE VAI APRENDER**,
+**O QUE VOCE PRECISA FAZER** e **COMO JOGAR**. Ha uma analogia e um desenho.
+Apos cada selo, duas ou tres frases ajudam a lembrar o que voce aprendeu.
 
-1. No menu, escolha **1) Jogar**, depois **1) Arquivo Embaralhado**.
-2. Siga os passos de cada fase abaixo. Ganhou selo? Pressione ENTER,
-   escolha **1) Jogar** outra vez e selecione a próxima fase.
-3. Travou? Digite **AJUDA**. Quer tentar do começo? **R**. Quer sair da
-   fase? **0** ou **VOLTAR**. Os comandos não distinguem maiúsculas.
-4. Para a professora testar livremente: menu **6**, informe semente **2042**,
-   quantidade **12** e modo avaliador **1**. Isso libera as fases sem dar selos.
-5. Menu **3) Instrucoes** repete esse guia; menu **2) Solver** mostra como
-   o computador procura caminhos sem mexer nas suas conquistas.
+O cofre tem cinco cadeados: `[X]` fechado e `[/]` aberto. Cinco selos abrem
+a porta. Os selos so duram esta execucao: fechar o jogo apaga o progresso.
+Nao ha login, conta ou internet. `[OK]` confirma, `[RECUSADO]` explica
+o que faltou e `[DICA]` sugere uma jogada permitida. Tentar de novo nao pune.
 
-Menu principal:
+As telas usam ASCII sem acentos e ate 78 colunas; a moldura tem 72.
+Os atalhos antigos continuam aceitos, mas nao e preciso memorizar letras.
+Fim da entrada encerra com seguranca, inclusive nas pausas.
+
+**Para a professora:** no menu 6, informe a semente (2042 por padrao),
+a quantidade de fichas (12 por padrao) e **1) Modo avaliador**. Isso abre
+todas as fases para visitar. Nao concede selos nem dispensa regras.
+Semente e o numero que permite repetir o mesmo embaralhamento.
+
+### Fase 1: arrume as fichas
+
+Pense em arrumar cartas. Cada ficha tem zona, secao, horario e um codigo
+chamado id. Primeiro voce escolhe como ordenar:
 
 ```text
-1) Jogar ............. comece a investigacao fase a fase
-2) Solver ............ veja o computador procurar uma trilha
-3) Instrucoes ........ como jogar em 5 minutos
-4) Resultados ........ comparar metodos e salvar relatorio
-5) Registro de IAG ... consultar o uso de inteligencia artificial
-6) Configurar ........ seed, quantidade e modo avaliador
-0) Sair / VOLTAR ..... encerrar o jogo
+1) Bubble Sort - compara vizinhos e troca (lento)
+2) Merge Sort - divide ao meio e junta (rapido)
+3) Quick Sort - escolhe um chefe, o pivo (rapido)
+4) Comparar os tres - veja o trabalho de cada um
+5) Carregar arquivo CSV - ler uma tabela de texto
+6) Ajuda - rever esta explicacao
+9) Reiniciar - misturar de novo
+0) Voltar - menu principal
 ```
 
-Um comando por linha, sem distinguir caixa. Nas fases: **AJUDA** dá dica,
-**R** reinicia a tentativa sem perder selos, **0** volta.
-Entrada usa fgets; EOF encerra todos os níveis sem loop. Linhas longas,
-números excessivos e comandos desconhecidos são recusados.
+Depois escolha o que conferir:
 
-Fases são liberadas pela conquista da anterior. No menu 6:
-- seed decimal 0..4294967295, padrão **2042**;
-- N=0..9999 registros, padrão 12 para facilitar leitura;
-- **modo avaliador=1** libera acesso a todas as fases para a professora.
+```text
+1) So zona - nao confere os outros campos
+2) Zona e secao - ainda falta conferir horario e id
+3) Zona, secao e horario - ainda falta conferir id
+4) Ordem completa: zona, secao, horario e id - VALE O SELO
+0) Cancelar - voltar aos metodos
+```
 
-Modo avaliador **não concede selos**: a fase 5 ainda exige os quatro
-anteriores. Solver também não concede selos.
+**Somente a ordem completa ganha selo**, mesmo se outra escolha coincidir
+com ela por acaso. A conferencia tambem verifica que nenhuma ficha sumiu
+ou mudou. Uma recusa mostra os registros reais e o campo fora de ordem.
 
-### Fase 1: registros
+Bubble Sort compara vizinhos muitas vezes: costuma demorar com muitas
+fichas. Merge Sort divide e junta grupos. Quick Sort separa grupos por um
+pivo, como um chefe. Estes dois costumam ser rapidos, mas Quick Sort pode
+demorar se dividir mal os grupos. Todos usam copias da mesma entrada.
 
-**Comece assim:** veja a tabela e digite **M 4**. O programa organiza e
-confere os registros; `[OK] Selo 1 conquistado!` confirma a conclusão.
-Também aceita **2 4** (Merge, critério completo). Para comparar, **COMPARAR 4**.
+O resultado diz comparacoes, trocas/movimentos e tempo em milissegundos.
+Movimento conta uma copia de registro; uma troca usa tres copias. Nao sao
+medidas iguais ao numero de comparacoes. Tempo pequeno pode aparecer como
+zero pela precisao do relogio; -1 nos relatorios indica tempo indisponivel.
+Na opcao 5, digite o caminho, por exemplo `dados/registros.csv`.
 
-Abre com lote gerado/embaralhado. Comandos: **B criterio**, **M criterio**,
-**Q criterio**, **COMPARAR criterio**, **CSV caminho**, R, AJUDA, 0.
-B/M/Q são Bubble/Merge/Quick. Exemplo: **M 4**.
+### Fase 2: mova entre FILA, PILHA, LISTA e LIXEIRA
 
-| Critério | Chave crescente |
-|---|---|
-| 1 | zona |
-| 2 | zona, seção |
-| 3 | zona, seção, horário |
-| 4 | zona, seção, horário, ID |
+**FILA** e a fila do lanche: sai quem chegou primeiro. **PILHA** e como
+pratos: so pegamos o de cima. **LISTA** e um colar de contas na ordem
+certa. Evidencia e uma ficha com nome E1, E2 e assim por diante.
 
-Cada sort trabalha sobre uma cópia da mesma entrada, sem aproveitar a saída
-de outro algoritmo. Mostra lote e métricas. A auditoria verifica a chave
-**completa** e a integridade de todos os campos/IDs. Critério incompleto
-recusado mostra os dois registros reais e o campo que quebrou a ordem:
-zona, seção, horário ou ID. Quando o problema é horário, mostra também os
-dois horários. Por exemplo, VR-0003 (zona 3, seção 7) não pode aparecer
-antes de VR-0012 (zona 3, seção 6). A dica explica o critério utilizado.
-**Somente o critério 4 vale selo**, mesmo quando um critério mais simples
-coincide com a ordem completa (inclusive lote vazio ou de um elemento).
-Para continuar, digite **M 4**. Os algoritmos de ordenação não mudaram.
+Monte este colar:
 
-CSV dados/registros.csv carrega e embaralha com a seed atual. Formato
-estrito separado por vírgula, cabeçalho do exemplo; linhas inválidas/
-repetidas recebem motivo. Sem aspas ou vírgula interna.
-Erro de carga preserva lote anterior. **R regenera N/seed**, inclusive após CSV.
+```text
+[E2] -> [E4] -> [E1] -> [E6]
+```
 
-Dados: id[8] VR-0001..VR-9999; zona 1..5; seção 1..20; opção fictícia 1..10;
-horário 08:00:00..17:00:00; PENDENTE/CONFERIDO/DIVERGENTE.
+Digite so o numero do movimento. A evidencia e escolhida automaticamente:
+a frente da FILA ou o topo da PILHA. O menu mostra o item que vai mover.
 
-### Fase 2: mover entre FILA, PILHA, LISTA e LIXEIRA
-
-**Digite só o número do movimento, sem informar a evidência.** O menu mostra
-qual item será movido: sempre a frente da FILA ou o topo da PILHA. Não se pode
-pegar um item do meio. FILA vazia e PILHA vazia aparecem por extenso no menu.
-
-A FILA começa com E1 E2 E3 E4 E5 E6. A PILHA temporária tem limite de 3.
-O objetivo é montar a LISTA de custódia **E2 -> E4 -> E1 -> E6**. Esse alvo
-continua sendo dado de entrada, não uma sequência fixa de ações no programa.
-A LIXEIRA contém as evidências fora do alvo; uma pilha guarda o histórico.
-
-| Número | Movimento | Quando é permitido |
+| Opcao | Movimento | Quando pode |
 |---|---|---|
-| 1 | FILA -> LISTA | a frente é a próxima evidência do alvo |
-| 2 | FILA -> PILHA | há vaga na pilha (limite 3) |
-| 3 | PILHA -> LISTA | o topo é a próxima evidência do alvo |
-| 4 | FILA -> LIXEIRA | a frente não pertence ao alvo |
-| 5 | DESFAZER última jogada | existe uma jogada no histórico |
-| 6 | AJUDA | mostra a sugestão atual e a regra de bolso |
+| 1 | FILA -> LISTA | A frente e a proxima evidencia que falta |
+| 2 | FILA -> PILHA | Ha vaga; cabem tres evidencias |
+| 3 | PILHA -> LISTA | O topo e a proxima evidencia que falta |
+| 4 | FILA -> LIXEIRA | A frente nao pertence ao alvo |
+| 5 | Desfazer | Existe uma jogada anterior |
+| 6 | Ajuda | Rever a fase e a dica do momento |
+| 9 | Reiniciar | Voltar a mesa inicial |
+| 0 | Voltar | Ir ao menu principal |
 
-Também funcionam `MOVER FILA LISTA`, `MOVER FILA PILHA`, `MOVER PILHA LISTA`,
-`MOVER FILA LIXEIRA` e `DESFAZER`, sem distinguir maiúsculas de minúsculas.
-Use `R` para reiniciar, `0` ou `VOLTAR` para o menu. EOF encerra com segurança.
+Exemplo de solucao em **sete movimentos**:
 
-**Exemplo explicado em 7 movimentos (spoiler):**
+1. **2: FILA -> PILHA (E1).** Guarde E1: precisamos de E2 primeiro.
+2. **1: FILA -> LISTA (E2).** E a primeira conta do colar.
+3. **4: FILA -> LIXEIRA (E3).** E3 nao faz parte do alvo.
+4. **1: FILA -> LISTA (E4).** E a proxima conta.
+5. **3: PILHA -> LISTA (E1).** Agora E1 e a que falta.
+6. **4: FILA -> LIXEIRA (E5).** E5 nao pertence ao alvo.
+7. **1: FILA -> LISTA (E6).** O colar ficou completo.
 
-1. `2`: **FILA -> PILHA (E1)**. E1 precisa esperar E2 e E4.
-2. `1`: **FILA -> LISTA (E2)**. A frente é a primeira evidência que falta.
-3. `4`: **FILA -> LIXEIRA (E3)**. E3 não pertence ao alvo; libera a frente.
-4. `1`: **FILA -> LISTA (E4)**. Agora é a próxima do alvo.
-5. `3`: **PILHA -> LISTA (E1)**. O topo é a evidência que falta.
-6. `4`: **FILA -> LIXEIRA (E5)**. E5 não pertence ao alvo.
-7. `1`: **FILA -> LISTA (E6)**. Completa a corrente e conquista o selo 2.
+**Regra de bolso:** primeiro veja se o topo pode ir da PILHA para a LISTA.
+Depois veja se a frente pode ir da FILA para a LISTA. Se a frente nao
+pertence ao alvo, mova para a LIXEIRA. Senao, guarde na PILHA se houver vaga.
+Sem jogada util? Desfaca e tente outra ideia.
 
-**Regra de bolso: leia nesta ordem** (não confunda com os números do menu):
+A dica consulta as regras do estado atual, nao uma receita fixa.
+Voce tambem pode escrever `MOVER FILA LISTA`, `MOVER FILA PILHA`,
+`MOVER PILHA LISTA`, `MOVER FILA LIXEIRA` ou `DESFAZER`.
 
-1. Pilha->Lista se topo for a que falta (opção **3**).
-2. Fila->Lista se frente for a que falta (opção **1**).
-3. Fila->Lixeira se não for do alvo (opção **4**).
-4. Senão Fila->Pilha (opção **2**), se houver vaga.
+### Fase 3: labirinto com chaves
 
-Sem movimento permitido? Use DESFAZER (5) ou R. A dica é local, não promete
-resolver qualquer alvo: `triagem_sugerir` consulta `triagem_pode` sem alterar
-as estruturas. Após duas jogadas (`2`, `1`), faltará E4, a frente será E3 e
-o topo E1. A dica calculada será **opção 4: FILA -> LIXEIRA (E3)**.
-Nas recusas, a mensagem explica o destino bloqueado e mostra a dica atual.
+Seu estado e uma ficha com **lugar + chaves + energia**. Estar em C sem
+chave nao e igual a estar em C com uma chave. Voce comeca com energia 8.
+Cada movimento gasta 1; desfazer recupera o estado anterior.
 
-**Compatibilidade:** `ACEITAR`, `GUARDAR`, `RECUPERAR` e `DESCARTAR` ainda
-funcionam como aliases, sem aparecer no menu. Correspondem, respectivamente,
-às opções 1, 2, 3 e 4; aceitam o item automático ou o ID antigo (`GUARDAR E1`).
-Um ID explícito errado continua recusado, sem mover outro item. `VER` continua
-consultando sem histórico e requer FILA não vazia, como nas regras originais.
-DESFAZER reverte exatamente uma ação efetiva.
+O menu lista os destinos ligados ao lugar atual, com numero, letra, nome
+e situacao da porta. **O numero depende do lugar onde voce esta**: nao e
+um numero fixo para cada letra. A letra ainda funciona como atalho.
 
-Validação triagem_pode é separada de triagem_fazer; inválida não muda nada.
-Desfazer reconstrói por replay transacional do histórico, usando operações
-das estruturas, sem cópia rasa de ponteiros. Pode desfazer repetidamente.
-Impasse sugere desfazer/reiniciar. Selo 2 ao completar custódia.
+- Em E, pegue **SEQUENCIA**. Ela abre a porta de D.
+- Em D, pegue **AUTENTICACAO**. Ela abre a porta de F, sua chegada.
+- Somente D e F possuem portas; G e livre.
+- **6** desfaz, **7** mostra Ajuda, **9** recomeca e **0** volta.
 
-### Fase 3: mapa, portas e pistas
+Legenda abaixo do mapa: `<@>` e voce, `[X]` e porta trancada, `[?]`
+lembra uma chave/pista, `#` mostra energia e `+` liga curvas do desenho.
+O mapa tem dez ligacoes: A-B, A-C, B-D, C-D, C-E, D-F, E-F, E-G, G-H e H-F.
 
-**Comece assim:** `<@>` marca onde você está. Digite a letra de um vizinho
-livre (por exemplo **C**) ou seu número (**3** para C). Procure a pista em
-E antes da porta em D; D dá a pista de F. **DESFAZER** volta um movimento.
-O quadro explica portas trancadas, pistas, energia e trilha a cada passo.
+**Exemplo de trilha:** A -> C -> E -> C -> D -> F. Voltar a C agora faz
+sentido: voce tem uma chave nova. E um caminho de cinco movimentos.
 
-Mapa grande não dirigido: 8 vértices, 10 arestas, início A, energia 8.
-Cada aresta custa 1. Comandos: **letra do vizinho**, DESFAZER, R, AJUDA, 0.
-Tela mostra local, vizinhos com [TRANCADA: falta X], pistas, energia e caminho.
-`[X]` marca porta trancada somente em D/F; G não tem porta. `[?]` identifica pistas em E/D na legenda.
-Energia começa em `[########] 8/8`, perdendo um `#` por movimento.
+### Fase 4: fichas e colecao de figurinhas
+
+Veja as duas fichas lado a lado. Compare **local, chaves e energia**:
+**1) Sao iguais** ou **2) Sao diferentes**. A primeira pergunta muda a
+chave; a segunda mostra historias diferentes que chegaram ao mesmo final.
+
+O codigo junta os tres valores. Sem chaves vale 0; SEQUENCIA vale 1;
+AUTENTICACAO vale 2; ambas valem 3. Os locais comecam em A=0, B=1, C=2.
+A tela ensina cada conta: chaves vezes 100, some energia, multiplique por
+100 e some o local. Por isso as primeiras fichas de C dao 502 e 10502.
+
+No laboratorio, pense numa colecao de figurinhas numeradas:
 
 ```text
-[A]--------[B]
- |          |
-[C]--------[D]--------[F]--+
- |                    |   |
-[E]-------------------+   |
- |                        |
-[G]--------[H]------------+
+1) Colocar um numero na arvore - guardar uma figurinha
+2) Procurar um numero - conferir sua colecao
+3) Terminar e ganhar o selo
+4) Ajuda - rever esta explicacao
+9) Reiniciar - limpar a arvore e as perguntas
+0) Voltar - menu principal
 ```
 
-Arestas: A-B, A-C, B-D, C-D, C-E, D-F, E-F, E-G, G-H, H-F.
+Escolha 1 e digite **10**. Repita com **20** e **30**. A Arvore AVL fica
+torta para a direita e faz uma **rotacao simples a esquerda**. A raiz vira
+20, com 10 de um lado e 30 do outro. A explicacao aparece quando o giro
+real acontece. Repetir um numero nao cria outra figurinha.
 
-| Local | Nome | Exige ao entrar | Dá |
-|---|---|---|---|
-| A | Central de Auditoria, início | — | — |
-| B | Arquivo Norte | — | — |
-| C | Arquivo Sul | — | — |
-| D | Unidade Leste | SEQUENCIA | AUTENTICACAO |
-| E | Unidade Oeste | — | SEQUENCIA |
-| F | Centro de Validacao, destino | AUTENTICACAO | — |
-| G | Arquivo Oeste | — | — |
-| H | Torre de Sincronizacao | — | — |
+O desenho e de lado: a raiz e o numero mais a esquerda, maiores ficam
+acima e menores abaixo. Altura conta niveis. Equilibrio e altura esquerda
+menos altura direita. Depois das duas perguntas certas, 3 termina e ganha
+o selo; as insercoes sao uma experiencia, nao uma regra extra.
 
-Regra única movimento_valido: estado/destino válidos → vizinhança → porta
-liberada → energia positiva. aplicar_movimento gasta uma energia e reúne
-pistas por OR. **Manual e solver chamam a mesma implementação.**
+### Fase 5: confira sua investigacao
 
-O caminho curto A-B-D-F ignora a porta de D (falta SEQUENCIA).
-A-C-E-F tem três arestas, mas F exige AUTENTICACAO. Precisa visitar E e
-depois D, voltando a C em condições diferentes. Não há sequência-resposta
-comparada pelo código: somente regras.
+Escolha **1** para usar a ultima trilha concluida da fase 3. **2** permite
+escrever outra, incluindo inicio e chegada, como `A C E C D F`.
+**3** escolhe se o relatorio coloca primeiro o menor tempo ou menos fichas
+examinadas. **6** mostra Ajuda, **9** limpa a trilha em analise e **0** volta.
 
-Desfazer usa pilha de estados anteriores, restaurando local/pistas/energia.
-A AVL guarda memória dos estados já vistos nesta tentativa, inclusive
-desfeitos; refazer pode emitir aviso, mas não bloqueia o manual.
-R limpa caminho/pilha/AVL, mantendo selos. Energia 0 sem vitória recomenda
-desfazer/reiniciar. Selo 3 ao chegar em F com AUTENTICACAO.
-A última trilha **concluída** fica disponível para fase 5.
+A conferencia usa as mesmas portas e energia. Depois compara as buscas
+e salva `resultados/relatorio_2042.txt` (o numero e sua semente).
+Voce precisa dos quatro selos anteriores para ganhar o quinto, mesmo no
+modo avaliador. A pasta resultados/ deve existir e permitir escrita.
 
-Mapa pequeno: A..F, 7 arestas, mesmas pistas/portas de D/E/F, energia 6.
-Procedural: cadeia garante conectividade; arestas extras são sorteadas sem
-laços/repetição; uma pista dupla interna e porta no destino. Energia N-1
-garante solução pela cadeia. Rótulos V00..V99. Relatórios usam 20/30 e
-40/60 vértices/arestas.
+### Solver das cinco fases: o ajudante do menu 2
 
-### Fase 4: estados e laboratório AVL
+Solver e o computador resolvendo e explicando o que fez. Escolha 1 a 5
+para ver uma fase ou **6** para ver todas. Ele segue as mesmas regras
+do jogador. **Nao entrega selos nem muda sua trilha manual.**
+ENTER continua entre demonstracoes; fim da entrada encerra.
 
-**Comece assim:** leia os dois estados e compare lugar, pistas e energia.
-Responda **D** para diferentes ou **I** para iguais. Depois experimente
-**I 10**, **I 20**, **I 30** e veja a rotação. Digite **FIM** para concluir.
+- **Fase 1:** Bubble Sort, Merge Sort e Quick Sort arrumam copias do mesmo
+  lote, com ordem completa. Mostra antes, depois e conferencia.
+- **Fase 2:** a **Busca em Largura (BFS)** experimenta jogadas permitidas.
+  Olha todas as opcoes de um movimento, depois de dois, e assim por diante.
+  Por isso acha a menor sequencia. A fila organiza a vez; uma **Arvore AVL**
+  lembra configuracoes vistas. O computador repete as jogadas e explica
+  cada uma. Nao ha receita fixa: pode haver mais de uma solucao minima.
+- **Fase 3:** a **Busca em Largura (BFS)** olha por distancia e encontra
+  a menor trilha quando cada passo custa 1. A **Busca em Profundidade (DFS)**
+  segue um ramo ate o fim, volta e tenta outro. Pode usar pilha ou chamadas
+  da propria funcao, a versao recursiva. Nem sempre acha a menor trilha.
+- **Fase 4:** compara as fichas, ensina o codigo e desenha a **Arvore AVL**
+  com as fichas reais da busca. Mostra giros, procura uma ficha existente
+  e outra que nao existe.
+- **Fase 5:** resolve as tres primeiras em resumo e confere os resultados.
+  Compara quatro mapas: pequeno, grande e dois gerados pela semente.
+  Merge Sort coloca os resultados em ordem. O cofre aberto e ilustrativo:
+  nao substitui os selos que voce ganha jogando.
 
-1. C sem pista vs C com SEQUENCIA, ambos energia 5: responda **D**,
-   diferentes; a pista altera os movimentos possíveis.
-2. Mesmos posição/pistas/energia, vindos de caminhos diferentes:
-   responda **I**, iguais; não expandir novamente.
-   O exemplo usa energias iniciais 8/10 para as duas trilhas realmente
-   terminarem com energia 5.
-3. Laboratório: **I chave** insere, **B chave** busca, **FIM** recebe selo 4.
-   Experimente I 10, I 20, I 30, B 20, B 99 (um comando por linha).
+Na demonstracao individual do mapa, escolha cenario e estrategia.
+Para a previa, **0** pula ou **15** mostra os primeiros eventos; outros
+limites entre 1 e 100 continuam aceitos, mas a previa para em quinze.
+Para a arvore de exploracao, **-1** pula e **0 a 99** limitam os niveis.
+A previa rele a busca real ja terminada, nao simula novas regras.
+No mapa grande, a Busca em Largura (BFS) acha cinco movimentos; as duas
+Buscas em Profundidade (DFS) acham sete nesta entrada.
 
-A árvore mostra chave(h,fb), altura, fatores e contadores EE/DD/ED/DE;
-log informa rotações. Duplicata preserva dado. As duas respostas corretas
-habilitam FIM; não é obrigatório usar a sequência sugerida.
-R reinicia perguntas/árvore sem remover selos.
+**Leia os numeros assim:** fichas examinadas sao situacoes conferidas;
+criadas inclui repetidas; ignoradas sao as que a Arvore AVL ja conhecia.
+Maior grupo esperando mede fila, pilha ou chamadas simultaneas.
+Rotacoes sao giros de equilibrio. Tempo aparece em milissegundos.
 
-### Fase 5: auditoria integrada
-
-**Comece assim:** com quatro selos, digite **ANTERIOR** para usar a trilha
-que acabou de concluir na fase 3; ou digite **A C E C D F**. Se uma porta
-impedir a passagem, a mensagem aponta o passo. A auditoria compara buscas,
-salva relatório e dá o quinto selo: **Cofre de Verificacao aberto!**
-
-Resume conquistas anteriores. Digite trilha completa com letras separadas
-ou **ANTERIOR** (última fase 3 concluída). **ORDEM 1** escolhe tempo,
-**ORDEM 2** estados expandidos; R reinicia auditoria local.
-
-validar_caminho confere origem, cada movimento e objetivo; erro informa
-**índice base zero** do primeiro passo inválido. Exemplo A B D: passo 2.
-Rótulo desconhecido é recusado antes. Não precisa ser trilha mínima.
-
-BFS e as duas DFS encontram e validam caminhos. Comparativo cobre quatro
-cenários e o vetor de resultados é realmente ordenado por **Merge Sort
-próprio**. Consistência exige trilha válida + quatro selos anteriores.
-Grava **resultados/relatorio_<semente>.txt**, com benchmark, comparativo,
-consistência e IAG/aviso, antes de conceder selo 5. Erro de IO informa e
-permite tentar novamente. Mesma seed sobrescreve relatório anterior.
-
-### Solver das 5 fases (menu 2)
-
-O Solver agora demonstra **as cinco fases**. Abra o menu 2 e escolha:
-**1** ordenar registros, **2** resolver a triagem, **3** investigar o mapa,
-**4** estudar estados/AVL, **5** auditar automaticamente ou **6** executar
-todas em sequência. **0** volta. Não precisa do modo avaliador.
-
-Nenhuma opção concede selo, altera a trilha manual ou grava progresso.
-A opção 6 pausa entre fases; ENTER continua e EOF encerra limpo. A Fase 3
-individual mantém escolha de cenário, estratégia, narrativa e árvore.
-Na sequência automática usa o mapa grande e quinze eventos BFS sem perguntas
-extras. O resumo final informa se todas as demonstrações foram aprovadas.
-
-- **F1:** mesma semente e N atuais, lote gerado/embaralhado uma vez. Mostra
-  até oito registros antes/depois de cada sort; Bubble, Merge e Quick recebem
-  cópias independentes, usam critério 4 e passam por ordem + integridade.
-- **F2:** busca real, não uma receita de comandos. BFS usa a fila própria e
-  AVL de configurações já descobertas. Cada transferência custa 1; a primeira
-  solução retirada da fila é mínima. Enumera FILA -> LISTA, FILA -> PILHA,
-  PILHA -> LISTA e FILA -> LIXEIRA, com itens E1..E6. Só cria uma transição
-  se `triagem_pode` permitir, então aplica `triagem_fazer` em cópia profunda.
-  Consultas e DESFAZER ficam fora da busca. O replay mostra, por exemplo,
-  `Passo 1: FILA -> PILHA (E1)`, revalida cada ação e explica a permissão.
-  Pode haver soluções mínimas diferentes: E5 pode ir da FILA para a PILHA
-  ou para a LIXEIRA no fim, desde que a LISTA seja completada.
-- **F3:** BFS, DFS iterativa e recursiva compartilham as regras manuais. No
-  mapa corrigido, **somente D/F possuem portas**, com pistas em E/D. G é livre.
-  Logo abaixo do desenho: <@> local, [X] porta, [?] pista, # energia, + curva.
-- **F4:** calcula C sem pista = 502 e C com SEQUENCIA = 10502, insere os
-  estados descobertos pela BFS em AVL, desenha altura/fator e informa rotações
-  EE/DD/ED/DE. Busca a chave existente 800 e a inexistente -1.
-- **F5:** executa novamente F1/F2/F3 resumidos e combina os resultados reais.
-  Confere a trilha por `validar_caminho`; compara as três buscas em quatro
-  cenários (pequeno, grande, procedural20/40). O vetor do relatório é ordenado
-  pelo **Merge próprio**, por estados explorados. Caminho, energia, estados e
-  tempo são medidos. O cofre aberto é **ilustrativo**, não são selos manuais.
-  O relatório é impresso; exportar arquivo continua disponível no menu 4.
+No menu principal, **4) Resultados** permite comparar ou salvar.
+Escolha quantas vezes repetir (1 a 20) para medir a media. A fase 5 usa
+tres repeticoes. O registro de inteligencia artificial fica no menu 5:
+e um modelo que o aluno precisa revisar e preencher com honestidade.
 
 #### Chave canônica e prova do mínimo da triagem
 
@@ -417,175 +359,24 @@ Há testes de vazio, NULL, cópia independente e equivalência de histórias.
 | Seção 9.1: integração sem resposta fixa | `jogo.c:solver_f5`; `triagem_resolver`; `busca_executar` |
 | Seção 9.1: caminho/custo/energia/estados/tempo, BFS x DFS em 2+ cenários | `solver_mapa_resumo`, `relatorio_comparativo` (4 cenários) |
 | Seção 9.2: recursão e árvore de exploração | `busca.c` DFS recursiva comentada; `busca_imprimir_arvore`; solver F3 |
-| Seção 9.3: ordenação na auditoria, três sorts disponíveis | `relatorio_comparativo` chama Merge próprio; `solver_f1` executa B/M/Q |
+| Seção 9.3: ordenação na auditoria, três sorts disponíveis | `relatorio_comparativo` chama Merge próprio; `solver_f1` executa Bubble Sort, Merge Sort e Quick Sort |
 | Checklist 19: solver explora estados reais | BFS da triagem com fila/AVL; BFS/DFS do mapa, nenhuma solução embutida |
 | Checklist 19: registros/vetor e semente reproduzível | `registro.c:lote_gerar/lote_embaralhar`, `aleatorio.c` |
 | Checklist 19: AVL, estados completos e árvore | `triagem_chave`, `estado.c:chave_estado`, `solver_f4` desenha AVL |
 | Checklist 19: testes, limites e integração | `teste_triagem.c:testar_solver`, `teste_jogo.c`, `teste_integracao.c` |
 | Checklist 19: narrativa fictícia, manual e documentação de IAG | cinco fases manuais, README e `dados/iag_log.csv` (modelo para revisão humana) |
 
-### Solver F3 e relatórios
+### Capturas reais
 
+Veja [docs/capturas_interface.txt](docs/capturas_interface.txt).
+Os trechos foram extraidos da demo real: abertura e Bubble Sort da fase 1,
+menu de destinos da fase 3, fichas lado a lado e arvore depois de 10, 20 e 30,
+com a frase do giro. Tambem ha fase 2 e demonstracoes do Solver.
 
-**O que é o Solver?** É o computador procurando sozinho um caminho válido.
-Usa as mesmas regras do jogador: no mapa grande começa com energia **8**,
-gasta **1 por movimento**, pega SEQUÊNCIA em **E** para entrar em **D** e
-pega AUTENTICAÇÃO em **D** para entrar em **F**. **Não dá selo.**
-Um **estado** reúne local, pistas e energia. A AVL guarda estados já vistos
-para evitar trabalho repetido: voltar a C com outra pista é outro estado.
-
-1. Escolha **2) Solver**, depois **3) Fase 3**, e leia **O QUE E O SOLVER**.
-   Pressione ENTER. As outras fases têm demonstrações próprias no submenu.
-2. Para reproduzir o jogo, escolha **2) Grande**. O mapa pequeno começa
-   com energia 6; os procedurais têm locais, destino e energia próprios.
-3. Escolha a estratégia que quer ver em detalhes: **1) BFS** olha primeiro
-   tudo a um passo, depois a dois; como todo passo custa 1, encontra o menor
-   caminho válido. **2) DFS** segue um ramo até o fim e volta se precisar.
-   **3) DFS recursiva** faz a mesma ideia usando chamadas e retornos de função.
-4. Digite **15** para ver os primeiros eventos em linguagem simples ou
-   **0** para pular essa prévia. Valores 1..100 continuam aceitos, mas o texto
-   natural fica limitado a 15 eventos. **Não é o total de passos do caminho.**
-5. Em árvore, **-1** não imprime; **0..99** limita a profundidade mostrada.
-6. Veja o caminho com setas, onde coletou cada pista, a legenda e a tabela
-   das **três estratégias no mesmo mapa**. Pressione ENTER para voltar.
-
-O passo a passo é uma **releitura da árvore real após a busca**, não uma
-animação em tempo real. Segue a ordem de expansão, reunindo as tentativas
-por pai (na DFS, ramos podem ter sido percorridos antes dos irmãos).
-Filhos repetidos são identificados pela marca real de poda da AVL;
-bloqueios consultam `movimento_valido`, a mesma função do jogador e solver.
-Depois de 15 eventos, o resumo informa os totais da busca completa.
-
-**Como ler a legenda:** expandidos são estados examinados; gerados incluem
-início e repetidos; podados são os repetidos dispensados pela AVL. Fronteira
-máxima é a maior fila/pilha (ou chamadas simultâneas na recursiva). Altura e
-rotações mostram como a árvore AVL se manteve equilibrada. Os tempos medem
-a busca com `clock()`, sem a impressão posterior da narrativa.
-
-No mapa grande, BFS encontra **A -> C -> E -> C -> D -> F**, com cinco
-movimentos: coleta SEQUÊNCIA no segundo e AUTENTICAÇÃO no quarto. As duas
-DFS encontram aqui um caminho válido de sete movimentos; não garantem o
-menor caminho. A conclusão exibida usa os resultados reais do mapa escolhido.
-Capturas reais do submenu, BFS da triagem, AVL e relatório final:
-[docs/capturas_interface.txt](docs/capturas_interface.txt).
-
-A API técnica `busca_executar_passos` continua disponível para estudar a
-fila/pilha/chamadas reais, sem alterações nos algoritmos ou seus testes.
-
-Menu 4: 1 benchmark de ordenação, 2 comparativo, 3 salvar completo.
-Escolha R=1..20 e critério tempo/estados. Fase 5 usa R=3.
-Salvar sem trilha anterior indica inconsistente, não inventa resultado.
-Tempo da API técnica com rastro inclui E/S; não compare com busca sem rastro.
-Menu 5 exibe registro IAG, com aviso se ausente.
-
-### Solução de teste (spoiler)
-
-**O código das regras/jogo/solver não contém a solução.** Apenas
-alvos/restrições são dados. Estas sequências ficam na documentação,
-nos testes e no roteiro de demonstração:
-
-1. M 4.
-2. `2; 1; 4; 1; 3; 4; 1`: FILA -> PILHA (E1); FILA -> LISTA (E2);
-   FILA -> LIXEIRA (E3); FILA -> LISTA (E4); PILHA -> LISTA (E1);
-   FILA -> LIXEIRA (E5); FILA -> LISTA (E6).
-3. C, E, C, D, F. Trilha completa **A C E C D F**: 5 movimentos, sobra 3.
-4. D, I; experimente AVL; FIM.
-5. ANTERIOR ou A C E C D F. Final **Selos: [1][2][3][4][5] 5/5**.
-
-dados/demo_completa.txt contém o roteiro completo com os menus e mostra
-IAG antes de sair. Execute make demo para reproduzir.
-
-### Capturas reais da nova interface
-
-Transcrições reais da abertura, do cofre, da triagem após duas jogadas e do
-mapa estão em [docs/capturas_interface.txt](docs/capturas_interface.txt).
-A arte mostra relações reais, não estruturas substitutas: a esteira é a fila,
-a caixa vertical é a pilha (topo em cima), a corrente é a lista dupla de
-custódia e a lixeira é o arquivo morto. Os espaços `[ ? ]` ainda precisam
-ser preenchidos na ordem do alvo. O mapa desenha exatamente as dez arestas.
-
-**Abertura real (trecho):**
-
-```text
-+======================================================================+
-| U   U RRRR  N   N  AAA     L     OOO   GGG  III  CCC   AAA           |
-| U   U R   R NN  N A   A    L    O   O G      I  C     A   A          |
-| U   U RRRR  N N N AAAAA    L    O   O G  GG  I  C     AAAAA          |
-| U   U R  R  N  NN A   A    L    O   O G   G  I  C     A   A          |
-|  UUU  R   R N   N A   A    LLLL  OOO   GGG  III  CCC  A   A          |
-+======================================================================+
-```
-
-**Cofre real, após o selo 1:**
-
-```text
-+======================================================================+
-|                         COFRE DE VERIFICACAO                         |
-+======================================================================+
-|       .---------------------------------------------.                |
-|       | VERIDIA | CADA SELO ABRE UM CADEADO         |                |
-|       |   .-/    .-.    .-.    .-.    .-.           |                |
-|       |  [/] 1  [X] 2  [X] 3  [X] 4  [X] 5          |                |
-|       |                  .-------.                  |                |
-|       |                  |  (+)  |                  |                |
-|       '---------------------------------------------'                |
-| [X] cadeado fechado   [/] cadeado aberto por um selo                 |
-+======================================================================+
-```
-
-**Triagem real, após `2` (FILA -> PILHA) e `1` (FILA -> LISTA):**
-
-```text
-+======================================================================+
-|                           MESA DE TRIAGEM                            |
-+======================================================================+
-| [FILA] --1--> [LISTA] <--3-- [PILHA]                                 |
-|    |--2------------------> [PILHA]                                   |
-|    |--4--> [LIXEIRA]         5 = DESFAZER                            |
-| FILA / ENTRADA >> [E3][E4][E5][E6] >> (so sai pela frente)           |
-| PILHA TEMPORARIA (topo em cima; limite 3)                            |
-|        +------+                                                      |
-|        |  E1  | <- TOPO                                              |
-|        +------+                                                      |
-| LISTA:    [E2]->[ ? ]->[ ? ]->[ ? ]                                  |
-| ALVO:     [E2]->[E4]->[E1]->[E6]                                     |
-| LIXEIRA:                +--------------------------+                 |
-| LIXEIRA:                                                             |
-|                         +--------------------------+                 |
-| ACOES   para desfazer : 2                                            |
-| PROXIMA EVIDENCIA QUE FALTA: E4                                      |
-| NA FRENTE DA FILA:          E3                                       |
-| TOPO DA PILHA:              E1                                       |
-| [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
-| IMPASSE               : nao                                          |
-+======================================================================+
-+======================================================================+
-|                  ESCOLHA UM MOVIMENTO - SO O NUMERO                  |
-+======================================================================+
-| 1) FILA  -> LISTA   (move E3)                                        |
-| 2) FILA  -> PILHA   (move E3)                                        |
-| 3) PILHA -> LISTA   (move E1)                                        |
-| 4) FILA  -> LIXEIRA (move E3)                                        |
-| 5) DESFAZER ultima jogada                                            |
-| 6) AJUDA / R reinicia / 0 volta                                      |
-| >                                                                    |
-```
-
-**Recusa real ao tentar FILA -> LISTA com E3 na frente:**
-
-```text
-+======================================================================+
-|                          RESULTADO DA ACAO                           |
-+======================================================================+
-| [RECUSADO] E3 nao pode ir para a LISTA agora: a proxima que falta e  |
-| E4.                                                                  |
-+======================================================================+
-| [DICA] Opcao 4: FILA -> LIXEIRA (E3 nao pertence ao alvo).           |
-```
-
-Verificação da execução completa: **2.557 linhas ASCII**, largura máxima
-**72 colunas**, cinco selos e cofre aberto. `teste_jogo` também verifica
-ASCII imprimível e limite de 78 colunas no roteiro integrado.
+A demo termina com cinco selos e executa o Solver 6. Foram **3145
+linhas de tela/espacamento**, ASCII, largura maxima **72 colunas**.
+O teste abre o roteiro real da demo e falha se houver rotulos internos
+crus, caracteres fora de ASCII ou linhas com mais de 78 colunas.
 
 ## 4. Arquitetura
 
@@ -760,13 +551,13 @@ tmpfile, fread e streams simulados são C padrão, sem dependência de terminal.
 | integracao | mesma API manual/solver, A C E C D F, portas/pistas/energia, desfazer, reinício, rastro real, EOF em todos os níveis |
 | dados/demo_completa.txt | cinco fases por menus, relatório salvo, final 5/5 |
 
-Comando final executado na ordem solicitada:
+Comando solicitado e iniciado nesta rodada:
 
 ```sh
 make clean && make test && make sanitize && make demo
 ```
 
-**make test**, saída real depois das melhorias didáticas:
+**Testes normais**, resultados finais reais depois dos ajustes de texto:
 
 ```text
 Resultado aleatorio: 7 OK, 0 FALHA
@@ -781,7 +572,7 @@ Resultado estado: 15 OK, 0 FALHA
 Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
-Resultado jogo: 81 OK, 0 FALHA
+Resultado jogo: 112 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
 ```
 
@@ -800,15 +591,17 @@ Resultado estado: 15 OK, 0 FALHA
 Resultado avl: 23 OK, 0 FALHA
 Resultado busca: 44 OK, 0 FALHA
 Resultado relatorio: 20 OK, 0 FALHA
-Resultado jogo: 81 OK, 0 FALHA
+Resultado jogo: 112 OK, 0 FALHA
 Resultado integracao: 34 OK, 0 FALHA
 ```
 
 **Zero warnings GCC e zero diagnósticos ASan/UBSan.** Sanitizadores usam
 -fsanitize=address,undefined -fno-omit-frame-pointer, link -no-pie no Linux.
-A cadeia completa foi executada após o último ajuste didático no código
-do Solver e da auditoria; em seguida houve apenas capturas textuais reais,
-documentação e empacotamento.
+A primeira cadeia parou em expectativas antigas do texto de rotacao.
+Foram corrigidas as expectativas e capturas dos testes (incluindo quebras
+de linha e a legenda nao numerica). Os testes pendentes/falhos foram
+retomados, depois make sanitize e make demo concluiram. Testes ja aprovados
+com os mesmos arquivos nao foram repetidos sem necessidade.
 
 Última tela real de `make demo`:
 
@@ -826,78 +619,36 @@ documentação e empacotamento.
 A demo passa pela abertura, joga as cinco fases e termina com cinco selos.
 Nenhum progresso é persistido entre execuções.
 
-## 7. Métricas reais
+## 7. Metricas reais
 
-Ambiente: Ubuntu **22.04.5 LTS x86_64**, kernel **6.8.0-1060-aws**,
-VM KVM, **8 CPUs Intel Xeon family 6/model 94**, gcc **11.4.0**.
-Flags normais: -Wall -Wextra -std=c99 -pedantic -g, **sem -O**.
-Seed **2042**, **R=3** para sorts e buscas, sem rastro.
-Saída abaixo copiada do relatório que make demo realmente produziu.
+Trecho do relatorio salvo pela demo desta rodada. Semente 2042, tres
+repeticoes. Os numeros abaixo vieram do programa, nao sao exemplos inventados.
+Tempo varia com a maquina; comparacoes e movimentos se repetem com a entrada.
 
 ```text
-ORDENACAO seed=2042 R=3 (-Wall -Wextra -std=c99 -pedantic, sem -O)
-N | Algoritmo | Comparacoes | Movimentos | Tempo_medio_ms
-100 | Bubble | 4950 | 7419 | 0.107667
-100 | Merge | 551 | 1344 | 0.018333
-100 | Quick | 777 | 1498 | 0.019667
-1000 | Bubble | 499500 | 763014 | 10.710333
-1000 | Merge | 8703 | 19952 | 0.274000
-1000 | Quick | 11189 | 19384 | 0.274000
-5000 | Bubble | 12497500 | 18828810 | 259.329667
-5000 | Merge | 55238 | 123616 | 1.721000
-5000 | Quick | 80563 | 143477 | 1.831000
-BUSCAS seed=2042 R=3; tabela ORDENADA por estados expandidos (MERGE-SORT proprio)
-Cenario | Algoritmo | Exp | Ger | Pod | Max | Alt | EE/DD/ED/DE | Passos | Energia | ms
-Pequeno | BFS | 19 | 36 | 11 | 8 | 6 | 3/0/3/6 | 5 | 5 | 0.013333
-  Caminho: A-C-E-C-D-F
-Grande | BFS | 22 | 43 | 14 | 9 | 6 | 5/3/3/4 | 5 | 5 | 0.011000
-  Caminho: A-C-E-C-D-F
-Pequeno | DFS iterativa | 25 | 36 | 11 | 4 | 5 | 4/4/3/2 | 5 | 5 | 0.009667
-  Caminho: A-C-E-C-D-F
-Pequeno | DFS recursiva | 25 | 35 | 10 | 7 | 5 | 5/4/0/3 | 5 | 5 | 0.009667
-  Caminho: A-C-E-C-D-F
-Grande | DFS iterativa | 29 | 43 | 12 | 5 | 6 | 6/6/5/4 | 7 | 7 | 0.011333
-  Caminho: A-B-A-C-E-C-D-F
-Grande | DFS recursiva | 29 | 40 | 11 | 9 | 6 | 6/3/1/4 | 7 | 7 | 0.010000
-  Caminho: A-B-A-C-E-C-D-F
-Procedural20 | BFS | 33 | 111 | 44 | 35 | 7 | 11/14/13/6 | 3 | 3 | 0.032667
-  Caminho: V00-V02-V01-V19
-Procedural20 | DFS iterativa | 40 | 98 | 6 | 59 | 7 | 26/6/27/8 | 19 | 19 | 0.029667
-  Caminho: V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V02-V01-V19
-Procedural20 | DFS recursiva | 40 | 46 | 6 | 20 | 6 | 15/3/4/3 | 19 | 19 | 0.016000
-  Caminho: V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V02-V01-V19
-Procedural40 | BFS | 67 | 255 | 129 | 60 | 8 | 17/25/27/7 | 4 | 4 | 0.061000
-  Caminho: V00-V01-V02-V01-V39
-Procedural40 | DFS iterativa | 102 | 293 | 46 | 156 | 9 | 73/28/85/9 | 38 | 38 | 0.090667
-  Caminho: V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V02-V01-V39
-Procedural40 | DFS recursiva | 102 | 148 | 46 | 40 | 8 | 42/14/11/5 | 38 | 38 | 0.047333
-  Caminho: V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V00-V01-V02-V01-V39
++======================================================================+
+| ORDENACAO                                                            |
+| Semente do embaralhamento: 2042; repeticoes: 3.                      |
+| Tempo medio em milissegundos; -1 significa tempo indisponivel.       |
++======================================================================+
+| Fichas | Metodo | Comparacoes | Trocas/movimentos | Tempo medio      |
++======================================================================+
+|    100 | Bubble Sort |        4950 |             7419 | 0.077333     |
+|    100 | Merge Sort  |         551 |             1344 | 0.014333     |
+|    100 | Quick Sort  |         777 |             1498 | 0.014000     |
+|   1000 | Bubble Sort |      499500 |           763014 | 9.170000     |
+|   1000 | Merge Sort  |        8703 |            19952 | 0.231000     |
+|   1000 | Quick Sort  |       11189 |            19384 | 0.194000     |
+|   5000 | Bubble Sort |    12497500 |         18828810 | 195.357000   |
+|   5000 | Merge Sort  |       55238 |           123616 | 1.395000     |
+|   5000 | Quick Sort  |       80563 |           143477 | 1.280333     |
 ```
 
-Exp=expandidos incluindo objetivo; Ger=gerados incluindo raiz/repetidos;
-Pod=repetidos na descoberta; Max=máximo de fila/pilha/chamadas recursivas
-(inclui raiz); Alt=altura final AVL; Passos=arestas; Energia=gasto.
-Descobertos na fronteira contam na AVL, não como expandidos.
-Buscas incluem alocações internas; impressão e destruição das execuções
-anteriores ficam fora da média. Sem solução: comprimento -1.
-
-Todas as repetições usam cópias do mesmo lote embaralhado por tamanho.
-Contadores devem coincidir a cada repetição; ordenação e integridade são
-conferidas após cada sort, fora do tempo. Não se misturam tempos normais
-e sanitizados. clock() mede CPU; não promete velocidade em outro ambiente.
-
-Bubble 1000→5000 cresce ~25 vezes em comparações, coerente com n².
-Merge/Quick crescem muito menos nesta entrada, sem eliminar pior caso
-quadrático do Quick com pivô final. BFS grande acha 5 movimentos, DFS 7;
-procedurais ampliam a diferença. Isso não prova que BFS sempre gaste menos
-tempo/memória. DFS procedural alterna locais com energias diferentes:
-são estados diferentes e caminhos legais.
-
-R=3 ainda é pouco para os tempos submilissegundo das buscas: há ruído e
-resolução limitada. Aumente R no menu 4, faça várias rodadas e anote
-flags/ambiente. Ordenar por estados é reprodutível, por tempo depende da
-medição. O cabeçalho descreve o build padrão; se mudar flags, registre.
-N=10000 era opcional e não foi implementado (ID suporta até 9999).
+Bubble Sort faz muito mais comparacoes com 5000 fichas. Merge Sort e
+Quick Sort trabalham menos nesta entrada. Isso nao elimina o pior caso
+quadratico do Quick Sort. No mapa grande, Busca em Largura (BFS) encontra
+cinco movimentos; Busca em Profundidade (DFS) encontra sete. Velocidade e
+comprimento sao medidas diferentes: olhe as duas antes de concluir.
 
 ## 8. Checklist da seção 19 do enunciado
 
@@ -909,7 +660,7 @@ N=10000 era opcional e não foi implementado (ID suporta até 9999).
 | Solver explora estados reais | busca_executar, menu 2 |
 | Registros em struct/vetor | Registro/Lote, registro.h/.c |
 | Seed reproduzível | aleatorio.c, lote_embaralhar, testes |
-| Bubble/Merge/Quick implementados/testados | ordenacao.c, teste_ordenacao |
+| Bubble Sort/Merge Sort/Quick Sort implementados/testados | ordenacao.c, teste_ordenacao |
 | Pilha/fila/lista próprias e utilizadas | módulos, triagem, busca, partida |
 | Recursão implementada/explicada | seção 5, Merge/Quick/DFS/AVL |
 | Grafo modelado/documentado | grafo.h/.c, seção 3 |
@@ -967,7 +718,7 @@ ou desfazer deste jogo. Estas vêm do enunciado/design e estão explicadas aqui.
 
 projeto_urna_entrega.zip inclui fontes/headers, testes, dados, Makefile,
 UrnaLogica.dev, build.bat, README, capturas em docs/, configurações Git/CI/
-devcontainer e resultados/ vazia. Na etapa B, o pacote foi regenerado após os checks,
+devcontainer e resultados/ vazia. Nesta rodada didatica, o pacote foi regenerado apos os checks,
 sem binários, logs ou histórico Git.
 **Sem binários, build/, build_san/ e verificacao_*.txt**.
 Relatórios são recriados ao jogar a demo ou pelo menu 4. Saídas e métricas

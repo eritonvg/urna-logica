@@ -258,72 +258,42 @@ static void feedback(Jogo *j, int ok, const char *texto)
    As dicas explicam as operacoes, nao executam jogadas pelo usuario. */
 static void abertura(Jogo *j, int fase)
 {
-    static const char *titulos[] = {
-        "FASE 1 - O ARQUIVO EMBARALHADO","FASE 2 - A CENTRAL DE TRIAGEM",
-        "FASE 3 - O MAPA DAS CONEXOES","FASE 4 - O COFRE DOS ESTADOS",
-        "FASE 5 - A AUDITORIA FINAL"
+    const char *titulos[] = {"FASE 1 - ARRUME AS FICHAS","FASE 2 - ORGANIZE AS EVIDENCIAS",
+        "FASE 3 - LABIRINTO COM CHAVES","FASE 4 - COLECAO DE FIGURINHAS",
+        "FASE 5 - CONFIRA SUA INVESTIGACAO"};
+    const char *historias[] = {
+        "As fichas de Veridia ficaram misturadas.\nVoce vai arrumar uma copia e conferir se nenhuma sumiu.",
+        "As evidencias chegaram fora de ordem.\nVoce vai mover cada uma para o lugar certo.",
+        "Voce entrou num labirinto de arquivos.\nEncontre chaves para abrir as portas e chegar ao final.",
+        "Como saber se voce ja viu uma situacao?\nVamos guardar fichas, como figurinhas num album organizado.",
+        "Agora voce e o detetive que confere tudo.\nMostre que sua trilha respeita as portas e a energia."
     };
-    static const char *historias[] = {
-        "Os registros de Veridia perderam a ordem.\nVamos organizar uma copia, sem perder os originais.",
-        "As evidencias chegaram fora da ordem de verificacao.\nEscolha de onde tirar e para onde mover cada uma.",
-        "Uma trilha liga os arquivos da cidade.\nAlgumas portas so abrem depois de encontrar uma pista.",
-        "O cofre precisa reconhecer uma situacao ja examinada.\nO lugar sozinho nao conta toda a historia.",
-        "Chegou a hora de reunir suas descobertas.\nConfira a trilha antes de abrir o Cofre de Verificacao."
+    const char *aprender[] = {
+        "Ordenar e arrumar fichas, como colocar cartas em ordem.\nBubble Sort compara vizinhos. Merge Sort divide e junta.\nQuick Sort escolhe um pivo para separar os grupos.\n[3][1][2] -> [1][2][3]  (id e o codigo de cada ficha)",
+        "FILA: como a fila do lanche, sai quem chegou primeiro.\nPILHA: como pratos, so pegamos o que esta em cima.\nLISTA: um colar de contas na ordem certa.\n[FILA] -> [PILHA] -> [LISTA]   [FILA] -> [LIXEIRA]",
+        "Um estado e sua ficha: lugar + chaves + energia.\nVoltar ao mesmo lugar com outra chave muda a situacao.\n[A] -> [E: chave] -> [D: outra chave] -> [F: chegada]",
+        "A Arvore AVL guarda numeros sem ficar muito torta.\nMenores ficam a esquerda; maiores ficam a direita.\nO numero da ficha junta local, pistas e energia.\n       [20]\n      /    \\\n    [10]  [30]",
+        "Conferir e checar a licao antes de entregar.\nO relatorio mostra o caminho e o trabalho de cada busca.\n[4 selos] + [trilha valida] -> [cofre aberto]"
     };
-    static const char *objetivos[] = {
-        "Ordenar por zona, secao, horario e id para ganhar o selo 1.",
-        "Montar a LISTA na ordem E2 -> E4 -> E1 -> E6.",
-        "Chegar a F com AUTENTICACAO, sem gastar toda a energia antes.",
-        "Acertar duas comparacoes de estados e conhecer a arvore AVL.",
-        "Validar uma trilha e reunir os quatro selos anteriores."
+    const char *objetivos[] = {
+        "Arrume por zona, secao, horario e id: so o criterio 4 vale selo.",
+        "Monte a LISTA na ordem [E2] -> [E4] -> [E1] -> [E6].",
+        "Chegue a F com a chave AUTENTICACAO, respeitando a energia.",
+        "Compare duas fichas, experimente a arvore e termine o laboratorio.",
+        "Confira uma trilha valida e junte os quatro selos anteriores."
     };
-    static const char *passos[] = {
-        "1) Veja os registros na tabela.\n2) Escolha um metodo e o criterio. Para comecar, digite M 4.\n3) Leia a auditoria: se estiver tudo certo, voce ganha um selo.",
-        "1) Veja qual evidencia falta na LISTA e a frente da FILA.\n2) Digite so o numero do movimento. Nao precisa digitar E1.\n3) O item e escolhido sozinho: frente da FILA ou topo da PILHA.",
-        "1) Procure seu local marcado com *. Veja os vizinhos abaixo.\n2) Digite uma letra, por exemplo C (ou 3 para C).\n3) Reuna pistas para abrir portas. Cada movimento custa 1.",
-        "1) Compare local, pistas e energia dos dois estados.\n2) Digite D para diferentes ou I para iguais.\n3) Experimente inserir/buscar chaves. Digite FIM para concluir.",
-        "1) Use ANTERIOR ou digite sua trilha, incluindo A e F.\n2) Confira a validacao e a comparacao com as buscas.\n3) O relatorio sera salvo e o quinto selo abrira o cofre."
-    };
-    static const char *comandos[] = {
-        "1 / B criterio -> Bubble. Exemplo: B 4 ou 1 4.\n2 / M criterio -> Merge. Exemplo: M 4 ou 2 4.\n3 / Q criterio -> Quick. Exemplo: Q 4 ou 3 4.\n4 / COMPARAR criterio -> testar os tres. Ex.: COMPARAR 4.\nCSV caminho -> carregar arquivo. Ex.: CSV dados/registros.csv.\nCriterios: 1 zona; 2 +secao; 3 +horario; 4 +id.",
-        "1 = FILA -> LISTA; 2 = FILA -> PILHA; 3 = PILHA -> LISTA.\n4 = FILA -> LIXEIRA; 5 = DESFAZER; 6 = AJUDA.\nPor texto: MOVER FILA LISTA, MOVER FILA PILHA,\nMOVER PILHA LISTA, MOVER FILA LIXEIRA ou DESFAZER.\nExemplo: digite 2 ou MOVER FILA PILHA, sem informar a evidencia.",
-        "A..H / 1..8 -> ir ao local: 1=A, 2=B, 3=C, ate 8=H.\nDESFAZER -> recupera local, pistas e energia anteriores.\nUma porta [S] exige SEQUENCIA; [A] exige AUTENTICACAO.",
-        "D / 1 -> diferentes; I / 2 -> iguais (nas perguntas).\nNo laboratorio: I chave / 1 chave -> inserir. Ex.: I 10.\nB chave / 2 chave -> buscar. Ex.: B 20.\nFIM / 3 -> concluir depois de acertar as perguntas.",
-        "ANTERIOR / 1 -> usar a ultima trilha concluida da fase 3.\nLetras separadas -> validar a sua trilha completa.\nORDEM 1 -> ordenar comparativo por tempo.\nORDEM 2 -> ordenar por estados explorados."
+    const char *passos[] = {
+        "1. Escolha como arrumar as fichas no menu abaixo.\n2. Escolha o criterio. O criterio 4 confere todos os campos.\n3. Leia o resultado. Se estiver completo, voce ganha o selo.\n1) Bubble Sort - compara vizinhos e troca (lento)\n2) Merge Sort - divide ao meio e junta (rapido)\n3) Quick Sort - escolhe um chefe, o pivo (rapido)\n4) Comparar os tres - veja o trabalho de cada um\n5) Carregar arquivo CSV - ler uma tabela de texto\n6) Ajuda - rever esta explicacao\n9) Reiniciar - misturar de novo\n0) Voltar - menu principal",
+        "1. Olhe qual evidencia falta na LISTA.\n2. Digite so o numero. O item e escolhido automaticamente.\n3. So a frente da FILA e o topo da PILHA podem sair.\n1) FILA -> LISTA - se a frente for a que falta\n2) FILA -> PILHA - guardar para depois (cabem 3)\n3) PILHA -> LISTA - se o topo for a que falta\n4) FILA -> LIXEIRA - so evidencia fora do alvo\n5) Desfazer - voltar uma jogada\n6) Ajuda - rever esta explicacao e a dica atual\n9) Reiniciar - comecar a mesa de novo\n0) Voltar - menu principal\nExemplo: 2 move E1 para a PILHA; 1 move E2 para a LISTA.",
+        "1. Veja o mapa e o menu de lugares que estao ligados a voce.\n2. Digite o numero do destino ou a letra dele.\n3. Pegue SEQUENCIA em E; depois AUTENTICACAO em D.\nCada passo gasta 1 de energia. Voce comeca com 8.\n6) Desfazer - voltar um passo\n7) Ajuda - rever esta explicacao\n9) Reiniciar - voltar ao inicio do mapa\n0) Voltar - menu principal",
+        "1. Compare lugar, chaves e energia das fichas.\n2. Responda: 1) Sao iguais ou 2) Sao diferentes.\n3. No laboratorio, experimente colocar 10, 20 e 30.\n1) Colocar um numero na arvore - guardar uma figurinha\n2) Procurar um numero - conferir se ja esta na colecao\n3) Terminar e ganhar o selo - depois das duas perguntas\n4) Ajuda - rever esta explicacao\n9) Reiniciar - limpar perguntas e arvore\n0) Voltar - menu principal",
+        "1. Escolha sua trilha do mapa ou escreva uma nova.\n2. Leia a conferencia das portas e da energia.\n3. Voce precisa dos quatro selos anteriores para ganhar o quinto.\n1) Usar minha ultima trilha - conferir o caminho da fase 3\n2) Escrever outra trilha - exemplo: A C E C D F\n3) Escolher a ordem do relatorio - tempo ou fichas examinadas\n6) Ajuda - rever esta explicacao\n9) Reiniciar - limpar a trilha em analise\n0) Voltar - menu principal"
     };
     topo(j,titulos[fase-1]);
-    tela_linha(j->saida,historias[fase-1]);
-    if (fase == 1) tela_caixa(j->saida,"CRITERIOS DE ORDENACAO",
-        "1 | zona\n2 | zona -> secao\n3 | zona -> secao -> horario\n"
-        "4 | zona -> secao -> horario -> id\n"
-        "Somente o criterio 4 vale selo. Experimente: M 4.");
-    if (fase == 1) tela_caixa(j->saida,"ANTES -> DEPOIS",
-        "[zona 3][zona 1][zona 2] -> [zona 1][zona 2][zona 3]\n"
-        "Depois compare secao, horario e id dentro de cada grupo.");
-    if (fase == 2) {
-        tela_caixa(j->saida,"ALVO - A CORRENTE QUE VOCE VAI MONTAR",
-            "[E2] -> [E4] -> [E1] -> [E6]\n"
-            "Preencha da esquerda para a direita. E3 e E5 ficam fora.");
-        tela_caixa(j->saida,"REGRAS DA MESA - UMA ACAO POR VEZ",
-            "FILA -> LISTA: so se for a proxima evidencia do alvo.\n"
-            "FILA -> PILHA: precisa de vaga; cabem no maximo 3 itens.\n"
-            "PILHA -> LISTA: so se o topo for a proxima evidencia do alvo.\n"
-            "FILA -> LIXEIRA: somente evidencia que nao pertence ao alvo.\n"
-            "DESFAZER: volta a ultima jogada; precisa haver uma jogada.\n"
-            "6 = AJUDA; R reinicia; 0 volta. So frente da FILA/topo da PILHA.");
-        tela_caixa(j->saida,"EXEMPLO RESOLVIDO - SO O COMECO",
-            "Digite 2: FILA -> PILHA (E1); precisamos de E2 primeiro.\n"
-            "Digite 1: FILA -> LISTA (E2); e a evidencia que falta.\n"
-            "Digite 4: FILA -> LIXEIRA (E3); nao pertence ao alvo.\n"
-            "Agora e com voce: leia a proxima evidencia e a dica da mesa.");
-    }
-    if (fase >= 4) tela_caixa(j->saida,"PAINEL DE INVESTIGACAO",
-        "   [LOCAL] + [PISTAS] + [ENERGIA] -> [ESTADO]\n"
-        "             [ESTADOS] -> [AVL] -> [AUDITORIA]");
-    tela_caixa(j->saida,"SEU OBJETIVO",objetivos[fase-1]);
+    tela_caixa(j->saida,"A HISTORIA",historias[fase-1]);
+    tela_caixa(j->saida,"O QUE VOCE VAI APRENDER",aprender[fase-1]);
+    tela_caixa(j->saida,"O QUE VOCE PRECISA FAZER",objetivos[fase-1]);
     tela_caixa(j->saida,"COMO JOGAR",passos[fase-1]);
-    tela_caixa(j->saida,"COMANDOS E EXEMPLOS",comandos[fase-1]);
-    tela_linha(j->saida,"R -> reiniciar; AJUDA -> uma dica; 0 / VOLTAR -> menu.");
 }
 
 /* Registra conquista em memoria; j recebe o bit da fase. Sem retorno,
@@ -334,6 +304,16 @@ static void selo(Jogo *j, int fase)
     j->selos |= 1U << (fase-1);
     snprintf(msg,sizeof msg,"Selo %d conquistado!",fase);
     feedback(j,1,msg);
+    {
+        const char *aprendeu[] = {
+            "Voce comparou fichas e colocou todas em ordem.\nMetodos diferentes podem chegar a mesma resposta.\nConferir todos os campos evita uma ordem incompleta.",
+            "Voce usou a fila do lanche, a pilha de pratos e o colar.\nCada estrutura tem um jeito certo de tirar os itens.\nA LISTA precisa seguir a ordem do alvo.",
+            "Voce guardou chaves e cuidou da energia no labirinto.\nO mesmo lugar com outra chave e uma situacao diferente.",
+            "Voce comparou fichas completas e organizou uma Arvore AVL.\nA arvore gira para nao ficar torta. Assim e mais facil procurar.",
+            "Voce conferiu a trilha e reuniu os cinco selos.\nUma investigacao precisa de resultados que respeitam as regras."
+        };
+        tela_caixa(j->saida,"VOCE APRENDEU:",aprendeu[fase-1]);
+    }
     topo(j,fase == 5 ? "Cofre de Verificacao aberto!" : "Proxima fase liberada.");
     tela_caixa(j->saida,"CELEBRACAO - MAIS UMA CONQUISTA",
         "             .-----------.\n"
@@ -372,7 +352,7 @@ static void explicar_recusa(Jogo *j, const Registro *a, const Registro *b, int c
             a->timestamp/3600,a->timestamp/60%60,a->timestamp%60,
             b->timestamp/3600,b->timestamp/60%60,b->timestamp%60);
     TELA_DIZER(j->saida,"[DICA] O criterio %d so compara %s.",criterio,campos[criterio]);
-    tela_linha(j->saida,"[DICA] Para ganhar o selo use o criterio 4 (zona -> secao -> horario -> id). Ex.: M 4.");
+    tela_linha(j->saida,"[DICA] Para ganhar o selo use o criterio 4 (zona -> secao -> horario -> id). Escolha Merge Sort (2), depois criterio 4.");
 }
 
 /* Fase1: sorts em copias da mesma entrada e auditoria pela chave completa.
@@ -386,34 +366,55 @@ static void fase1(Jogo *j)
     lote_mostrar(l, j->saida);
     while (!j->fim) {
         char *arg;
-        int criterio, algoritmo, a, auditoria = 1;
+        int criterio, algoritmo, a, carregar, auditoria = 1;
         topo(j, "FASE 1 - Ordenar por zona -> secao -> horario -> id.");
-        TELA_DIZER(j->saida, "B/M/Q criterio(1..4); COMPARAR criterio; CSV caminho; R; AJUDA; 0\n> ");
+        tela_caixa(j->saida,"AGORA ESCOLHA COMO ARRUMAR",
+            "1) Bubble Sort - compara vizinhos e troca (lento)\n"
+            "2) Merge Sort - divide ao meio e junta (rapido)\n"
+            "3) Quick Sort - escolhe um chefe, o pivo (rapido)\n"
+            "4) Comparar os tres - veja qual trabalha menos\n"
+            "5) Carregar arquivo CSV - ler uma tabela de texto\n"
+            "6) Ajuda - rever a fase\n9) Reiniciar - misturar de novo\n0) Voltar - menu principal");
         if (!ler(j, s, sizeof s) || (igual(s,"0") || igual(s,"VOLTAR"))) break;
-        if (igual(s,"AJUDA")) {
-            TELA_DIZER(j->saida, "[DICA] Criterios: 1 zona; 2 +secao; 3 +horario; 4 +id. Ex.: M 4.\n"
-                    "A auditoria confere a chave COMPLETA, nao apenas a escolhida.\n"); continue;
-        }
-        if (igual(s,"R")) {
+        if (igual(s,"AJUDA") || igual(s,"6")) { abertura(j,1); continue; }
+        if (igual(s,"R") || igual(s,"9")) {
             Lote *novo = gerar_lote(j);
             if (novo != NULL) { lote_destruir(l); l = novo; lote_mostrar(l,j->saida); }
             else TELA_DIZER(j->saida, "[RECUSADO] Falha ao reiniciar; lote anterior preservado.\n");
             continue;
         }
-        arg = argumento(s);
-        if (igual(s,"CSV")) {
+        carregar = igual(s,"5");
+        if (carregar) {
+            tela_linha(j->saida,"Digite o caminho da tabela, como dados/registros.csv. 0 cancela.");
+            if (!ler(j,s,sizeof s)) break;
+            if (igual(s,"0") || igual(s,"VOLTAR")) continue;
+            arg = s;
+        } else arg = argumento(s);
+        if (carregar || igual(s,"CSV")) {
             Lote *novo = lote_criar(1);
             int n = novo != NULL ? lote_carregar_csv(novo,arg) : -1;
             if (n >= 0) {
                 lote_destruir(l); l = novo;
                 lote_embaralhar(l, j->semente); lote_mostrar(l,j->saida);
-            } else { lote_destruir(novo); TELA_DIZER(j->saida,"CSV nao carregado; lote preservado.\n"); }
+                feedback(j,1,"Tabela CSV carregada. Agora escolha como arrumar as fichas.");
+            } else { lote_destruir(novo); feedback(j,0,"Nao consegui ler a tabela CSV. Confira o caminho. Suas fichas continuam aqui."); }
             continue;
         }
         algoritmo = (igual(s,"B") || igual(s,"1")) ? 1 : (igual(s,"M") || igual(s,"2")) ? 2 :
             (igual(s,"Q") || igual(s,"3")) ? 3 : (igual(s,"COMPARAR") || igual(s,"4")) ? 4 : 0;
-        if (!algoritmo || !inteiro(arg,1,4,&criterio)) {
-            TELA_DIZER(j->saida,"[RECUSADO] Comando invalido. Use por exemplo M 4.\n"); continue;
+        if (!algoritmo) {
+            feedback(j,0,"Escolha um numero de 1 a 6. Para recomecar, escolha 9."); continue;
+        }
+        if (*arg == '\0') {
+            if (!perguntar(j,
+                "QUAL ORDEM VOCE QUER?\n"
+                "1) So zona - nao confere os outros campos\n"
+                "2) Zona e secao - ainda falta conferir horario e id\n"
+                "3) Zona, secao e horario - ainda falta conferir id\n"
+                "4) Ordem completa: zona, secao, horario e id - VALE O SELO\n"
+                "0) Cancelar - voltar aos metodos",0,4,&criterio) || criterio == 0) continue;
+        } else if (!inteiro(arg,1,4,&criterio)) {
+            feedback(j,0,"Criterio invalido. Escolha o metodo e depois uma ordem de 1 a 4."); continue;
         }
         for (a = algoritmo == 4 ? 1 : algoritmo; a <= (algoritmo == 4 ? 3 : algoritmo); a++) {
             Lote *c = lote_copiar(l);
@@ -423,8 +424,14 @@ static void fase1(Jogo *j)
                 lote_destruir(c); auditoria = 0; TELA_DIZER(j->saida,"[RECUSADO] Falha de ordenacao/memoria.\n"); break;
             }
             lote_mostrar(c,j->saida);
-            TELA_DIZER(j->saida,"Algoritmo=%d Comparacoes=%ld Movimentos=%ld Tempo_ms=%.6f\n",
-                    a,m.comparacoes,m.movimentos,m.tempo_ms);
+            TELA_DIZER(j->saida,"O %s fez %ld comparacoes e %ld trocas/movimentos.",
+                    tela_nome_sort(a),m.comparacoes,m.movimentos);
+            if (m.tempo_ms < 0) tela_linha(j->saida,"O relogio nao conseguiu medir o tempo desta vez.");
+            else TELA_DIZER(j->saida,"Tempo em milissegundos: %.6f.",m.tempo_ms);
+            tela_linha(j->saida,a == 1 ?
+                "Ele compara vizinhos muitas vezes. Com muitas fichas, costuma demorar." :
+                a == 2 ? "Ele divide em grupos menores e junta em ordem. Isso costuma ser rapido." :
+                "Ele separa grupos por um chefe, o pivo. Uma boa divisao costuma ser rapida.");
             pos = esta_ordenado(c->itens,c->n,4);
             if (!conferir_integridade(l->itens,l->n,c->itens,c->n)) {
                 auditoria = 0;
@@ -434,7 +441,7 @@ static void fase1(Jogo *j)
             } else if (criterio != 4) {
                 auditoria = 0;
                 feedback(j,0,"Neste lote a ordem coincidiu, mas somente o criterio 4 vale selo.");
-                tela_linha(j->saida,"[DICA] Use M 4 para conferir todos os campos e ganhar o selo.");
+                tela_linha(j->saida,"[DICA] Escolha Merge Sort (2), depois ordem completa (4), para ganhar o selo.");
             }
             lote_destruir(c);
         }
@@ -503,7 +510,7 @@ static void menu_movimentos(Jogo *j, const Triagem *t)
     TELA_DIZER(j->saida,"3) PILHA -> LISTA   (%s)",p);
     TELA_DIZER(j->saida,"4) FILA  -> LIXEIRA (%s)",f);
     tela_linha(j->saida,"5) DESFAZER ultima jogada");
-    tela_linha(j->saida,"6) AJUDA / R reinicia / 0 volta");
+    tela_linha(j->saida,"6) Ajuda - rever a fase\n9) Reiniciar - recomecar a mesa\n0) Voltar - menu principal");
     tela_linha(j->saida,"> ");
 }
 
@@ -555,6 +562,7 @@ static void fase2(Jogo *j)
         menu_movimentos(j,t);
         if (!ler(j,s,sizeof s) || (igual(s,"0") || igual(s,"VOLTAR"))) break;
         if (igual(s,"AJUDA") || igual(s,"6")) {
+            abertura(j,2);
             triagem_sugerir(t,NULL,NULL,motivo,sizeof motivo);
             TELA_DIZER(j->saida,"[DICA] %s",motivo);
             tela_caixa(j->saida,"REGRA DE BOLSO - LEIA NESTA ORDEM",
@@ -562,21 +570,21 @@ static void fase2(Jogo *j)
                 "2. FILA -> LISTA (opcao 1) se a frente for a que falta.\n"
                 "3. FILA -> LIXEIRA (opcao 4) se nao pertencer ao alvo.\n"
                 "4. Senao FILA -> PILHA (opcao 2), se houver vaga.\n"
-                "Sem movimento permitido? DESFAZER (5) ou R para reiniciar."); continue;
+                "Sem movimento permitido? Escolha 5 para desfazer ou 9 para recomecar."); continue;
         }
-        if (igual(s,"R")) {
+        if (igual(s,"R") || igual(s,"9")) {
             Triagem *novo = triagem_criar(alvo,4);
             if (novo != NULL) { triagem_destruir(t); t = novo; feedback(j,1,"Mesa reiniciada; movimentos voltaram ao inicio."); }
             else TELA_DIZER(j->saida,"[RECUSADO] Falha ao reiniciar.\n");
             continue;
         }
         if (!ler_movimento(s,t,&acao,&item)) {
-            feedback(j,0,"Comando invalido. Digite so 1..6 ou MOVER FILA PILHA. R reinicia; 0 volta."); continue;
+            feedback(j,0,"Escolha um movimento de 1 a 6; 9 recomeca e 0 volta ao menu."); continue;
         }
         ok = triagem_fazer(t,acao,item,motivo,sizeof motivo);
         resultado_movimento(j,t,acao,item,ok,motivo);
         if (triagem_concluida(t)) { triagem_imprimir(t,j->saida); selo(j,2); break; }
-        if (triagem_impasse(t)) TELA_DIZER(j->saida,"Impasse: use DESFAZER ou R.\n");
+        if (triagem_impasse(t)) TELA_DIZER(j->saida,"Nenhum movimento pode ajudar agora. Escolha 5 para desfazer ou 9 para recomecar.\n");
     }
     triagem_destruir(t);
 }
@@ -627,22 +635,21 @@ static int localizar(const Grafo *g, const char *s)
 static void mostrar_partida(const PartidaMapa *p, FILE *s)
 {
     const Vizinho *v;
-    int i;
+    int i, opcao = 1;
     char b[900], item[20];
     mapa(s,p->estado);
-    snprintf(b,sizeof b,"Local %s: %s\nSEQUENCIA=%s | AUTENTICACAO=%s | Energia=%d",
+    snprintf(b,sizeof b,"Voce esta em %s - %s.\nSuas chaves: %s.\nVoce tem %d de energia. Cada passo gasta 1.",
         p->grafo->vertices[p->estado.posicao].letra,
         p->grafo->vertices[p->estado.posicao].nome,
-        p->estado.pistas & SEQUENCIA ? "sim" : "nao",
-        p->estado.pistas & AUTENTICACAO ? "sim" : "nao",p->estado.energia);
+        tela_nome_pistas(p->estado.pistas),p->estado.energia);
     tela_caixa(s,"SUA SITUACAO",b);
     tela_borda(s); tela_titulo(s,"PARA ONDE POSSO IR?"); tela_borda(s);
     for (v = p->grafo->vertices[p->estado.posicao].vizinhos; v != NULL; v = v->prox) {
         char motivo[180];
         int ok = movimento_valido(p->grafo,p->estado,v->vertice,motivo,sizeof motivo);
-        snprintf(b,sizeof b,"%s / %d -> %s%s%s",p->grafo->vertices[v->vertice].letra,
-            v->vertice+1,ok ? "LIVRE" : "[TRANCADA/IMPEDIDA: ",
-            ok ? "" : motivo,ok ? "" : "]");
+        snprintf(b,sizeof b,"%d) %s - %s (%s)",opcao++,
+            p->grafo->vertices[v->vertice].letra,
+            p->grafo->vertices[v->vertice].nome,ok ? "livre" : motivo);
         tela_linha(s,b);
     }
     tela_borda(s);
@@ -666,22 +673,26 @@ static void fase3(Jogo *j)
         int destino;
         topo(j,"FASE 3 - Chegar a F com AUTENTICACAO.");
         mostrar_partida(p,j->saida);
-        if (p->estado.energia == 0) TELA_DIZER(j->saida,"Energia esgotada: use DESFAZER ou R.\n");
-        TELA_DIZER(j->saida,"Letra do vizinho; DESFAZER; R; AJUDA; 0\n> ");
+        if (p->estado.energia == 0) TELA_DIZER(j->saida,"Sua energia acabou. Escolha 6 para desfazer ou 9 para recomecar.\n");
+        tela_linha(j->saida,"6) Desfazer - voltar um passo\n7) Ajuda - rever a fase\n9) Reiniciar - voltar ao inicio\n0) Voltar - menu principal");
         if (!ler(j,s,sizeof s) || (igual(s,"0") || igual(s,"VOLTAR"))) break;
-        if (igual(s,"AJUDA")) {
-            TELA_DIZER(j->saida,"[DICA] Procure primeiro SEQUENCIA, depois AUTENTICACAO. Voltar a um local\n"
-                    "com novas pistas muda o estado. Cada aresta custa uma energia.\n"); continue;
-        }
-        if (igual(s,"R")) {
+        if (igual(s,"AJUDA") || igual(s,"7")) { abertura(j,3); continue; }
+        if (igual(s,"R") || igual(s,"9")) {
             if (!partida_reiniciar(p)) TELA_DIZER(j->saida,"[RECUSADO] Falha ao reiniciar.\n");
             continue;
         }
-        if (igual(s,"DESFAZER")) {
+        if (igual(s,"DESFAZER") || igual(s,"6")) {
             TELA_DIZER(j->saida,"%s\n",partida_desfazer(p) ? "[OK] Movimento desfeito." : "[RECUSADO] Historico vazio."); continue;
         }
         destino = localizar(p->grafo,s);
-        if (s[0] >= '1' && s[0] <= '8' && s[1] == '\0') destino = s[0]-'1';
+        {
+            int escolha;
+            if (inteiro(s,1,5,&escolha)) {
+                const Vizinho *v = p->grafo->vertices[p->estado.posicao].vizinhos;
+                while (v != NULL && --escolha > 0) v = v->prox;
+                destino = v == NULL ? -1 : v->vertice;
+            }
+        }
         feedback(j,partida_mover(p,destino,NULL,motivo,sizeof motivo),motivo);
         if (eh_objetivo(p->grafo,p->estado)) {
             j->n_trilha = p->n_caminho;
@@ -692,52 +703,78 @@ static void fase3(Jogo *j)
     partida_destruir(p);
 }
 
-/* Fase4 verifica equivalencia de estados e permite laboratorio AVL.
-   R limpa perguntas/arvore mas nao selos. Custo O(log n) por chave. */
+/* Desenha fichas lado a lado e mostra as tres contas do codigo de cada uma.
+   j recebe texto; x/y sao copias consultadas por chave_estado; O(1). */
+static void fichas_estados(Jogo *j, Estado x, Estado y)
+{
+    int i;
+    tela_borda(j->saida);
+    tela_linha(j->saida,"FICHA DA ESQUERDA              | FICHA DA DIREITA");
+    TELA_DIZER(j->saida,"Local: %-23c | Local: %c",'A'+x.posicao,'A'+y.posicao);
+    TELA_DIZER(j->saida,"Chaves: %-22s | Chaves: %s",tela_nome_pistas(x.pistas),tela_nome_pistas(y.pistas));
+    TELA_DIZER(j->saida,"Energia: %-21d | Energia: %d",x.energia,y.energia);
+    TELA_DIZER(j->saida,"Codigo da ficha: %-13ld | Codigo da ficha: %ld",chave_estado(x),chave_estado(y));
+    tela_borda(j->saida);
+    for (i = 0; i < 2; i++) {
+        Estado e = i == 0 ? x : y;
+        long parte = (long)e.pistas*100+e.energia;
+        TELA_DIZER(j->saida,"COMO CALCULAR - ficha da %s:",i == 0 ? "esquerda" : "direita");
+        TELA_DIZER(j->saida,"1. Numero das chaves (%u) * 100 + energia (%d) = %ld.",e.pistas,e.energia,parte);
+        TELA_DIZER(j->saida,"2. Multiplique esse resultado por 100: %ld.",parte*100);
+        TELA_DIZER(j->saida,"3. Some o numero do local (%c vale %d): codigo %ld.",
+            'A'+e.posicao,e.posicao,chave_estado(e));
+    }
+    tela_linha(j->saida,"Numero das chaves: 0 nenhuma; 1 SEQUENCIA; 2 AUTENTICACAO; 3 ambas.");
+}
+
+/* Fase4 compara fichas completas e recebe escolhas numericas do laboratorio.
+   Atalhos I/D/I numero/B numero/FIM continuam aceitos. Mesmas regras:
+   duas respostas certas liberam terminar; O(log n) por insercao/busca. */
 static void fase4(Jogo *j)
 {
     Avl *a = avl_criar(j->saida);
     int etapa = 0;
     char s[512];
     Estado x = {2,0,5}, y = {2,SEQUENCIA,5};
-    if (a == NULL) { TELA_DIZER(j->saida,"[RECUSADO] Falha ao criar AVL.\n"); return; }
+    if (a == NULL) { feedback(j,0,"Nao consegui criar a Arvore AVL."); return; }
     abertura(j,4);
     while (!j->fim) {
-        topo(j,"FASE 4 - Entender equivalencia e a arvore de visitados.");
-        if (etapa == 0)
-            TELA_DIZER(j->saida,"C sem pista (energia 5): %ld; C com SEQUENCIA (energia 5): %ld.\n"
-                    "Sao iguais (I) ou diferentes (D)? R; AJUDA; 0\n> ",chave_estado(x),chave_estado(y));
-        else if (etapa == 1)
-            TELA_DIZER(j->saida,"A-C-E-C e A-C-E-G-E-C: considere os dois estados finais C,\n"
-                    "SEQUENCIA, energia 5, obtidos com energias iniciais 8 e 10.\n"
-                    "Mesmos valores; devem ser iguais (I) ou diferentes (D)? R; AJUDA; 0\n> ");
-        else {
+        topo(j,"FASE 4 - COMPARE AS FICHAS E EXPERIMENTE A ARVORE");
+        if (etapa < 2) {
+            if (etapa == 1) tela_linha(j->saida,
+                "Agora as duas trilhas terminaram em C com SEQUENCIA e energia 5.\n"
+                "Uma comecou com energia 8; a outra com 10. Compare so o final.");
+            fichas_estados(j,etapa == 0 ? x : y,y);
+            tela_linha(j->saida,"1) Sao iguais - todos os valores combinam\n2) Sao diferentes - algum valor mudou\n4) Ajuda - rever a fase\n9) Reiniciar - comecar as perguntas de novo\n0) Voltar - menu principal");
+        } else {
             avl_imprimir(a,j->saida);
-            TELA_DIZER(j->saida,"Rotacoes EE=%lu DD=%lu ED=%lu DE=%lu\n",
-                    a->rotacoes[0],a->rotacoes[1],a->rotacoes[2],a->rotacoes[3]);
-            TELA_DIZER(j->saida,"Laboratorio AVL altura=%d valida=%s.\n"
-                    "I chave (inserir); B chave (buscar); FIM (receber selo); R; AJUDA; 0\n> ",
-                    avl_altura(a),avl_verificar(a) ? "sim" : "nao");
+            tela_rotacoes(j->saida,a->rotacoes);
+            TELA_DIZER(j->saida,"Altura da Arvore AVL: %d niveis. Arvore em ordem: %s.",
+                avl_altura(a),avl_verificar(a) ? "sim" : "nao");
+            tela_linha(j->saida,"Experimente colocar 10, depois 20 e 30. Veja a arvore girar.");
+            tela_caixa(j->saida,"LABORATORIO DA ARVORE AVL",
+                "1) Colocar um numero na arvore - guardar uma figurinha\n"
+                "2) Procurar um numero - conferir sua colecao\n"
+                "3) Terminar e ganhar o selo\n4) Ajuda - rever a fase\n"
+                "9) Reiniciar - limpar a arvore e as perguntas\n0) Voltar - menu principal");
         }
-        if (!ler(j,s,sizeof s) || (igual(s,"0") || igual(s,"VOLTAR"))) break;
-        if (igual(s,"AJUDA")) {
-            TELA_DIZER(j->saida,"Chave = (pistas*100+energia)*100+posicao. Igualdade considera os 3 valores.\n"
-                    "Uma duplicata nao deve ser expandida de novo. AVL: experimente I 10, I 20, I 30, B 20, B 99.\n"); continue;
-        }
-        if (igual(s,"R")) {
+        if (!ler(j,s,sizeof s) || igual(s,"0") || igual(s,"VOLTAR")) break;
+        if (igual(s,"AJUDA") || igual(s,"4")) { abertura(j,4); continue; }
+        if (igual(s,"R") || igual(s,"9")) {
             Avl *nova = avl_criar(j->saida);
             if (nova != NULL) { avl_destruir(a); a = nova; etapa = 0; }
+            else feedback(j,0,"Nao consegui reiniciar. Sua arvore continua aqui.");
             continue;
         }
         if (etapa < 2) {
-            if (igual(s,"1")) strcpy(s,"D");
-            else if (igual(s,"2")) strcpy(s,"I");
+            if (igual(s,"1")) strcpy(s,"I");
+            else if (igual(s,"2")) strcpy(s,"D");
             if ((etapa == 0 && igual(s,"D")) || (etapa == 1 && igual(s,"I"))) {
-                TELA_DIZER(j->saida,"%s\n",etapa == 0 ?
-                        "[OK] Correto: a pista muda as portas e a chave, mesmo no mesmo C." :
-                        "[OK] Correto: mesmos valores = mesma chave; nao expandir novamente.");
+                feedback(j,1,etapa == 0 ?
+                    "Correto: a chave muda as portas, mesmo no mesmo lugar C." :
+                    "Correto: mesmos valores = mesma chave; nao expandir novamente.");
                 etapa++;
-            } else TELA_DIZER(j->saida,"[RECUSADO] Resposta incorreta; compare posicao, pistas e energia.\n");
+            } else feedback(j,0,"Resposta incorreta; compare lugar, chaves e energia.");
         } else {
             char *arg;
             int chave, rep;
@@ -745,13 +782,16 @@ static void fase4(Jogo *j)
             arg = argumento(s);
             if (igual(s,"1")) strcpy(s,"I");
             else if (igual(s,"2")) strcpy(s,"B");
-            if ((!igual(s,"I") && !igual(s,"B")) || !inteiro(arg,-99999999,99999999,&chave)) {
-                TELA_DIZER(j->saida,"[RECUSADO] Comando invalido.\n"); continue;
+            if (!igual(s,"I") && !igual(s,"B")) { feedback(j,0,"Escolha 1, 2 ou 3 no laboratorio."); continue; }
+            if (*arg == '\0') {
+                if (!perguntar(j,"Digite o numero da figurinha. VOLTAR cancela.",-99999999,99999999,&chave)) continue;
+            } else if (!inteiro(arg,-99999999,99999999,&chave)) {
+                feedback(j,0,"Digite um numero entre -99999999 e 99999999."); continue;
             }
             if (igual(s,"I")) {
-                if (!avl_inserir(a,chave,0,&rep)) TELA_DIZER(j->saida,"[RECUSADO] Falha de memoria.\n");
-                else TELA_DIZER(j->saida,"%s\n",rep ? "Chave ja existia." : "Chave inserida.");
-            } else TELA_DIZER(j->saida,"%s\n",avl_buscar(a,chave) ? "Encontrada." : "Inexistente.");
+                if (!avl_inserir(a,chave,0,&rep)) feedback(j,0,"Nao consegui guardar: falta memoria.");
+                else tela_linha(j->saida,rep ? "Chave ja existia. A figurinha nao foi repetida." : "Chave inserida. Sua figurinha entrou na arvore.");
+            } else tela_linha(j->saida,avl_buscar(a,chave) ? "Encontrada. A figurinha esta na arvore." : "Inexistente. Essa figurinha ainda nao esta na arvore.");
         }
     }
     avl_destruir(a);
@@ -776,7 +816,7 @@ static int ler_trilha(char *s, const Grafo *g, int *v, int *n)
 static int tres_buscas(Jogo *j, const Grafo *g)
 {
     int a;
-    const char *nomes[] = {"BFS","DFS iterativa","DFS recursiva"};
+    const char *nomes[] = {"Busca em Largura (BFS)","Busca em Profundidade (DFS) com pilha","Busca em Profundidade (DFS) com chamadas"};
     for (a = 0; a < 3; a++) {
         ResultadoBusca *r = busca_repetir(g,(MetodoBusca)a,3);
         int passo, ok = r != NULL;
@@ -806,13 +846,24 @@ static void fase5(Jogo *j)
         int i, passo, anteriores = (j->selos & 15U) == 15U;
         topo(j,"FASE 5 - Validar uma trilha autenticada e abrir o Cofre de Verificacao.");
         for (i = 0; i < 4; i++) TELA_DIZER(j->saida,"Fase %d: %s\n",i+1,j->selos & (1U<<i) ? "concluida" : "pendente");
-        TELA_DIZER(j->saida,"Digite trilha (letras separadas), ANTERIOR (fase3), ORDEM 1/2 (tempo/estados), R, AJUDA, 0\n> ");
+        tela_caixa(j->saida,"AGORA CONFIRA SUA TRILHA",
+            "1) Usar minha ultima trilha - caminho da fase 3\n"
+            "2) Escrever outra trilha - exemplo: A C E C D F\n"
+            "3) Escolher a ordem do relatorio - tempo ou fichas examinadas\n"
+            "6) Ajuda - rever a fase\n9) Reiniciar - limpar a trilha em analise\n0) Voltar - menu principal");
         if (!ler(j,s,sizeof s) || (igual(s,"0") || igual(s,"VOLTAR"))) break;
-        if (igual(s,"AJUDA")) {
-            TELA_DIZER(j->saida,"A trilha inclui origem e destino. Cada passo passa pela regra unica.\n"
-                    "O selo 5 exige os quatro anteriores, inclusive no modo avaliador.\n"); continue;
+        if (igual(s,"AJUDA") || igual(s,"6")) { abertura(j,5); continue; }
+        if (igual(s,"R") || igual(s,"9")) { n = 0; TELA_DIZER(j->saida,"Auditoria reiniciada; selos preservados.\n"); continue; }
+        if (igual(s,"3")) {
+            int criterio;
+            if (perguntar(j,"1) Tempo - mais rapido primeiro\n2) Fichas examinadas - menos trabalho primeiro\n0) Cancelar - manter a ordem",0,2,&criterio) && criterio != 0) j->criterio = criterio;
+            continue;
         }
-        if (igual(s,"R")) { n = 0; TELA_DIZER(j->saida,"Auditoria reiniciada; selos preservados.\n"); continue; }
+        if (igual(s,"2")) {
+            tela_linha(j->saida,"Digite a trilha com espacos, do inicio ao final: A C E C D F. 0 cancela.");
+            if (!ler(j,s,sizeof s)) break;
+            if (igual(s,"0") || igual(s,"VOLTAR")) continue;
+        }
         if (igual(s,"ANTERIOR") || igual(s,"1")) {
             n = j->n_trilha;
             memcpy(caminho,j->trilha,(size_t)n*sizeof(int));
@@ -861,7 +912,7 @@ static void narrar_solver(Jogo *j, const Grafo *g, const ResultadoBusca *r, int 
     tela_caixa(j->saida,"PASSO A PASSO - RELEITURA DA BUSCA",
         "Vamos reler a ordem de expansao e os filhos da arvore real.\n"
         "Cada evento explica um estado ou tentativa, nao um passo da trilha.\n"
-        "Na DFS, os filhos sao reunidos aqui por pai para facilitar a leitura.");
+        "Na Busca em Profundidade (DFS), agrupamos as saidas de cada lugar.");
     for (i = 0; i < r->metricas.expandidos && eventos < limite; i++) {
         int id = r->ordem[i];
         Estado e = r->nos[id].estado;
@@ -882,10 +933,10 @@ static void narrar_solver(Jogo *j, const Grafo *g, const ResultadoBusca *r, int 
             if (filho == r->n) continue;
             TELA_DIZER(j->saida,"Evento %d: %s -> %s: %s",++eventos,
                 g->vertices[e.posicao].letra,g->vertices[v->vertice].letra,
-                r->nos[filho].podado_repetido ? "[DESCARTADO] estado ja visto (AVL)." : "vou explorar este estado.");
+                r->nos[filho].podado_repetido ? "[DESCARTADO] estado ja visto na Arvore AVL." : "vou explorar este estado.");
         }
     }
-    TELA_DIZER(j->saida,"Fim da previa (%d eventos). A busca completa ja terminou: %ld estados expandidos, %ld gerados, %ld repetidos podados.",
+    TELA_DIZER(j->saida,"Fim da previa (%d eventos). A busca completa ja terminou: %ld fichas examinadas, %ld criadas, %ld repetidas ignoradas.",
         eventos,r->metricas.expandidos,r->metricas.gerados,r->metricas.podados);
 }
 
@@ -910,11 +961,11 @@ static void solver_mapa(Jogo *j)
     int c, a, passos, profundidade;
     Grafo *g;
     ResultadoBusca *resultados[3] = {NULL,NULL,NULL};
-    const char *nomes[] = {"BFS", "DFS iterativa", "DFS recursiva"};
+    const char *nomes[] = {"Busca em Largura (BFS)","Busca em Profundidade (DFS) com pilha","Busca em Profundidade (DFS) com chamadas"};
     const char *explicacoes[] = {
         "Olha tudo a 1 passo, depois a 2 passos, e assim por diante.\nCom custo 1 por movimento, acha o menor caminho valido.",
         "Segue um caminho ate o fim; se nao der, volta e tenta outro.\nUsa uma pilha. Pode achar um caminho valido mais longo.",
-        "Mesma ideia da DFS, escrita com recursao.\nCada chamada segue um ramo; o retorno volta para tentar outro."
+        "A Busca em Profundidade (DFS) tambem pode usar recursao.\nCada chamada segue um ramo; o retorno volta para tentar outro."
     };
     int metodo;
     topo(j,"O QUE E O SOLVER");
@@ -923,13 +974,13 @@ static void solver_mapa(Jogo *j)
         "No mapa grande: energia 8; cada passo gasta 1.\n"
         "D exige SEQUENCIA, obtida em E. F exige AUTENTICACAO, de D.\n"
         "Estado = local + pistas + energia (nao apenas a letra).\n"
-        "Estados vistos ficam numa AVL para nao repetir o mesmo trabalho.\n"
+        "Uma Arvore AVL guarda fichas vistas e evita repetir trabalho.\n"
         "O Solver demonstra as estrategias, mas NAO da selo.\n"
         "Mapa pequeno usa energia 6; procedural tem regras proprias.");
     pausar(j);
     if (j->fim) return;
     if (!perguntar(j,"1) Pequeno - 6 locais\n2) Grande - mapa das fases\n3) Procedural - 20 locais\n4) Procedural - 40 locais\n0) VOLTAR - menu principal",0,4,&c) || c == 0) return;
-    if (!perguntar(j,"1) BFS - procura por camadas\n2) DFS iterativa - segue ramos com pilha\n3) DFS recursiva - segue ramos com chamadas\n0) VOLTAR - menu principal",0,3,&a) || a == 0) return;
+    if (!perguntar(j,"1) Busca em Largura (BFS) - olha os lugares por distancia\n2) Busca em Profundidade (DFS) - segue ramos com pilha\n3) Busca em Profundidade (DFS) - segue ramos com chamadas\n0) VOLTAR - menu principal",0,3,&a) || a == 0) return;
     if (!perguntar(j,"Passo a passo opcional: 0 desliga; 15 mostra os primeiros eventos.\nAceita 1..100, mas a previa para em no maximo 15 eventos.",0,100,&passos) ||
         !perguntar(j,"Arvore: -1 nao imprimir, 0..99 profundidade maxima",-1,99,&profundidade)) return;
     g = c <= 2 ? grafo_cenario(c-1) : grafo_procedural(c == 3 ? 20 : 40,c == 3 ? 30 : 60,j->semente);
@@ -945,25 +996,26 @@ static void solver_mapa(Jogo *j)
         if (metodo == a-1 && profundidade >= 0) busca_imprimir_arvore(g,r,profundidade,j->saida);
     }
     tela_caixa(j->saida,"LEGENDA - O QUE OS NUMEROS CONTAM",
-        "Expandidos: estados retirados para examinar, incluindo o objetivo.\n"
-        "Gerados: estados criados, contando inicio e repetidos.\n"
-        "Podados: repetidos que a AVL impediu de explorar novamente.\n"
-        "Fronteira max.: maior fila/pilha; na recursiva, chamadas ativas.\n"
-        "Altura AVL: numero de niveis da arvore de estados vistos.\n"
-        "Rotacoes: ajustes EE/DD/ED/DE para manter a AVL equilibrada.");
+        "Fichas examinadas: situacoes que o computador olhou com cuidado.\n"
+        "Fichas criadas: todas as situacoes novas ou repetidas que apareceram.\n"
+        "Repetidos ignorados: fichas que a Arvore AVL ja conhecia.\n"
+        "Maior grupo esperando: maior fila, pilha ou grupo de chamadas.\n"
+        "Altura da Arvore AVL: quantos niveis ela tem.\n"
+        "Rotacoes: giros para a arvore nao ficar torta.");
     if (metodo == 3) {
-        tela_caixa(j->saida,"COMPARACAO NO MESMO MAPA","Passos = movimentos; -1 = sem solucao. Tempo em ms (clock).");
-        tela_linha(j->saida,"Metodo        | Passos | Expandidos | Tempo (ms)");
+        tela_caixa(j->saida,"COMPARACAO NO MESMO MAPA","Cada passo e um movimento. -1 significa sem solucao ou tempo indisponivel.");
+        tela_linha(j->saida,"Movimentos | Fichas examinadas | Tempo em milissegundos");
         for (metodo = 0; metodo < 3; metodo++) {
             MetricasBusca *m = &resultados[metodo]->metricas;
-            TELA_DIZER(j->saida,"%-13s | %6d | %10ld | %.6f",nomes[metodo],m->comprimento,m->expandidos,m->tempo_ms);
+            tela_linha(j->saida,nomes[metodo]);
+            TELA_DIZER(j->saida,"%10d | %17ld | %.6f",m->comprimento,m->expandidos,m->tempo_ms);
         }
         if (!resultados[0]->encontrou) tela_linha(j->saida,"Nenhuma estrategia achou solucao com estas regras e energia.");
         else {
-            tela_linha(j->saida,"BFS achou o menor caminho valido (cada movimento custa 1).");
+            tela_linha(j->saida,"A Busca em Largura (BFS) achou o menor caminho valido (cada movimento custa 1).");
             tela_linha(j->saida,resultados[1]->metricas.comprimento > resultados[0]->metricas.comprimento ?
-                "DFS achou um caminho valido mais longo; nao garante o menor." :
-                "DFS tambem achou caminho valido; aqui nao foi mais longo.");
+                "A Busca em Profundidade (DFS) achou uma trilha maior; nao garante a menor." :
+                "A Busca em Profundidade (DFS) tambem achou uma trilha valida.");
         }
         tela_borda(j->saida);
     }
@@ -987,9 +1039,9 @@ static int solver_f1(Jogo *j, int detalhar)
 {
     Lote *l = gerar_lote(j);
     Metricas metricas[3];
-    const char *nomes[] = {"Bubble","Merge","Quick"};
+    const char *nomes[] = {"Bubble Sort","Merge Sort","Quick Sort"};
     int a, ok = l != NULL;
-    tela_caixa(j->saida,"SOLVER F1 - ORDENACAO",
+    tela_caixa(j->saida,"SOLVER DA FASE 1 - ARRUMAR AS FICHAS",
         "Vou copiar o mesmo lote embaralhado para os tres algoritmos.\n"
         "Criterio 4 compara zona, secao, horario e id. A auditoria confere\n"
         "ordem completa e integridade: nao pode perder ou alterar registro.");
@@ -1006,8 +1058,8 @@ static int solver_f1(Jogo *j, int detalhar)
         if (!aprovado) break;
     }
     if (ok) {
-        tela_caixa(j->saida,"METRICAS REAIS - MESMA ENTRADA","Algoritmo | Comparacoes | Movimentos | Tempo ms");
-        for (a = 0; a < 3; a++) TELA_DIZER(j->saida,"%-9s | %11ld | %10ld | %.6f",
+        tela_caixa(j->saida,"METRICAS REAIS - MESMA ENTRADA","Metodo | Comparacoes | Trocas/movimentos | Tempo em milissegundos");
+        for (a = 0; a < 3; a++) TELA_DIZER(j->saida,"%-11s | %11ld | %16ld | %.6f",
             nomes[a],metricas[a].comparacoes,metricas[a].movimentos,metricas[a].tempo_ms);
         tela_borda(j->saida);
     }
@@ -1026,16 +1078,16 @@ static int solver_f2(Jogo *j, int detalhar)
     Triagem *t = triagem_criar(alvo,4);
     SolucaoTriagem r;
     int i, ok;
-    tela_caixa(j->saida,"SOLVER F2 - BFS REAL DA TRIAGEM",
+    tela_caixa(j->saida,"SOLVER DA FASE 2 - BUSCA EM LARGURA (BFS)",
         "Vou testar movimentos permitidos, por camadas de numero de acoes.\n"
-        "A fila propria organiza a busca; a AVL evita configuracoes repetidas.\n"
+        "A fila organiza a busca; a Arvore AVL evita fichas repetidas.\n"
         "Nao ha receita fixa: cada transicao consulta a regra do modo manual.\n"
         "A busca so usa os quatro movimentos entre areas, sem desfazer.");
     if (t == NULL || !triagem_resolver(t,&r)) {
-        triagem_destruir(t); feedback(j,0,"Falha de memoria/argumento na BFS da triagem."); return 0;
+        triagem_destruir(t); feedback(j,0,"Nao consegui iniciar a Busca em Largura (BFS) das evidencias."); return 0;
     }
-    TELA_DIZER(j->saida,"BFS triagem: %s | menor sequencia: %d acoes.",r.encontrou ? "SOLUCAO ENCONTRADA" : "sem solucao",r.n);
-    TELA_DIZER(j->saida,"Expandidos=%ld Gerados=%ld Repetidos podados=%ld Tempo_ms=%.6f",
+    TELA_DIZER(j->saida,"Busca em Largura (BFS): %s; menor sequencia: %d acoes.",r.encontrou ? "SOLUCAO ENCONTRADA" : "sem solucao",r.n);
+    TELA_DIZER(j->saida,"Fichas examinadas: %ld; criadas: %ld; repetidos ignorados: %ld.\nTempo em milissegundos: %.6f.",
         r.expandidos,r.gerados,r.podados,r.tempo_ms);
     ok = r.encontrou;
     if (detalhar) triagem_imprimir(t,j->saida);
@@ -1046,7 +1098,7 @@ static int solver_f2(Jogo *j, int detalhar)
         if (detalhar && ok) triagem_imprimir(t,j->saida);
     }
     ok = ok && triagem_concluida(t);
-    feedback(j,ok,ok ? "Replay aprovado pela validacao manual; LISTA completa." : "Sem solucao ou replay recusado.");
+    feedback(j,ok,ok ? "Repeti as jogadas e conferi as regras: LISTA completa." : "Nao achei uma solucao ou alguma jogada nao passou na conferencia.");
     triagem_destruir(t); return ok;
 }
 
@@ -1055,12 +1107,13 @@ static int solver_f2(Jogo *j, int detalhar)
    Tempo/memoria das tres buscas sequenciais, sem mudar progresso. */
 static int solver_mapa_resumo(Jogo *j, const Grafo *g, int narrar)
 {
-    const char *nomes[] = {"BFS","DFS iterativa","DFS recursiva"};
+    const char *nomes[] = {"Busca em Largura (BFS)","Busca em Profundidade (DFS) com pilha","Busca em Profundidade (DFS) com chamadas"};
     int metodo, ok = 1;
-    tela_caixa(j->saida,"SOLVER F3 - MESMAS REGRAS DO JOGADOR",
-        "BFS olha por camadas e minimiza movimentos de custo 1.\n"
-        "DFS segue um ramo; se necessario volta. A recursiva usa chamadas.\n"
-        "As tres usam movimento_valido e visitados na AVL, sem ganhar selo.");
+    tela_caixa(j->saida,"SOLVER DA FASE 3 - MESMAS REGRAS DO JOGADOR",
+        "Busca em Largura (BFS) olha por distancia e acha a menor trilha.\n"
+        "Busca em Profundidade (DFS) segue um ramo e volta se precisar.\n"
+        "A versao com chamadas repete essa ideia dentro da propria funcao.\n"
+        "Todas conferem as mesmas portas e energia. Nenhuma da selo.");
     for (metodo = 0; metodo < 3; metodo++) {
         ResultadoBusca *r = busca_executar(g,(MetodoBusca)metodo);
         int passo;
@@ -1068,8 +1121,9 @@ static int solver_mapa_resumo(Jogo *j, const Grafo *g, int narrar)
         if (r == NULL) { feedback(j,0,"Falha ao buscar no mapa."); return 0; }
         if (metodo == 0 && narrar) narrar_solver(j,g,r,15);
         if (metodo == 0) { busca_imprimir(g,r,j->saida); pistas_caminho(j,g,r); }
-        TELA_DIZER(j->saida,"%-13s | passos=%d | expandidos=%ld | tempo_ms=%.6f",
-            nomes[metodo],r->metricas.comprimento,r->metricas.expandidos,r->metricas.tempo_ms);
+        tela_linha(j->saida,nomes[metodo]);
+        TELA_DIZER(j->saida,"Movimentos: %d; fichas examinadas: %ld.\nTempo em milissegundos: %.6f.",
+            r->metricas.comprimento,r->metricas.expandidos,r->metricas.tempo_ms);
         if (!r->encontrou || !validar_caminho(g,r->caminho,r->n_caminho,&passo,motivo,sizeof motivo)) ok = 0;
         busca_destruir(r);
     }
@@ -1085,25 +1139,24 @@ static int solver_f4(Jogo *j)
     Avl *a = avl_criar(NULL);
     Estado x = {2,0,5}, y = {2,SEQUENCIA,5};
     int i, ok = r != NULL && a != NULL;
-    tela_caixa(j->saida,"SOLVER F4 - ESTADOS E AVL",
+    tela_caixa(j->saida,"SOLVER DA FASE 4 - FICHAS E ARVORE AVL",
         "Mesmo lugar nao significa mesmo estado: pistas liberam portas.\n"
-        "Vou inserir os estados descobertos pela BFS numa AVL propria.\n"
-        "No desenho de lado: direita em cima; chave(h=altura, fb=fator).");
-    TELA_DIZER(j->saida,"C sem pista: (0*100+5)*100+2 = %ld",chave_estado(x));
-    TELA_DIZER(j->saida,"C com SEQUENCIA: (1*100+5)*100+2 = %ld",chave_estado(y));
-    tela_linha(j->saida,"Chaves diferentes! Mesmos tres valores por outra trilha: mesma chave.");
+        "Vou guardar as fichas da Busca em Largura (BFS) na Arvore AVL.\n"
+        "Vamos ler o desenho de lado: numeros maiores ficam acima da raiz.");
+    fichas_estados(j,x,y);
+    tela_linha(j->saida,"Codigos diferentes: a chave muda as portas. Mesmos valores: mesmo codigo.");
     if (ok) {
         for (i = 0; i < r->n; i++) {
             if (!r->nos[i].podado_repetido && !avl_inserir(a,chave_estado(r->nos[i].estado),i,NULL)) { ok = 0; break; }
         }
         avl_imprimir(a,j->saida);
-        TELA_DIZER(j->saida,"AVL: nos=%lu altura=%d EE=%lu DD=%lu ED=%lu DE=%lu",
-            (unsigned long)a->n,avl_altura(a),a->rotacoes[0],a->rotacoes[1],a->rotacoes[2],a->rotacoes[3]);
+        TELA_DIZER(j->saida,"Arvore AVL: %lu numeros; altura de %d niveis.",(unsigned long)a->n,avl_altura(a));
+        tela_rotacoes(j->saida,a->rotacoes);
         TELA_DIZER(j->saida,"Busca existente 800: %s | Busca inexistente -1: %s",
             avl_buscar(a,800) ? "ENCONTRADA" : "FALHOU",avl_buscar(a,-1) ? "FALHOU" : "AUSENTE");
         ok = ok && avl_verificar(a) && avl_buscar(a,800) != NULL && avl_buscar(a,-1) == NULL;
     }
-    feedback(j,ok,ok ? "AVL balanceada; buscas conferidas." : "Falha na demonstracao AVL.");
+    feedback(j,ok,ok ? "Arvore AVL equilibrada; as duas procuras deram a resposta esperada." : "Nao consegui terminar a demonstracao da Arvore AVL.");
     avl_destruir(a); busca_destruir(r); grafo_destruir(g); return ok;
 }
 
@@ -1116,8 +1169,8 @@ static int solver_f5(Jogo *j)
     ResultadoBusca *r = NULL;
     int ok1, ok2, ok3 = 0, passo, comparou = 0, consistente;
     char motivo[180] = "Falha ao construir mapa/busca.";
-    tela_caixa(j->saida,"SOLVER F5 - AUDITORIA AUTOMATICA INTEGRADA",
-        "Vou executar F1, F2 e F3 em resumo e conferir seus resultados.\n"
+    tela_caixa(j->saida,"SOLVER DA FASE 5 - CONFERENCIA DAS FASES",
+        "Vou resolver as fases 1, 2 e 3 em resumo e conferir os resultados.\n"
         "O relatorio abaixo usa provas automaticas, nao selos do jogador.\n"
         "O cofre aberto ao final e ilustrativo. Nenhum selo sera concedido.");
     ok1 = solver_f1(j,0); ok2 = solver_f2(j,0);
@@ -1130,10 +1183,11 @@ static int solver_f5(Jogo *j)
         comparou = relatorio_comparativo(j->saida,j->semente,1,2);
     }
     consistente = ok1 && ok2 && ok3 && comparou;
-    tela_caixa(j->saida,"RELATORIO F5 - CONSISTENCIA FINAL",
-        "F1: ordem + integridade. F2: replay valido da menor sequencia.\n"
-        "F3: trilha autenticada; comparativo ordenado por estados explorados.");
-    TELA_DIZER(j->saida,"F1=%s | F2=%s | F3=%s | Comparativo=%s",
+    tela_caixa(j->saida,"RELATORIO DA FASE 5 - TUDO COMBINA?",
+        "Fase 1: fichas em ordem, sem perder nenhuma.\n"
+        "Fase 2: a menor sequencia de jogadas passou nas regras.\n"
+        "Fase 3: trilha valida. Veja qual busca examinou menos fichas.");
+    TELA_DIZER(j->saida,"Fase 1: %s; fase 2: %s; fase 3: %s; comparacao: %s.",
         ok1 ? "OK" : "FALHA",ok2 ? "OK" : "FALHA",ok3 ? "OK" : "FALHA",comparou ? "OK" : "FALHA");
     if (r != NULL) busca_imprimir(g,r,j->saida);
     TELA_DIZER(j->saida,"Trilha: %s",motivo);
@@ -1149,11 +1203,15 @@ static void solver(Jogo *j)
     int opcao;
     while (!j->fim) {
         topo(j,"SOLVER DAS CINCO FASES - NAO CONCEDE SELO");
+        tela_caixa(j->saida,"O QUE O SOLVER FAZ",
+            "Solver e o ajudante que resolve e mostra como pensou.\n"
+            "Escolha uma fase ou veja todas. Ele segue as mesmas regras.\n"
+            "So voce ganha selos ao jogar. Aqui e apenas demonstracao.");
         if (!perguntar(j,
             "1) Fase 1 - ordenar e auditar o lote atual\n"
-            "2) Fase 2 - BFS real da triagem e replay\n"
-            "3) Fase 3 - BFS/DFS do mapa, passo a passo e arvore\n"
-            "4) Fase 4 - chaves de estados e desenho da AVL\n"
+            "2) Fase 2 - Busca em Largura (BFS) e jogadas explicadas\n"
+            "3) Fase 3 - comparar as buscas do mapa e ver cada passo\n"
+            "4) Fase 4 - fichas e desenho da Arvore AVL\n"
             "5) Fase 5 - auditoria automatica integrada\n"
             "6) Resolver todas - fases 1 a 5 em sequencia\n"
             "0) VOLTAR - menu principal",0,6,&opcao) || opcao == 0) return;
@@ -1187,14 +1245,14 @@ static void configurar(Jogo *j)
     char s[512];
     int n;
     topo(j,"CONFIGURAR - Modo avaliador libera acesso, nao concede selos.");
-    TELA_DIZER(j->saida,"Semente decimal 0..4294967295 (atual %lu):\n> ",j->semente);
+    TELA_DIZER(j->saida,"Semente e o numero que repete o mesmo embaralhamento.\nEscolha de 0 a 4294967295 (atual %lu):\n> ",j->semente);
     while (ler(j,s,sizeof s)) {
         if (igual(s,"VOLTAR")) return;
         if (semente_ler(s,&j->semente)) break;
         TELA_DIZER(j->saida,"Semente invalida.\n> ");
     }
     if (j->fim) return;
-    if (!perguntar(j,"Quantidade N de registros (0..9999)",0,9999,&n)) return;
+    if (!perguntar(j,"Quantas fichas voce quer? Digite de 0 a 9999.",0,9999,&n)) return;
     j->quantidade = n;
     if (perguntar(j,"0) Modo normal - liberar fases aos poucos\n1) Modo avaliador - acesso a todas as fases\nVOLTAR - menu principal",0,1,&n)) j->avaliador = n;
 }
@@ -1207,8 +1265,8 @@ static void resultados(Jogo *j)
     Grafo *g;
     char nome[100];
     topo(j,"RESULTADOS / RELATORIO");
-    if (!perguntar(j,"1) Ordenacao - comparar Bubble, Merge e Quick\n2) Buscas - comparar caminhos e trabalho\n3) Salvar - gerar relatorio completo\n0) VOLTAR - menu principal",0,3,&op) || op == 0) return;
-    if (!perguntar(j,"Repeticoes R (1..20)",1,20,&r)) return;
+    if (!perguntar(j,"1) Ordenacao - comparar Bubble Sort, Merge Sort e Quick Sort\n2) Buscas - comparar caminhos e trabalho\n3) Salvar - gerar relatorio completo\n0) VOLTAR - menu principal",0,3,&op) || op == 0) return;
+    if (!perguntar(j,"Quantas vezes repetir para medir a media? Digite de 1 a 20.",1,20,&r)) return;
     if (op != 1 && !perguntar(j,"1) Tempo - mais rapido primeiro\n2) Estados - menos explorados primeiro\nVOLTAR - menu principal",1,2,&j->criterio)) return;
     if (op == 1) {
         if (!relatorio_ordenacao(j->saida,j->semente,r)) TELA_DIZER(j->saida,"[RECUSADO] Falha no benchmark.\n");
@@ -1231,19 +1289,19 @@ static void instrucoes(Jogo *j)
     topo(j,"COMO JOGAR EM 5 MINUTOS");
     tela_caixa(j->saida,"COMECE AQUI",
         "1) No menu principal, digite 1 (Jogar) e depois 1 (fase 1).\n"
-        "2) Digite M 4: o programa organiza e confere os registros.\n"
+        "2) Escolha 2 (Merge Sort), depois 4 (ordem completa das fichas).\n"
         "3) Ao ganhar um selo, aperte ENTER e escolha a proxima fase.");
     tela_caixa(j->saida,"UM PASSO DE CADA VEZ",
         "Fase 2: compare a frente da FILA e o proximo alvo da LISTA.\n"
         "Fase 2: digite 2 para FILA -> PILHA; o item e automatico.\n"
-        "Fase 3: mova por letras. Procure pistas antes das portas.\n"
+        "Fase 3: escolha o numero do destino. Pegue chaves antes das portas.\n"
         "Fase 4: compare lugar, pistas e energia. Experimente a arvore.\n"
-        "Fase 5: digite ANTERIOR para conferir a trilha que voce concluiu.");
+        "Fase 5: escolha 1 para conferir a trilha que voce concluiu.");
     tela_caixa(j->saida,"SE PRECISAR DE AJUDA",
-        "[DICA] AJUDA explica a fase. R recomeca sem tirar seus selos.\n"
+        "[DICA] A opcao Ajuda explica a fase. 9 recomeca sem tirar selos.\n"
         "0 / VOLTAR retorna ao menu. Nao ha problema em tentar de novo.\n"
-        "Para avaliar qualquer fase: menu 6, informe seed/N e avaliador 1.\n"
-        "Isso libera acesso, mas nao entrega selos automaticamente.\n"
+        "Para abrir qualquer fase: menu 6, escolha semente e quantidade.\n"
+        "Depois escolha 1 (modo avaliador). Isso nao entrega selos.\n"
         "Todos os dados sao ficticios. O solver demonstra sem dar selos.");
     pausar(j);
 }
@@ -1268,9 +1326,9 @@ int jogo_executar(FILE *entrada, FILE *saida)
             "2) Solver ............ veja o computador procurar uma trilha\n"
             "3) Instrucoes ........ como jogar em 5 minutos\n"
             "4) Resultados ........ comparar metodos e salvar relatorio\n"
-            "5) Registro de IAG ... consultar o uso de inteligencia artificial\n"
-            "6) Configurar ........ seed, quantidade e modo avaliador\n"
-            "0) Sair / VOLTAR ..... encerrar o jogo");
+            "5) Inteligencia artificial ... consultar o registro de uso\n"
+            "6) Configurar ........ escolher embaralhamento e quantidade\n"
+            "0) Sair .............. encerrar o jogo");
         TELA_DIZER(saida,"> ");
         if (!ler(&j,s,sizeof s)) break;
         if (igual(s,"VOLTAR")) strcpy(s,"0");
@@ -1290,7 +1348,7 @@ int jogo_executar(FILE *entrada, FILE *saida)
         else if (op == 3) instrucoes(&j);
         else if (op == 4) resultados(&j);
         else if (op == 5) {
-            topo(&j,"REGISTRO DE IAG");
+            topo(&j,"REGISTRO DE INTELIGENCIA ARTIFICIAL");
             relatorio_iag(saida,"dados/iag_log.csv");
         } else configurar(&j);
     }
