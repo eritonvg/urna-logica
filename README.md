@@ -19,14 +19,120 @@ Independente de Verificação, recupere cinco selos:
 
 Cinco selos abrem o Cofre de Verificação. O topo de cada interação mostra
 selos, por exemplo **Selos: [1][2][3][ ][ ] 3/5**. Progresso existe apenas na memória
-da execução. Voltar/reiniciar não remove conquistas. Não há conta, rede,
-API, biblioteca externa nem serviço pago.
+da execução. Voltar/reiniciar não remove conquistas. Não há conta, servidor,
+API remota, biblioteca pronta de algoritmos nem serviço pago.
+
+## Versão HTML
+
+**Abra `dist/urna_logica.html` com dois cliques**, em Chrome, Edge ou Firefox
+recente. Funciona por `file://`, sem instalar nada, sem servidor e sem internet.
+Abra o arquivo completo da pasta `dist`, não `web/index.html` (molde do build).
+
+Comece pela fase 1. Cada fase explica **História / O que vai aprender / O que
+precisa fazer / Como jogar**. Os botões usam nomes por extenso. Cada selo libera
+a próxima fase; o quinto exige os quatro anteriores e uma trilha válida.
+Reiniciar uma fase preserva os selos. **Recomeçar investigação** apaga tudo
+após confirmação. Fechar/recarregar o HTML também começa uma sessão nova:
+não há login, armazenamento persistente ou envio de dados.
+
+### Arquitetura: o HTML realmente usa C
+
+```text
+HTML desenha → JS chama web_api.c → módulos C
+                                  ↓
+                     JSON com estado, métricas e selos
+```
+
+- `src/web_api.c/.h`: guarda a partida e chama ordenação, auditoria, triagem,
+  estados, grafo, AVL, buscas e relatórios existentes. Funções públicas usam
+  `EMSCRIPTEN_KEEPALIVE`. Cada retorno é JSON escapado, montado com
+  `snprintf`/`vsnprintf` em buffer estático de 8 MiB, compartilhado e não
+  reentrante: copie o texto antes da próxima chamada.
+- `web/index.html`, `style.css`, `app.js`: desenham cartas, barras, esteira,
+  caixa, colar, lixeira, mapa SVG, árvore SVG, relatório e cadeados. JavaScript
+  envia escolhas e desenha respostas; não valida jogadas, calcula soluções,
+  balanceia árvores nem concede selos.
+- A triagem chama `triagem_pode`/`triagem_fazer`. Seu desenho lê a codificação
+  pública de `triagem_chave` (base 7/separadores documentados no header), sem
+  acessar campos privados ou manter outra fila em JavaScript.
+- O mapa usa `movimento_valido`/`aplicar_movimento`. A árvore vem da AVL própria.
+  O relatório chama `relatorio_consistencia`/`relatorio_comparativo`. Arquivos
+  temporários ficam no sistema de arquivos em memória do WebAssembly, não no
+  disco do jogador.
+- **Solver** usa uma partida separada, sem selos. As cinco demonstrações e a
+  opção de rodar todas usam os algoritmos C. Na fase 2, a BFS real calcula a
+  sequência mínima; **Próximo passo do replay** reaplica uma ação por vez pela
+  validação manual. O cofre do Solver final é apenas ilustrativo.
+
+Na fase 1, cada método recebe uma cópia do mesmo lote. A tela mostra até 100
+cartas, mas o C ordena e audita todas as 0–9999 fichas. Mudar o critério limpa
+as barras anteriores para não comparar ordens diferentes. Tempos são medidos
+em milissegundos e variam; zero pode ser uma medida abaixo da resolução do
+relógio. A tabela compara os mapas pequeno e grande; o relatório completo
+inclui também os cenários de 20 e 40 lugares e ordena seus resultados com o
+Merge Sort original.
+
+### Recompilar a versão web
+
+O HTML pronto **não precisa de Emscripten**. Para modificá-lo, instale o SDK
+fora do projeto (Linux/macOS; requer Git, Python 3 e Bash):
+
+```sh
+git clone https://github.com/emscripten-core/emsdk.git "$HOME/repos/emsdk"
+"$HOME/repos/emsdk/emsdk" install 7.0.1
+"$HOME/repos/emsdk/emsdk" activate 7.0.1
+source "$HOME/repos/emsdk/emsdk_env.sh"
+make web
+# equivalente: ./build_web.sh
+```
+
+Versão usada: **Emscripten 7.0.1**, em `~/repos/emsdk`, fora do projeto.
+O script encontra `emcc` no PATH ou carrega `${EMSDK:-$HOME/repos/emsdk}`.
+Compila os módulos C **sem `src/main.c` nem `src/jogo.c`** (loop de console),
+combina os fontes web e gera **somente `dist/urna_logica.html`**, usando
+`-sSINGLE_FILE=1`: o WebAssembly está embutido no HTML. A pilha C tem 1 MiB
+com verificação de estouro, para acomodar os relatórios e buscas recursivas.
+Não há CDN, framework,
+fonte remota, `.wasm` separado ou dependência de rede. `build/web/` contém
+intermediários descartáveis; `make clean` preserva o HTML de entrega.
+Console, `build.bat` e Dev-C++ não dependem do SDK.
+
+### Testes e capturas web
+
+```sh
+make test       # inclui tests/test_web_api.c com GCC nativo
+make sanitize   # inclui a API com ASan/UBSan
+make demo       # console original, sem Emscripten
+make web        # C→WebAssembly com -Werror
+
+# Para repetir a verificação visual automatizada:
+python3 -m pip install --user playwright
+python3 -m playwright install chromium
+python3 tests/web_smoke.py
+```
+
+O teste nativo reconhece a gramática do JSON e joga as cinco fases pela API:
+sorts, recusa de ordem incompleta, lote vazio, movimentos, desfazer, reiniciar,
+portas, perguntas, inserções/rotação/buscas AVL, auditoria e requisito dos
+quatro selos. Também executa os cinco Solvers e confirma seu isolamento.
+O teste do navegador abre `file://`, joga por cliques, testa recusas, executa
+o Solver completo, confere zero selos após demonstração isolada, detecta
+erros de console/JavaScript e requisições HTTP, e salva capturas reais:
+
+- `docs/web/fase1.png` a `fase5.png`;
+- `docs/web/cofre_aberto.png`;
+- `docs/web/solver2_replay.png`, `solver4_avl.png`, `solver5_relatorio.png`;
+- `docs/web/mobile.png` (390 px).
+
+Verificação em Chromium headless/Linux. Firefox, Safari, Windows e Dev-C++
+não foram executados nesta rodada. Dados fictícios e apartidários, offline.
 
 ## 2. Compilar e executar
 
 Execute **na raiz do projeto**: dados/ e resultados/ são caminhos relativos.
 Fontes e console usam ASCII para o Windows; este documento usa acentos.
-Só são usados headers padrão: stdio, stdlib, string, time, ctype.
+O console usa headers padrão: stdio, stdlib, string, time, ctype. A ponte web
+usa também stdarg; o header do Emscripten só é incluído no build WebAssembly.
 
 ### Linux
 

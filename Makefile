@@ -5,7 +5,7 @@ CPPFLAGS = -Isrc -Itests
 LDFLAGS =
 BIN = build
 NOMES = aleatorio registro ordenacao pilha fila lista triagem grafo estado avl busca relatorio jogo integracao
-EXECUTAVEIS = $(addprefix $(BIN)/teste_,$(NOMES))
+EXECUTAVEIS = $(addprefix $(BIN)/teste_,$(NOMES)) $(BIN)/test_web_api
 
 all: urna
 
@@ -13,7 +13,7 @@ testes: $(EXECUTAVEIS)
 
 $(EXECUTAVEIS): src/tela.h
 
-FONTES = $(filter-out src/main.c,$(wildcard src/*.c))
+FONTES = $(filter-out src/main.c src/web_api.c,$(wildcard src/*.c))
 HEADERS = $(wildcard src/*.h)
 urna: src/main.c $(FONTES) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ src/main.c $(FONTES) $(LDFLAGS)
@@ -26,6 +26,10 @@ $(BIN)/teste_integracao: tests/teste_integracao.c tests/apoio.h $(FONTES) $(HEAD
 
 $(BIN)/teste_jogo: tests/teste_jogo.c tests/apoio.h $(FONTES) $(HEADERS) | $(BIN)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_jogo.c $(FONTES) $(LDFLAGS)
+
+WEB_FONTES = $(filter-out src/jogo.c,$(FONTES)) src/web_api.c
+$(BIN)/test_web_api: tests/test_web_api.c tests/apoio.h $(WEB_FONTES) $(HEADERS) | $(BIN)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/test_web_api.c $(WEB_FONTES) $(LDFLAGS)
 
 $(BIN):
 	mkdir -p $(BIN)
@@ -80,6 +84,10 @@ test: testes
 	./$(BIN)/teste_relatorio
 	./$(BIN)/teste_jogo
 	./$(BIN)/teste_integracao
+	./$(BIN)/test_web_api
+
+web:
+	./build_web.sh
 
 demo: urna
 	./urna < dados/demo_completa.txt
@@ -91,4 +99,4 @@ sanitize:
 clean:
 	rm -rf build build_san urna urna.exe
 
-.PHONY: all testes test sanitize demo clean
+.PHONY: all testes test sanitize demo clean web
