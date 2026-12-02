@@ -1,4 +1,49 @@
-# Lotes grandes na Fase 1
+# Web jogavel: estrelas, desafios e animacoes reais
+
+## Nova rodada
+
+O modulo `src/pontuacao.c/.h` decide pontos, estrelas e medalhas, observa a
+ordenacao original e preve giros com uma copia estrutural e `avl_inserir` real.
+Os contadores e resultados coincidem nos quatro criterios e tres algoritmos;
+o tempo de lotes pequenos inclui fotografar o vetor. O console nao mudou.
+JavaScript apenas desenha/interpola estados recebidos, gera notas WebAudio e
+guarda ranking/silencio. A posicao de insercao no top 10 e calculada no C.
+
+Novas capturas reais:
+
+- `traco_ordenacao.png`: 10 fichas, fotografia 2 do Bubble Sort e comparados
+  destacados; a animacao interpola as posicoes fornecidas pelo C.
+- `quiz_avl.png`: cinco respostas, arvore apos insercao e medalha Mestre da AVL.
+- `ranking.png`: mural local com limite de dez registros e nomes escapados.
+- `fase1.png` a `fase5.png`, `cofre_aberto.png` e `mobile.png`: notas, criterios,
+  controles de animacao/som, medalhas, salas clicaveis, personagem e cofre.
+
+O roteiro verifica animacoes ativas nas fichas, evidencias, personagem e AVL;
+tambem verifica pular, velocidade zero e `prefers-reduced-motion`. As respostas
+do quiz ficam ocultas ate a escolha; replay e Solver nao acumulam pontos.
+O teste checa armazenamento do mute, top 10, limpeza e nomes com `<`/`>`.
+
+Verificacao local em Chromium, Firefox e WebKit, via `file://`, sem rede:
+
+```text
+Resultado pontuacao: 91 OK, 0 FALHA
+Resultado web_api: 389 OK, 0 FALHA
+Resultado robustez: 47566206 verificacoes OK, 0 FALHA; seed=0xc0ffee.
+WEB: file://; cinco fases jogadas por cliques; cinco selos; cofre aberto.
+SOLVER: cinco fases em sequencia; BFS real com replay; nenhum selo manual concedido.
+NAVEGADOR: 0 erros de console/JavaScript; 0 requisicoes HTTP; desktop e mobile sem overflow.
+DIVERSAO: C calcula estrelas/corrida/quiz/medalhas; traco, mapa clicavel, som/mute, ranking top 10 e reduced-motion verificados.
+```
+
+`make test`, `make sanitize`, `make robustez`, `make demo` e `make web`
+concluidos sem warnings GCC ou diagnosticos de sanitizadores. Apos um ajuste
+de limpeza no shutdown da API, seus testes normais/sanitizados foram refeitos
+isoladamente (389 verificacoes). Os demais testes nao tiveram entradas alteradas.
+Capturas versionadas sao do Chromium; as outras duas execucoes ficam em
+`/home/ubuntu/urna/diversao_{firefox,webkit}_capturas/` no ambiente de verificacao.
+Nao foi feita escuta humana do audio nem teste em Windows fisico/Safari.
+
+## Historico: lotes grandes na Fase 1
 
 ## Identidade vinho/vermelha e IPT
 
@@ -88,4 +133,5 @@ nativo da API e sua execução ASan/UBSan produziram:
 Resultado web_api: 219 OK, 0 FALHA
 ```
 
-Não foram testados Safari, Firefox, Windows ou Dev-C++ nesta rodada.
+Na rodada original abaixo, nao foram testados Safari, Firefox, Windows ou
+Dev-C++. A nova rodada acima inclui os tres motores Playwright no Linux.

@@ -47,7 +47,41 @@ precisa fazer / Como jogar**. Os botões usam nomes por extenso. Cada selo liber
 a próxima fase; o quinto exige os quatro anteriores e uma trilha válida.
 Reiniciar uma fase preserva os selos. **Recomeçar investigação** apaga tudo
 após confirmação. Fechar/recarregar o HTML também começa uma sessão nova:
-não há login, armazenamento persistente ou envio de dados.
+não há login ou envio de dados. Apenas o ranking local e o botão de som ficam
+guardados no navegador; limpar os dados do navegador apaga essas preferências.
+
+### Estrelas, desafios e animações
+
+- Cada primeiro selo fixa de 1 a 3 estrelas: 100 pontos de conclusão mais
+  100 por estrela. A última fase acrescenta 100. Os critérios ficam na tela:
+  recusas reduzem estrelas; triagem perfeita usa 7 movimentos; mapa perfeito
+  termina com pelo menos 3 de energia. Reiniciar uma fase não limpa recusas.
+- **Corrida dos algoritmos:** aposte antes de correr. O C ordena cópias do mesmo
+  lote e compara o número real de comparações. Empates aceitam qualquer vencedor;
+  uma aposta por investigação, com bônus de 150. Acima de 20.000 fichas, Bubble
+  não participa. A corrida usa sempre o critério completo, respeitando as travas.
+- Para ver fichas se moverem, gere **10 a 40**. O comparador C fotografa o vetor
+  antes de cada comparação e ao final. Os contadores/resultados não mudam; o
+  tempo inclui a captura. Merge pode mostrar cópias intermediárias repetidas.
+  Acima de 40, a ordenação usa o caminho original sem gravar quadros.
+- Na triagem, evidências deslizam; no mapa, clique nas salas ou use o teclado
+  para andar com o detetive. O C continua recusando portas e passos inválidos.
+  A árvore anima as posições reais dos nós antes/depois da inserção e rotação.
+- **Adivinhe a rotação:** cinco perguntas, geradas no C; a resposta fica oculta
+  até você escolher. Cada acerto vale 50 pontos. O C insere numa cópia exata da
+  árvore para prever o giro, e insere na árvore mostrada após a resposta.
+- Medalhas são decididas em C: Sem erros (cinco selos sem recusa até cada selo),
+  Mestre da AVL (quatro previsões certas), Corredor (aposta certa), Detetive
+  completo (cinco selos). Solver não dá pontos, estrelas, medalhas ou selos.
+- Velocidade, pular e `prefers-reduced-motion` controlam animações. Ative o som
+  para ouvir notas WebAudio, sem arquivos externos. Som começa silenciado.
+- Guarde seu nome opcional e pontuação no **top 10 local** da fase 5. A posição
+  vem do C; JavaScript só guarda/desenha os registros em `localStorage`.
+  O ranking não é autenticado: dados locais podem ser alterados pelo usuário.
+
+`src/pontuacao.c/.h` calcula notas, bônus e medalhas; instrumenta os algoritmos
+C existentes e prevê rotações com `avl_inserir`. `web/diversao.js` só apresenta,
+anima, toca som e persiste o ranking/preferência. Não há algoritmo de jogo em JS.
 
 ### Arquitetura: o HTML realmente usa C
 

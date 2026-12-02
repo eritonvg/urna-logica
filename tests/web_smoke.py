@@ -73,6 +73,7 @@ def main():
 
         def captura(nome):
             """Salva estado efetivamente renderizado, sem animacoes intermediarias."""
+            page.evaluate("window.scrollTo(0,0)")
             contrastes.extend({"captura": nome, **falha} for falha in contraste())
             if not args.preservar_capturas or not (capturas / nome).exists():
                 page.screenshot(path=str(capturas / nome), full_page=True, animations="disabled")
@@ -89,6 +90,11 @@ def main():
             page.wait_for_function("!ocupado")
 
         expect(page.locator("#quantidade")).to_have_value("100")
+        expect(page.locator('.score-total')).to_contain_text('0 pontos')
+        clicar('Ativar som')
+        assert page.evaluate("JSON.parse(localStorage.getItem('urna-silencio'))") is False
+        clicar('Silenciar')
+        assert page.evaluate("JSON.parse(localStorage.getItem('urna-silencio'))") is True
         assert page.evaluate("tempo(0)") == "menos de 0,1 ms (rápido demais para o relógio do navegador)"
         for n in [10, 100, 1000, 10000, 100000, 1000000]:
             page.locator(f'[data-quantidade="{n}"]').click()
@@ -104,6 +110,19 @@ def main():
         clicar("Gerar e embaralhar lote")
         esperar()
         expect(page.locator(".record")).to_have_count(10)
+        page.locator('#velocidade').select_option('120')
+        clicar('Bubble Sort')
+        esperar()
+        page.wait_for_function("document.querySelectorAll('.trace-card').length === 10")
+        assert page.evaluate('estado.diversao.traco.quadros.length > 1 && estado.diversao.fases[0].estrelas === 3')
+        page.wait_for_function("document.getAnimations().some(a=>a.effect.target.dataset.peca?.startsWith('traco-') && a.effect.getKeyframes()[0].translate !== '0px 0px')")
+        captura('traco_ordenacao.png')
+        clicar('Pular animação')
+        expect(page.locator('#traco-passo')).to_contain_text('pulada')
+        clicar('Apostar em Merge Sort')
+        esperar()
+        assert page.evaluate('estado.diversao.corrida !== 0 && estado.jogo.fase1.metricas.every(m=>m.medido)')
+        page.locator('#velocidade').select_option('0')
         page.locator("#quantidade").fill("1000")
         expect(page.locator("#quantidade-slider")).to_have_value("400")
         clicar("Gerar e embaralhar lote")
@@ -163,11 +182,13 @@ def main():
         expect(page.locator(".learned")).to_contain_text("SELO 1 CONQUISTADO")
         expect(page.locator(".chart-row")).to_have_count(3)
         captura("fase1.png")
+        page.locator('#velocidade').select_option('120')
 
         clicar("Ir para a fase 2 →")
         page.locator("#movimento-1").click()
         expect(page.locator(".notice")).to_contain_text("RECUSADO")
         page.locator("#movimento-2").click()
+        assert page.evaluate("document.getAnimations().some(a=>a.effect.target.dataset.peca?.startsWith('evidencia-'))")
         page.locator("#movimento-1").click()
         page.locator("#movimento-1").click()
         expect(page.locator(".notice")).to_contain_text("E3 nao pode ir para a LISTA")
@@ -177,16 +198,23 @@ def main():
         expect(page.locator(".learned")).to_contain_text("SELO 2 CONQUISTADO")
 
         clicar("Ir para a fase 3 →")
-        page.locator('[data-api="web_f3_move"][data-args="[2]"]').click()
-        page.locator('[data-api="web_f3_move"][data-args="[3]"]').click()
+        page.locator('[data-mapa="2"]').click()
+        assert page.evaluate("document.getAnimations().some(a=>a.effect.target.dataset.peca === 'personagem')")
+        page.locator('[data-mapa="3"]').press('Enter')
         expect(page.locator(".notice")).to_contain_text("RECUSADO")
-        page.locator('[data-api="web_f3_move"][data-args="[4]"]').click()
+        page.locator('[data-mapa="4"]').click()
         captura("fase3.png")
         for destino in [2, 3, 5]:
             page.locator(f'[data-api="web_f3_move"][data-args="[{destino}]"]').click()
         expect(page.locator(".learned")).to_contain_text("SELO 3 CONQUISTADO")
 
         clicar("Ir para a fase 4 →")
+        for resposta in [3, 4, 0, 1, 2]:
+            clicar('Novo desafio de rotação')
+            assert page.evaluate('estado.diversao.quiz.resposta === -2')
+            page.locator(f'[data-api="web_rotation_answer"][data-args="[{resposta}]"]').click()
+        assert page.evaluate('estado.diversao.quiz.acertos === 5 && (estado.diversao.medalhas & 2) !== 0')
+        captura('quiz_avl.png')
         clicar("1 · São iguais")
         expect(page.locator(".notice")).to_contain_text("Resposta incorreta")
         clicar("2 · São diferentes")
@@ -194,6 +222,7 @@ def main():
         for chave in [10, 20, 30]:
             page.locator("#numero-arvore").fill(str(chave))
             clicar("Colocar na árvore")
+        assert page.evaluate("document.getAnimations().some(a=>a.effect.target.dataset.peca?.startsWith('arvore-'))")
         expect(page.locator(".hint")).to_contain_text("Rotacao simples a esquerda")
         expect(page.locator(".tree text").first).to_be_visible()
         captura("fase4.png")
@@ -211,6 +240,18 @@ def main():
         expect(page.locator(".celebration h2")).to_have_text("O cofre está aberto!")
         expect(page.locator("#progresso")).to_have_text("5 de 5 selos · Cofre aberto!")
         expect(page.locator("tbody tr")).to_have_count(6)
+        assert page.evaluate('estado.diversao.fases.every(f=>f.estrelas>=1 && f.estrelas<=3) && (estado.diversao.medalhas & 8) !== 0')
+        page.locator('#nome-ranking').fill('Ana <IPT>')
+        clicar('Guardar pontuação')
+        expect(page.locator('#ranking-aviso')).to_contain_text('guardada')
+        assert page.evaluate("JSON.parse(localStorage.getItem('urna-ranking'))[0].nome === 'Ana <IPT>'")
+        for _ in range(11):
+            clicar('Guardar pontuação')
+        assert page.evaluate("JSON.parse(localStorage.getItem('urna-ranking')).length === 10")
+        clicar('Limpar ranking')
+        assert page.evaluate("JSON.parse(localStorage.getItem('urna-ranking')).length === 0")
+        clicar('Guardar pontuação')
+        captura('ranking.png')
         captura("cofre_aberto.png")
 
         page.locator("#abrir-solver").click()
@@ -249,6 +290,12 @@ def main():
         esperar()
         expect(page.locator('#quantidade')).to_have_value('10')
         expect(page.locator('.record')).to_have_count(10)
+        assert page.evaluate("JSON.parse(localStorage.getItem('urna-silencio'))") is True
+        page.emulate_media(reduced_motion='reduce')
+        clicar('Bubble Sort')
+        esperar()
+        assert page.evaluate("document.querySelectorAll('.trace-card').length === 0")
+        page.emulate_media(reduced_motion='no-preference')
         clicar("Recomeçar investigação")
         clicar("Apagar e recomeçar")
         page.set_viewport_size({"width": 390, "height": 844})
@@ -259,6 +306,7 @@ def main():
         print("WEB: file://; cinco fases jogadas por cliques; cinco selos; cofre aberto.")
         print("SOLVER: cinco fases em sequencia; BFS real com replay; nenhum selo manual concedido.")
         print("NAVEGADOR: 0 erros de console/JavaScript; 0 requisicoes HTTP; desktop e mobile sem overflow.")
+        print("DIVERSAO: C calcula estrelas/corrida/quiz/medalhas; traco, mapa clicavel, som/mute, ranking top 10 e reduced-motion verificados.")
         print("VISUAL: identificacao IPT textual; contraste WCAG AA do texto nas capturas, incluindo SVGs.")
         browser.close()
 

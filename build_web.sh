@@ -22,7 +22,7 @@ if logo.is_file():
     imagem = '<img src="data:image/png;base64,' + dados + '" alt="IPT, marca autorizada" style="display:block;max-width:100%;max-height:64px;margin-bottom:8px">'
 shell = shell.replace('<!-- IPT_LOGO -->', imagem)
 shell = shell.replace('<!-- CSS -->', '<style>' + Path('web/style.css').read_text() + '</style>')
-shell = shell.replace('<!-- APP -->', '<script>' + Path('web/app.js').read_text() + '</script>')
+shell = shell.replace('<!-- APP -->', '<script>' + Path('web/diversao.js').read_text() + '\n' + Path('web/app.js').read_text() + '</script>')
 Path('build/web/shell.html').write_text(shell)
 PY
 fontes=()

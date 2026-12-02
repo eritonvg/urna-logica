@@ -4,7 +4,7 @@ CFLAGS = -Wall -Wextra -std=c99 -pedantic -g
 CPPFLAGS = -Isrc -Itests
 LDFLAGS =
 BIN = build
-NOMES = aleatorio registro ordenacao pilha fila lista triagem grafo estado avl busca relatorio jogo integracao
+NOMES = aleatorio registro ordenacao pilha fila lista triagem grafo estado avl busca relatorio jogo integracao pontuacao
 EXECUTAVEIS = $(addprefix $(BIN)/teste_,$(NOMES)) $(BIN)/test_web_api
 
 all: urna
@@ -69,6 +69,9 @@ $(BIN)/teste_busca: tests/teste_busca.c tests/apoio.h $(BUSCA_FONTES) $(BUSCA_HE
 $(BIN)/teste_avl: tests/teste_avl.c tests/apoio.h src/avl.c src/avl.h | $(BIN)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_avl.c src/avl.c $(LDFLAGS)
 
+$(BIN)/teste_pontuacao: tests/teste_pontuacao.c tests/apoio.h src/pontuacao.c src/pontuacao.h src/ordenacao.c src/registro.c src/aleatorio.c src/avl.c $(HEADERS) | $(BIN)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/teste_pontuacao.c src/pontuacao.c src/ordenacao.c src/registro.c src/aleatorio.c src/avl.c $(LDFLAGS)
+
 test: testes
 	./$(BIN)/teste_aleatorio
 	./$(BIN)/teste_registro
@@ -85,6 +88,7 @@ test: testes
 	./$(BIN)/teste_jogo
 	./$(BIN)/teste_integracao
 	./$(BIN)/test_web_api
+	./$(BIN)/teste_pontuacao
 
 web:
 	./build_web.sh

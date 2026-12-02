@@ -9,6 +9,14 @@
 const char *web_init(void);
 /* Consulta sem jogar; inicializa na primeira chamada. Retorna JSON. */
 const char *web_state(void);
+/* Corrida por comparacoes, aposta 1..3; bonus unico calculado no C. */
+const char *web_race(int aposta);
+/* Gera desafio AVL ou responde: 0 nenhuma; 1 EE; 2 DD; 3 ED; 4 DE. */
+const char *web_rotation_start(void);
+const char *web_rotation_answer(int resposta);
+/* Ranking: slots ausentes recebem -1; posicao calculada no C, empate apos. */
+void web_rank_slot(int indice, int valor);
+int web_rank_position(void);
 /* Gera N=0..9999 fichas e embaralha pela semente; retorna JSON. */
 const char *web_f1_generate(unsigned int seed, int n);
 /* Embaralha o lote atual com a mesma semente; retorna JSON. */

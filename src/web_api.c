@@ -11,6 +11,7 @@
 #include "triagem.h"
 #include "relatorio.h"
 #include "tela.h"
+#include "pontuacao.h"
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
 #define WEB EMSCRIPTEN_KEEPALIVE
@@ -43,6 +44,10 @@ static const char *nomes_movimentos[] = {"", "FILA -> LISTA", "FILA -> PILHA", "
 static char json[8*1024*1024];
 static size_t usado;
 static int excedeu;
+static Pontuacao pontos;
+static Traco traco;
+static int fase_evento, quiz_chave, quiz_prevista = -2;
+static Avl *quiz_arvore;
 
 /* Formata mensagem da interface; recebe formato/argumentos; O(bytes). */
 static void informar(int ok, const char *formato, ...)
@@ -143,7 +148,7 @@ static int ordenar(PartidaWeb *p, int algoritmo, int criterio, int premiar)
         if (grande && (a == 1 || (a == 3 && criterio < 4))) continue;
         Lote *c = lote_copiar(p->origem);
         int pos, integridade;
-        if (!c || !ordenar_registros(c->itens,c->n,a,criterio,&p->metricas[a-1])) {
+        if (!c || !(premiar ? ordenar_com_traco(c->itens,c->n,a,criterio,&p->metricas[a-1],&traco) : ordenar_registros(c->itens,c->n,a,criterio,&p->metricas[a-1]))) {
             lote_destruir(c); informar(0,"Falha de ordenacao/memoria."); return 0;
         }
         pos = esta_ordenado(c->itens,c->n,4);
@@ -318,9 +323,13 @@ static void partida_json(const PartidaWeb *p)
 /* Constroi JSON valido ou erro completo (nunca um JSON cortado). O(snapshot). */
 static const char *responder(void)
 {
-    int i;
+    int i, j;
     usado = 0; excedeu = 0;
     if (!inicializado) return "{\"ok\":false,\"message\":\"Partida encerrada ou sem memoria.\"}";
+    if (fase_evento) {
+        pontuacao_jogada(&pontos,fase_evento,sucesso,!!(manual.selos & (1U<<(fase_evento-1))),manual.estado.energia);
+        fase_evento = 0;
+    }
     anexar("{\"ok\":%s,\"message\":",sucesso ? "true" : "false"); texto(aviso);
     anexar(",\"aberto\":%s,\"podeJogar\":[true",manual.selos == 31U ? "true" : "false");
     for (i = 1; i < 5; i++) anexar(",%s",manual.selos & (1U<<(i-1)) ? "true" : "false");
@@ -328,6 +337,19 @@ static const char *responder(void)
     anexar(",\"solver\":{\"fase\":%d,\"todas\":%s,\"passo\":%d,\"total\":%d,\"encontrou\":%s,\"expandidos\":%ld,\"gerados\":%ld,\"podados\":%ld,\"tempo\":%.6f,\"acoes\":[",fase_solver,todas ? "true" : "false",passo_solver,solucao.n,solucao.encontrou ? "true" : "false",solucao.expandidos,solucao.gerados,solucao.podados,solucao.tempo_ms);
     for (i = 0; i < solucao.n; i++) { anexar("%s{\"movimento\":%d,\"item\":%d,\"nome\":",i ? "," : "",(int)solucao.acoes[i],solucao.itens[i]); texto(nomes_movimentos[(int)solucao.acoes[i]]); anexar("}"); }
     anexar("],\"jogo\":"); if (fase_solver) partida_json(&demonstracao); else anexar("null");
+    anexar("},\"diversao\":{\"total\":%d,\"medalhas\":%u,\"corrida\":%d,\"aposta\":%d,\"vencedor\":%d,\"fases\":[",pontos.total,pontos.medalhas,pontos.corrida,pontos.aposta,pontos.vencedor);
+    for (i = 0; i < 5; i++) anexar("%s{\"estrelas\":%d,\"pontos\":%d,\"erros\":%d,\"tentativas\":%d}",i ? "," : "",pontos.estrelas[i],pontos.pontos[i],pontos.erros[i],pontos.tentativas[i]);
+    anexar("],\"quiz\":{\"chave\":%d,\"respondido\":%d,\"rodadas\":%d,\"acertos\":%d,\"resposta\":%d,\"arvore\":",quiz_chave,pontos.respondido,pontos.quiz,pontos.acertos,pontos.respondido ? quiz_prevista : -2);
+    arvore(quiz_arvore ? quiz_arvore->raiz : NULL);
+    anexar("},\"traco\":{\"n\":%d,\"quadros\":[",traco.n);
+    for (i = 0; i < traco.quantidade; i++) {
+        anexar("%s[",i ? "," : "");
+        for (j = 0; j < traco.n; j++) anexar("%s%d",j ? "," : "",traco.quadros[i][j]);
+        anexar("]");
+    }
+    anexar("],\"comparados\":[");
+    for (i = 0; i < traco.quantidade; i++) anexar("%s[%d,%d]",i ? "," : "",traco.comparados[i][0],traco.comparados[i][1]);
+    anexar("]}");
     anexar("}}");
     if (excedeu) return "{\"ok\":false,\"message\":\"A visualizacao excedeu o buffer JSON. Reinicie a partida.\"}";
     return json;
@@ -346,6 +368,8 @@ static int acesso(int fase)
 /* Reinicia ambas as memorias e o cofre; JSON. O(memoria anterior+N^2). */
 WEB const char *web_init(void)
 {
+    avl_destruir(quiz_arvore); quiz_arvore = NULL; quiz_chave = 0; quiz_prevista = -2;
+    pontuacao_iniciar(&pontos); memset(&traco,0,sizeof traco); fase_evento = 0;
     liberar(&manual); liberar(&demonstracao);
     inicializado = 0; fase_solver = todas = passo_solver = 0;
     memset(&solucao,0,sizeof solucao);
@@ -367,6 +391,7 @@ WEB const char *web_f1_generate(unsigned int seed, int n)
     lote_embaralhar(novo,seed);
     lote_destruir(manual.origem); lote_destruir(manual.ordenado);
     manual.origem = novo; manual.ordenado = NULL; manual.seed = seed; manual.ultimo = 0;
+    memset(&traco,0,sizeof traco);
     memset(manual.medido,0,sizeof manual.medido); memset(manual.auditado,0,sizeof manual.auditado);
     informar(1,"Lote gerado e embaralhado. Escolha como arrumar as fichas."); return responder();
 }
@@ -378,16 +403,17 @@ WEB const char *web_f1_shuffle(void)
     lote_embaralhar(manual.origem,manual.seed); lote_destruir(manual.ordenado); manual.ordenado = NULL;
     memset(manual.medido,0,sizeof manual.medido);
     memset(manual.auditado,0,sizeof manual.auditado); manual.ultimo = 0;
+    memset(&traco,0,sizeof traco);
     informar(1,"Fichas embaralhadas com a mesma semente."); return responder();
 }
 
 /* Ordena pelo modulo C; selos apenas na memoria manual; O(N^2). */
 WEB const char *web_f1_sort(int algoritmo, int criterio)
-{ if (preparar()) ordenar(&manual,algoritmo,criterio,1); return responder(); }
+{ if (preparar()) { fase_evento = 1; ordenar(&manual,algoritmo,criterio,1); } return responder(); }
 
 /* Movimento automatico, incluindo desfazer, pela regra publica. O(h*6). */
 WEB const char *web_f2_move(int movimento)
-{ if (acesso(2)) mover_triagem(&manual,movimento,1); return responder(); }
+{ if (acesso(2)) { fase_evento = 2; mover_triagem(&manual,movimento,1); } return responder(); }
 
 /* Troca a triagem somente se a alocacao der certo; O(6+h). */
 WEB const char *web_f2_reset(void)
@@ -406,6 +432,7 @@ WEB const char *web_f3_move(int destino)
     Estado novo;
     char motivo[256];
     if (!acesso(3)) return responder();
+    fase_evento = 3;
     if (manual.n_caminho >= 100) informar(0,"Trilha cheia: reinicie o mapa.");
     else if (aplicar_movimento(manual.grafo,manual.estado,destino,&novo,motivo,sizeof motivo)) {
         manual.estado = novo; manual.caminho[manual.n_caminho++] = destino;
@@ -431,6 +458,7 @@ WEB const char *web_f4_answer(int resposta)
     Estado x = {2,0,5}, y = {2,SEQUENCIA,5};
     int iguais;
     if (!acesso(4)) return responder();
+    fase_evento = 4;
     if (manual.pergunta >= 2) { informar(0,"As duas perguntas ja foram respondidas. Experimente a Arvore AVL."); return responder(); }
     if (manual.pergunta == 1) x = y;
     iguais = chave_estado(x) == chave_estado(y);
@@ -488,6 +516,7 @@ WEB const char *web_f4_reset(void)
 WEB const char *web_f4_finish(void)
 {
     if (acesso(4)) {
+        fase_evento = 4;
         if (manual.pergunta < 2) informar(0,"Responda as duas perguntas antes de terminar.");
         else { manual.selos |= 8U; informar(1,"Selo 4 conquistado! Voce aprendeu: lugar, chaves e energia formam um estado; a Arvore AVL guarda estados sem repetir e gira para manter o equilibrio."); }
     }
@@ -546,7 +575,7 @@ static int auditar(PartidaWeb *p, int anteriores, int premiar)
    Mesmo uma trilha correta sem esses selos nao concede selo 5. */
 WEB const char *web_f5_run(void)
 {
-    if (preparar()) auditar(&manual,(manual.selos & 15U) == 15U,1);
+    if (preparar()) { fase_evento = 5; auditar(&manual,(manual.selos & 15U) == 15U,1); }
     return responder();
 }
 
@@ -639,10 +668,78 @@ WEB const char *web_solver_next(void)
     return responder();
 }
 
+/* Roda os sorts existentes no mesmo lote e premia uma unica aposta. */
+WEB const char *web_race(int aposta)
+{
+    long c[3]; int i;
+    if (!preparar()) return responder();
+    if (pontos.corrida || aposta < 1 || aposta > 3 || (aposta == 1 && manual.origem->n > 20000)) {
+        informar(0,"Uma corrida por investigacao. Escolha um algoritmo permitido."); return responder();
+    }
+    memset(manual.medido,0,sizeof manual.medido);
+    fase_evento = 1; ordenar(&manual,4,4,1);
+    if (sucesso) {
+        for (i = 0; i < 3; i++) c[i] = manual.metricas[i].comparacoes;
+        pontuacao_corrida(&pontos,aposta,c,manual.medido);
+        informar(1,pontos.corrida == 1 ? "Aposta certa! Bonus de 150 pontos. Vence quem faz menos comparacoes; empates valem." : "Boa tentativa! Compare as barras reais: vence quem faz menos comparacoes. Bonus apenas na primeira corrida.");
+    }
+    return responder();
+}
+
+/* Sequencias didaticas em C; previsao usa copia exata e a insercao AVL real. */
+WEB const char *web_rotation_start(void)
+{
+    static const int chaves[5][3] = {{30,20,10},{10,20,30},{30,10,20},{10,30,20},{20,10,30}};
+    Avl *a; int i, prevista;
+    if (!acesso(4)) return responder();
+    if (pontos.quiz >= 5 || (quiz_arvore && !pontos.respondido)) {
+        informar(0,"Responda a pergunta atual; sao cinco desafios por investigacao."); return responder();
+    }
+    i = (int)((manual.seed%5U + (unsigned)pontos.quiz)%5U);
+    a = avl_criar(NULL);
+    if (!a || !avl_inserir(a,chaves[i][0],0,NULL) || !avl_inserir(a,chaves[i][1],0,NULL)) {
+        avl_destruir(a); informar(0,"Sem memoria para o desafio."); return responder();
+    }
+    prevista = prever_rotacao(a,chaves[i][2]);
+    if (prevista == -2) { avl_destruir(a); informar(0,"Sem memoria para prever o giro. Tente novamente."); return responder(); }
+    avl_destruir(quiz_arvore); quiz_arvore = a;
+    quiz_chave = chaves[i][2]; quiz_prevista = prevista;
+    pontos.respondido = 0;
+    informar(quiz_prevista != -2,"Qual giro acontece ao inserir %d? Escolha antes de ver o resultado.",quiz_chave);
+    return responder();
+}
+
+/* So aceita uma resposta por desafio e mostra o giro feito no C. */
+WEB const char *web_rotation_answer(int resposta)
+{
+    if (!acesso(4)) return responder();
+    if (!quiz_arvore || pontos.respondido || quiz_prevista == -2 || resposta < 0 || resposta > 4 || pontos.quiz >= 5) {
+        informar(0,"Comece um desafio e escolha uma resposta valida uma unica vez."); return responder();
+    }
+    if (!avl_inserir(quiz_arvore,quiz_chave,0,NULL)) { informar(0,"Sem memoria para inserir."); return responder(); }
+    pontuacao_rotacao(&pontos,resposta == quiz_prevista+1);
+    informar(1,resposta == quiz_prevista+1 ? "Acertou o giro! Mais 50 pontos. Veja a arvore depois da insercao real." : "Ainda nao! Veja o giro e a arvore calculados pelo C. Tente a proxima pergunta.");
+    return responder();
+}
+
 /* Libera memorias para encerramento e testes de vazamento; O(S+N+A). */
 WEB const char *web_shutdown(void)
 {
+    avl_destruir(quiz_arvore); quiz_arvore = NULL;
     liberar(&manual); liberar(&demonstracao); inicializado = 0;
+    pontuacao_iniciar(&pontos); memset(&traco,0,sizeof traco);
+    quiz_chave = 0; quiz_prevista = -2; fase_evento = 0;
     fase_solver = todas = passo_solver = 0; memset(&solucao,0,sizeof solucao);
     return "{\"ok\":true,\"message\":\"Partidas liberadas.\"}";
+}
+
+/* Ranking local: JS fornece apenas os registros guardados; C decide a posicao. */
+static int ranking_local[10];
+WEB void web_rank_slot(int indice, int valor)
+{ if (indice >= 0 && indice < 10) ranking_local[indice] = valor; }
+WEB int web_rank_position(void)
+{
+    int i, posicao = 0;
+    for (i = 0; i < 10; i++) if (ranking_local[i] >= pontos.total) posicao++;
+    return posicao;
 }

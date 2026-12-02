@@ -178,6 +178,45 @@ static void lotes_grandes(void)
 
 /* Fluxo manual completo, recusas/undo/reset/vazio e os cinco Solvers.
    Solucoes sao obtidas dos algoritmos C, depois reaplicadas pela API. */
+/* Exercita recompensas sem permitir que Solver, replay ou respostas repetidas
+   fabriquem pontos. A solucao continua sendo executada nos modulos C. */
+static void diversao(void)
+{
+    const int movimentos[]={2,1,4,1,3,4,1}, destinos[]={2,4,2,3,5};
+    const int respostas[]={3,4,0,1,2};
+    const char *j; int i, total;
+    resposta(web_init(),1); resposta(web_f1_generate(42,10),1);
+    j=resposta(web_f1_sort(2,4),1);
+    verificar(strstr(j,"\"comparados\":[[") && strstr(j,"\"n\":10,\"quadros\":[["),"traco e comparacoes reais presentes em lote pequeno");
+    verificar(strstr(j,"\"diversao\":{\"total\":400")!=NULL,"primeiro selo perfeito vale 400 pontos");
+    j=resposta(web_f1_sort(2,4),1);
+    verificar(strstr(j,"\"diversao\":{\"total\":400")!=NULL,"repetir algoritmo nao acumula pontos");
+    resposta(web_race(0),0); resposta(web_race(2),1);
+    j=resposta(web_race(2),0);
+    verificar(strstr(j,"Uma corrida por investigacao")!=NULL,"corrida so aceita uma aposta por sessao");
+    for(i=0;i<7;i++) resposta(web_f2_move(movimentos[i]),1);
+    for(i=0;i<5;i++) resposta(web_f3_move(destinos[i]),1);
+    resposta(web_rotation_answer(0),0);
+    for(i=0;i<5;i++) {
+        j=resposta(web_rotation_start(),1);
+        verificar(strstr(j,"\"resposta\":-2")!=NULL,"previsao nao e revelada antes da escolha");
+        resposta(web_rotation_start(),0); resposta(web_rotation_answer(9),0);
+        resposta(web_rotation_answer(respostas[i]),1);
+        resposta(web_rotation_answer(respostas[i]),0);
+    }
+    j=resposta(web_rotation_start(),0);
+    verificar(strstr(j,"\"rodadas\":5,\"acertos\":5")!=NULL,"cinco rotacoes ou nenhuma verificadas pelo C");
+    total=atoi(strstr(j,"\"diversao\":{\"total\":")+strlen("\"diversao\":{\"total\":"));
+    resposta(web_solver_start(4),1); j=resposta(web_solver_next(),1);
+    verificar(atoi(strstr(j,"\"diversao\":{\"total\":")+strlen("\"diversao\":{\"total\":"))==total,"Solver nao altera pontuacao");
+    for(i=0;i<10;i++) web_rank_slot(i,i<2?total:-1);
+    verificar(web_rank_position()==2,"C calcula posicao do ranking e desempate");
+    resposta(web_shutdown(),1); j=resposta(web_state(),1);
+    verificar(strstr(j,"\"diversao\":{\"total\":0,\"medalhas\":0")!=NULL,"shutdown nao vaza pontos para inicializacao preguicosa");
+    j=resposta(web_init(),1);
+    verificar(strstr(j,"\"diversao\":{\"total\":0,\"medalhas\":0")!=NULL,"nova investigacao zera recompensas");
+}
+
 int main(void)
 {
     const char *j;
@@ -187,7 +226,7 @@ int main(void)
     ResultadoBusca *r;
     int i, fase;
     const int alvo[] = {2,4,1,6};
-    lotes_grandes();
+    diversao(); lotes_grandes();
     j = resposta(web_init(),1);
     verificar(selos(j) == 0 && strstr(j,"\"aberto\":false"),"cofre inicia fechado e sem selos");
     j = resposta(web_f5_run(),0);

@@ -46,7 +46,7 @@ function fase1(g, solver) {
   const grafico = medidas.length ? medidas.map(m => `<div class="chart-row"><div class="chart-title"><b>${esc(m.nome)}</b><span>${numero(m.comparacoes)} comparações</span></div><div class="chart-track"><span style="width:${Math.max(1,m.comparacoes/maximo*100)}%"></span></div><small>${numero(m.movimentos)} trocas/movimentos · tempo: ${tempo(m.tempo)}<br>Auditoria de ordem completa e integridade: <b>${m.auditado ? 'aprovada' : 'não aprovada'}</b></small></div>`).join('') : '<div class="empty">Escolha um método. Aqui você verá quanto trabalho ele fez.</div>';
   return painel('Sua bancada de fichas','Todos os dados são fictícios. A mesma semente gera o mesmo lote.',`${controles}<div class="heading-row"><h2>Antes · fichas embaralhadas</h2><span class="pill">${numero(f.n)} fichas</span></div>${cartas(f.antes,f.n)}`)+`<div class="two-columns">${painel('Depois · cópia ordenada',f.ultimo ? `Método: ${esc(f.metricas[f.ultimo-1].nome)}. O lote original foi preservado.` : 'A cópia aparece aqui depois da ordenação.',f.ultimo ? cartas(f.depois,f.n) : '<div class="empty">Embaralhado → ordenado<br>Você escolhe o caminho.</div>')}${painel('Quanto trabalho deu?','Barras: comparações. Menor barra = menos comparações, não necessariamente menos tempo.',grafico+'<p class="tiny-note">Uma troca pode contar como três movimentos. Tempo em milissegundos: uma pequena parte de um segundo.</p>')}</div>`;
 }
-function evidencia(n, fantasma = false) { return `<span class="evidence ${fantasma ? 'ghost' : ''}">${n ? `E${n}` : '?'}</span>`; }
+function evidencia(n, fantasma = false) { return `<span ${n&&!fantasma?`data-peca="evidencia-${n}"`:''} class="evidence ${fantasma ? 'ghost' : ''}">${n ? `E${n}` : '?'}</span>`; }
 function fase2(g, solver) {
   const f = g.fase2, [fila,pilha,lista,lixeira] = f.areas;
   const itens = a => a.map(n => evidencia(n)).join('');
@@ -65,7 +65,7 @@ function mapaSVG(f) {
   const pontos = [[65,55],[255,55],[65,155],[255,155],[65,255],[445,155],[65,355],[445,355]];
   const pos = i => pontos[i];
   const linha = (a,b,classe) => `<line class="road ${classe}" x1="${pos(a)[0]}" y1="${pos(a)[1]}" x2="${pos(b)[0]}" y2="${pos(b)[1]}"/>`;
-  return `<svg class="map" viewBox="0 0 520 410" role="img" aria-label="Mapa de Verídia com sua posição, pistas, portas e trilha">${f.arestas.map(([a,b]) => linha(a,b,'')).join('')}${f.caminho.slice(1).map((v,i) => linha(f.caminho[i],v,'path')).join('')}${f.vertices.map(v => {const [x,y]=pos(v.id), atual=v.id===f.estado.local;return `<g transform="translate(${x} ${y})"><circle class="map-node ${atual?'current':''}" r="22"/><text class="node-label ${atual?'current-label':''}" y="5">${esc(v.letra)}</text><text class="node-name" y="37">${esc(v.nome)}</text>${v.oferece ? `<text class="key-label" y="-32">◆ ${v.oferece===1?'SEQUÊNCIA':'AUTENTICAÇÃO'}</text>` : ''}${v.exige ? `<rect class="door" x="21" y="-6" width="13" height="16" rx="3"/><text x="27.5" y="5" font-size="10" text-anchor="middle" fill="#5d4f31">${v.trancado?'×':'✓'}</text>` : ''}${atual ? '<text class="key-label" y="-31">VOCÊ</text>' : ''}</g>`;}).join('')}</svg>`;
+  return `<svg class="map" viewBox="0 0 520 410" role="group" aria-label="Mapa de Verídia: clique em uma sala para tentar entrar">${f.arestas.map(([a,b]) => linha(a,b,'')).join('')}${f.caminho.slice(1).map((v,i) => linha(f.caminho[i],v,'path')).join('')}${f.vertices.map(v => {const [x,y]=pos(v.id), atual=v.id===f.estado.local;return `<g class="sala" data-mapa="${v.id}" role="button" tabindex="0" aria-label="Ir para ${esc(v.nome)}" transform="translate(${x} ${y})"><circle class="map-node ${atual?'current':''}" r="22"/><text class="node-label ${atual?'current-label':''}" y="5">${esc(v.letra)}</text><text class="node-name" y="37">${esc(v.nome)}</text>${v.oferece ? `<text class="key-label" y="-32">◆ ${v.oferece===1?'SEQUÊNCIA':'AUTENTICAÇÃO'}</text>` : ''}${v.exige ? `<rect class="door ${v.trancado?'':'door-open'}" x="21" y="-6" width="13" height="16" rx="3"/><text x="27.5" y="5" font-size="10" text-anchor="middle" fill="#5d4f31">${v.trancado?'×':'✓'}</text>` : ''}${atual ? '<text data-peca="personagem" class="personagem" x="-8" y="-13">🕵️</text>' : ''}</g>`;}).join('')}</svg>`;
 }
 function tabelaBuscas(g, cenario = null) {
   const grupos = cenario === null ? [0,1] : [cenario];
@@ -77,7 +77,7 @@ function fase3(g, solver) {
   const destinos = solver ? '<p class="tiny-note">O caminho laranja foi encontrado pela Busca em Largura (BFS) e reaplicado com a regra do modo manual.</p>' : f.destinos.map((d,i) => botao(`<span class="letter">${esc(f.vertices[d.id].letra)}</span><span><b>${i+1} · ${esc(f.vertices[d.id].nome)}</b><small>${esc(d.situacao)}</small></span>`,'web_f3_move',[d.id],`destination ${d.permitido?'':'blocked'}`)).join('');
   return `<div class="two-columns">${painel('Seu mapa de Verídia','As ligações são lidas diretamente do grafo em C.',mapaSVG(f)+'<div class="legend"><span><i></i>Você está aqui</span><span><i class="key"></i>◆ Pista</span><span><i class="door-key"></i>× Porta fechada / ✓ aberta</span><span><i class="path"></i>Sua trilha</span></div>')}${painel('Para onde vamos agora?',`Você está em ${esc(f.vertices[e.local].letra)} · ${esc(f.vertices[e.local].nome)}.`,`<div class="map-info"><span>Energia: <b>${e.energia} de 8</b></span><span class="energy" aria-label="${e.energia} de 8 de energia">${Array.from({length:8},(_,i)=>`<span class="${i<e.energia?'filled':''}"></span>`).join('')}</span></div><p class="tiny-note">Suas pistas: <b>${esc(e.nomesPistas)}</b>. Cada passo gasta 1 de energia.</p><div class="separator"></div>${destinos}${solver?'':botao('Reiniciar só o mapa','web_f3_reset',[],'secondary')}<div class="separator"></div><h2>Trilha registrada pelo C</h2><p class="path-text">${caminhoTexto(f.caminho,f.vertices)}</p>${f.objetivo?'<p class="tiny-note">✓ Destino alcançado com AUTENTICAÇÃO.</p>':''}`)}</div>${solver?painel('Três maneiras de explorar','Busca em Largura usa fila. Busca em Profundidade usa pilha ou chamadas recursivas.',tabelaBuscas(g)):''}`;
 }
-function desenhoArvore(raiz) {
+function desenhoArvore(raiz, prefixo = 'arvore') {
   if (!raiz) return '<div class="empty">Sua árvore está vazia. Experimente inserir 10, depois 20 e 30.</div>';
   const nos = [], linhas = [];
   let ordem = 0, profundidade = 0;
@@ -93,7 +93,7 @@ function desenhoArvore(raiz) {
   }
   posicionar(raiz,0);
   const largura = Math.max(450,ordem*90), altura = 90+profundidade*75;
-  return `<div class="tree-wrap"><svg class="tree" viewBox="0 0 ${largura} ${altura}" style="min-width:${Math.min(largura,1800)}px;max-height:480px" role="img" aria-label="Árvore AVL, raiz em cima, números menores à esquerda e maiores à direita">${linhas.join('')}${nos.map(({no,x,y})=>`<g transform="translate(${x} ${y})"><circle r="23"/><text y="4" style="font-size:${String(no.chave).length>6?'8':'11'}px">${no.chave}</text><text class="tree-detail" y="37">altura ${no.altura} · equilíbrio ${no.equilibrio}</text></g>`).join('')}</svg></div>`;
+  return `<div class="tree-wrap"><svg class="tree" viewBox="0 0 ${largura} ${altura}" style="min-width:${Math.min(largura,1800)}px;max-height:480px" role="img" aria-label="Árvore AVL, raiz em cima, números menores à esquerda e maiores à direita">${linhas.join('')}${nos.map(({no,x,y})=>`<g data-peca="${prefixo}-${no.chave}" transform="translate(${x} ${y})"><circle r="23"/><text y="4" style="font-size:${String(no.chave).length>6?'8':'11'}px">${no.chave}</text><text class="tree-detail" y="37">altura ${no.altura} · equilíbrio ${no.equilibrio}</text></g>`).join('')}</svg></div>`;
 }
 function fase4(g, solver) {
   const f = g.fase4;
@@ -116,8 +116,10 @@ const desenhistas = [null,fase1,fase2,fase3,fase4,fase5];
 let ocupado = false;
 async function chamar(nome, argumentos = []) {
   if (ocupado) return;
+  animacaoAtual++;
+  const desenhosAnteriores = posicoes();
   const controlesAnteriores = [];
-  const demorado = ['web_f1_generate','web_f1_shuffle','web_f1_sort','web_solver_start','web_solver_next'].includes(nome);
+  const demorado = ['web_race','web_f5_run','web_f1_generate','web_f1_shuffle','web_f1_sort','web_solver_start','web_solver_next'].includes(nome);
   if (demorado) {
     ocupado = true;
     const aviso = document.createElement('div');
@@ -133,6 +135,9 @@ async function chamar(nome, argumentos = []) {
     if (!novo.jogo) { mostrarFalha(novo.message || 'O C não retornou uma partida.'); return; }
     estado = novo;
     renderizar();
+    moverDesenhos(desenhosAnteriores);
+    if(nome!=='web_init'&&nome!=='web_state') tocarSom(novo.ok);
+    if(novo.ok && ['web_f1_sort','web_race'].includes(nome)) reproduzirTraco();
   } catch (erro) { mostrarFalha(`Não consegui conversar com o código C: ${erro.message}`); }
   finally { ocupado = false; $('app').removeAttribute('aria-busy'); controlesAnteriores.forEach(([el,desabilitado])=>{if(el.isConnected) el.disabled=desabilitado;}); }
 }
@@ -172,12 +177,19 @@ function renderizar() {
     const aprendido = !modoSolver && (selos&(1<<(n-1))) ? `<section class="learned"><div><strong>✓ SELO ${n} CONQUISTADO · VOCÊ APRENDEU</strong><p>${f.aprendeu}</p></div>${n<5?`<button class="primary" data-fase="${n+1}">Ir para a fase ${n+1} →</button>`:''}</section>` : '';
     conteudo = instrucoes(n)+proximo+aviso+desenhistas[n](g,modoSolver)+aprendido;
   }
-  $('app').innerHTML = hero+(modoSolver?opcoesSolver:'')+conteudo;
+  $('app').innerHTML = hero+painelDiversao(modoSolver?0:n)+(modoSolver?opcoesSolver:'')+conteudo+(!modoSolver&&n===1?painelCorrida():'')+(!modoSolver&&n===4?painelQuiz():'')+(!modoSolver&&n===5?painelRanking():'');
   associarEventos();
+  eventosDiversao();
 }
 function associarEventos() {
   document.querySelectorAll('[data-fase]').forEach(b=>b.onclick=()=>abrirFase(Number(b.dataset.fase)));
   document.querySelectorAll('[data-api]').forEach(b=>b.onclick=e=>{e.preventDefault();chamar(b.dataset.api,JSON.parse(b.dataset.args));});
+  document.querySelectorAll('svg [data-api]').forEach(b=>b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick(e);}});
+  document.querySelectorAll('[data-mapa]').forEach(b=>{
+    b.onclick=()=>{if(!modoSolver) chamar('web_f3_move',[Number(b.dataset.mapa)]);};
+    b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick();}};
+    b.setAttribute('aria-disabled',String(modoSolver));
+  });
   if($('ajuda')) $('ajuda').onclick=()=>{ajuda=!ajuda;renderizar();};
   document.querySelectorAll('[data-ordenar]').forEach(b=>b.onclick=()=>chamar('web_f1_sort',[Number(b.dataset.ordenar),Number($('criterio').value)]));
   if($('gerar-lote')) {
