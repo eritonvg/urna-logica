@@ -1,5 +1,7 @@
 # Urna Lógica: O Enigma da Eleição de Verídia
 
+> **Jogar online (versao HTML):** https://eritonvg.github.io/urna-logica/
+
 EP acadêmico integrado em **C99**, com cinco fases, estruturas próprias,
 solver e experimentos. **Verídia, locais, registros, códigos e candidatos são
 inteiramente fictícios e apartidários**. Nenhum dado ou resultado é eleitoral
