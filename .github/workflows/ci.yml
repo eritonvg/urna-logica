@@ -6,6 +6,9 @@ jobs:
   verificar:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     strategy:
       fail-fast: false
       matrix:
@@ -26,11 +29,8 @@ jobs:
             mingw-w64-x86_64-gcc
             make
       - name: Testar modulos
-        shell: ${{ matrix.shell }}
         run: make test
       - name: Demonstrar as cinco fases
-        shell: ${{ matrix.shell }}
         run: make demo
       - name: Propriedades e oraculos independentes
-        shell: ${{ matrix.shell }}
         run: make robustez CFLAGS="-Wall -Wextra -std=c99 -pedantic -O2"
