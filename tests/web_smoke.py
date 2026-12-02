@@ -4,18 +4,23 @@ Requer Python + Playwright/Chromium, somente para verificacao visual.
 Execucao: python3 tests/web_smoke.py (apos make web).
 """
 from pathlib import Path
-import sys
+import argparse
 from playwright.sync_api import sync_playwright, expect
 
 
 def main():
     """Exercita cliques, recusas, cinco fases, Solver e viewport estreito."""
     raiz = Path(__file__).resolve().parents[1]
-    capturas = raiz / "docs" / "web"
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--browser', choices=['chromium', 'firefox', 'webkit'], default='chromium')
+    parser.add_argument('--preservar-capturas', action='store_true')
+    parser.add_argument('--capturas', type=Path, default=raiz / 'docs' / 'web')
+    args = parser.parse_args()
+    capturas = args.capturas
     capturas.mkdir(parents=True, exist_ok=True)
     erros, rede, contrastes = [], [], []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = getattr(p, args.browser).launch(headless=True)
         page = browser.new_page(viewport={"width": 1440, "height": 1060}, device_scale_factor=1)
         page.on("pageerror", lambda erro: erros.append(str(erro)))
         page.on("console", lambda msg: erros.append(msg.text) if msg.type == "error" else None)
@@ -69,10 +74,10 @@ def main():
         def captura(nome):
             """Salva estado efetivamente renderizado, sem animacoes intermediarias."""
             contrastes.extend({"captura": nome, **falha} for falha in contraste())
-            if "--preservar-capturas" not in sys.argv or not (capturas / nome).exists() or nome in ("fase1_1000.png", "fase1_1000000.png"):
+            if not args.preservar_capturas or not (capturas / nome).exists():
                 page.screenshot(path=str(capturas / nome), full_page=True, animations="disabled")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), nome
-            print(f"Screenshot: docs/web/{nome}")
+            print(f"Screenshot: {capturas / nome}")
 
         def clicar(texto):
             """Usa nome acessivel exato para nao clicar em outra fase."""
@@ -233,6 +238,17 @@ def main():
         page.locator('.solver-buttons [data-args="[5]"]').click()
         expect(page.locator(".celebration")).to_contain_text("ilustrativo")
         expect(page.locator("#progresso")).to_contain_text("0 de 5 selos")
+        page.locator('.solver-buttons [data-args="[2]"]').click()
+        clicar("Próximo passo do replay")
+        clicar("Recomeçar investigação")
+        clicar("Apagar e recomeçar")
+        expect(page.locator("#progresso")).to_contain_text("0 de 5 selos")
+        expect(page.locator("#app h1")).to_have_text("Cada ficha no seu lugar.")
+        page.locator('#quantidade').fill('10')
+        page.locator('#gerar-lote button[type="submit"]').evaluate("el => { for(let i=0;i<20;i++)el.click(); }")
+        esperar()
+        expect(page.locator('#quantidade')).to_have_value('10')
+        expect(page.locator('.record')).to_have_count(10)
         clicar("Recomeçar investigação")
         clicar("Apagar e recomeçar")
         page.set_viewport_size({"width": 390, "height": 844})

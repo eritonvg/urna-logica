@@ -89,6 +89,12 @@ test: testes
 web:
 	./build_web.sh
 
+$(BIN)/teste_robustez: tests/teste_robustez.c $(FONTES) $(HEADERS) | $(BIN)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DURNA_WEB -o $@ tests/teste_robustez.c $(FONTES) $(LDFLAGS)
+
+robustez: $(BIN)/teste_robustez
+	./$(BIN)/teste_robustez
+
 demo: urna
 	./urna < dados/demo_completa.txt
 
@@ -99,4 +105,4 @@ sanitize:
 clean:
 	rm -rf build build_san urna urna.exe
 
-.PHONY: all testes test sanitize demo clean web
+.PHONY: all testes test sanitize demo clean web robustez

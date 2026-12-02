@@ -254,7 +254,7 @@ int main(void)
     fixture = fopen("dados/teste_recusa_temporario.csv","w");
     verificar(fixture != NULL,"cria registros ficticios para recusa de horario");
     if (fixture != NULL) {
-        fputs("id,zona,secao,opcao,horario,status\nVR-0002,1,1,1,09:00:00,PENDENTE\nVR-0001,1,1,1,08:00:00,PENDENTE\n",fixture);
+        fputs("id,zona,secao,opcao,horario,status\nVR-0001,1,1,1,08:00:00,PENDENTE\nVR-0002,1,1,1,09:00:00,PENDENTE\n",fixture);
         fclose(fixture);
         verificar(sessao("1\n1\nCSV dados/teste_recusa_temporario.csv\nM 2\n0\n0\n",
             "Ordem incompleta: VR-0002",NULL),"recusa nomeia o registro real antes do par invertido");
@@ -263,7 +263,7 @@ int main(void)
     }
     fixture = fopen("dados/teste_recusa_temporario.csv","w");
     if (fixture != NULL) {
-        fputs("id,zona,secao,opcao,horario,status\nVR-0002,1,1,1,08:00:00,PENDENTE\nVR-0001,1,1,1,08:00:00,PENDENTE\n",fixture);
+        fputs("id,zona,secao,opcao,horario,status\nVR-0001,1,1,1,08:00:00,PENDENTE\nVR-0002,1,1,1,08:00:00,PENDENTE\n",fixture);
         fclose(fixture);
         verificar(sessao("1\n1\nCSV dados/teste_recusa_temporario.csv\nM 3\n0\n0\n",
             "Campo que causou a quebra: id.",NULL),"recusa identifica desempate pelo ID");
