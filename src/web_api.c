@@ -91,7 +91,7 @@ static void liberar(PartidaWeb *p)
     memset(p,0,sizeof *p);
 }
 
-/* Constroi partida completa ou libera a parcial; 1/0. O(N^2+V+E). */
+/* Constroi partida completa ou libera a parcial; 1/0. O(N+V+E). */
 static int criar(PartidaWeb *p, unsigned int seed, int n)
 {
     memset(p,0,sizeof *p);
@@ -109,11 +109,11 @@ static int criar(PartidaWeb *p, unsigned int seed, int n)
     return 1;
 }
 
-/* Inicializacao preguicosa, inclusive apos shutdown; retorna 1/0. O(N^2). */
+/* Inicializacao preguicosa, inclusive apos shutdown; retorna 1/0. O(N). */
 static int preparar(void)
 {
     if (inicializado) return 1;
-    inicializado = criar(&manual,42,12);
+    inicializado = criar(&manual,42,100);
     if (!inicializado) informar(0,"Nao consegui iniciar: falta memoria.");
     return inicializado;
 }
@@ -123,12 +123,24 @@ static int preparar(void)
 static int ordenar(PartidaWeb *p, int algoritmo, int criterio, int premiar)
 {
     int a, tudo = 1;
+    int grande = p->origem->n > 20000;
+    char nota[512] = "";
     if (algoritmo < 1 || algoritmo > 4 || criterio < 1 || criterio > 4) {
         informar(0,"Escolha Bubble Sort, Merge Sort ou Quick Sort e criterio de 1 a 4."); return 0;
+    }
+    if (grande) {
+        double comparacoes = (double)p->origem->n * (p->origem->n-1) / 2.0;
+        snprintf(nota,sizeof nota,"Com %d fichas o Bubble Sort faria ~N^2/2 comparacoes (%.3f bilhoes) e travaria o navegador; use Merge ou Quick. Comparar os tres pula Bubble Sort.",p->origem->n,comparacoes/1000000000.0);
+        if (algoritmo == 1) { informar(0,"%s",nota); return 0; }
+        if (criterio < 4) {
+            snprintf(nota,sizeof nota,"Acima de 20000 fichas, Quick Sort nos criterios 1-3 pode repetir muitos pivos e fazer trabalho quadratico. Use Merge Sort ou Quick Sort no criterio 4. Comparar os tres executa somente Merge Sort; Bubble Sort tambem foi pulado.");
+            if (algoritmo == 3) { informar(0,"%s",nota); return 0; }
+        }
     }
     if (p->criterio != criterio) memset(p->medido,0,sizeof p->medido);
     p->criterio = criterio;
     for (a = algoritmo == 4 ? 1 : algoritmo; a <= (algoritmo == 4 ? 3 : algoritmo); a++) {
+        if (grande && (a == 1 || (a == 3 && criterio < 4))) continue;
         Lote *c = lote_copiar(p->origem);
         int pos, integridade;
         if (!c || !ordenar_registros(c->itens,c->n,a,criterio,&p->metricas[a-1])) {
@@ -156,6 +168,11 @@ static int ordenar(PartidaWeb *p, int algoritmo, int criterio, int premiar)
     if (tudo) {
         if (premiar) p->selos |= 1U;
         informar(1,"Auditoria aprovada: ordem completa e integridade conferidas. Nenhuma ficha sumiu. %s",premiar ? "Voce ganhou o selo 1!" : "Demonstracao: nenhum selo concedido.");
+    }
+    if (grande && algoritmo == 4) {
+        char resultado[2048];
+        snprintf(resultado,sizeof resultado,"%s",aviso);
+        informar(sucesso,"%s %s",nota,resultado);
     }
     return tudo;
 }
@@ -187,12 +204,12 @@ static void inteiros(const int *v, int n)
     anexar("]");
 }
 
-/* Serializa as fichas reais, sem recriar dados em JavaScript. O(N). */
+/* Serializa recorte real de ate 24 fichas; a ordenacao usa o lote todo. O(1). */
 static void fichas(const Lote *l)
 {
     int i;
     anexar("[");
-    for (i = 0; l && i < l->n; i++) {
+    for (i = 0; l && i < l->n && i < 24; i++) {
         const Registro *r = &l->itens[i];
         char hora[9];
         seg_para_texto(r->timestamp,hora);
@@ -260,7 +277,7 @@ static void partida_json(const PartidaWeb *p)
     const Grafo *g = p->grafo;
     const Vizinho *v;
     Estado x = {2,0,5}, y = {2,SEQUENCIA,5};
-    anexar("{\"selos\":%u,\"fase1\":{\"seed\":%u,\"n\":%d,\"criterio\":%d,\"ultimo\":%d,\"antes\":",p->selos,p->seed,p->origem->n,p->criterio,p->ultimo);
+    anexar("{\"selos\":%u,\"fase1\":{\"seed\":%u,\"n\":%d,\"criterio\":%d,\"ultimo\":%d,\"bubblePermitido\":%s,\"quickPermitido\":%s,\"antes\":",p->selos,p->seed,p->origem->n,p->criterio,p->ultimo,p->origem->n <= 20000 ? "true" : "false",p->origem->n <= 20000 || p->criterio == 4 ? "true" : "false");
     fichas(p->origem); anexar(",\"depois\":"); fichas(p->ordenado); anexar(",\"metricas\":[");
     for (i = 0; i < 3; i++) {
         const Metricas *met = &p->metricas[i];
@@ -339,12 +356,12 @@ WEB const char *web_init(void)
 /* Consulta completa sem efeitos na partida; JSON. O(snapshot). */
 WEB const char *web_state(void) { preparar(); return responder(); }
 
-/* Gera lote novo atomicamente, preservando as demais fases; O(N^2). */
+/* Gera lote novo atomicamente, entre 10 e um milhao; tempo/espaco O(N). */
 WEB const char *web_f1_generate(unsigned int seed, int n)
 {
     Lote *novo;
     if (!preparar()) return responder();
-    if (n < 0 || n > MAX_REGISTROS) { informar(0,"Quantidade deve estar entre 0 e 9999."); return responder(); }
+    if (n < 10 || n > MAX_REGISTROS) { informar(0,"Escolha de 10 a 1000000 fichas. Voce pode usar os botoes rapidos para comecar."); return responder(); }
     novo = lote_criar(n);
     if (!novo || lote_gerar(novo,n,seed) != n) { lote_destruir(novo); informar(0,"Nao consegui gerar as fichas."); return responder(); }
     lote_embaralhar(novo,seed);

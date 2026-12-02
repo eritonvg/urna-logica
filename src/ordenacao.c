@@ -29,7 +29,7 @@ int comparar_registros(const void *a, const void *b, void *contexto)
 }
 
 /* Zera metricas e valida extensoes antes de multiplicar. Retorna 1/0; O(1).
-   Limite 9999 tambem mantem contadores long seguros no Windows de 32 bits. */
+   A interface web limita algoritmos quadraticos para proteger tempo/contadores. */
 static int preparar(void *v, int n, size_t bytes, Comparador cmp, Metricas *m)
 {
     if (m == NULL) return 0;
@@ -217,7 +217,30 @@ int esta_ordenado(const Registro *v, int n, int criterio)
     return -1;
 }
 
-/* Valida mesma permutacao de registros completos, IDs unicos. O(n^2)/O(1).
+/* Audita lotes grandes por indice numerico do ID canonico. O(n+MAX_REGISTROS)
+   tempo/espaco auxiliar O(MAX_REGISTROS); campos e IDs continuam exatos. */
+static int integridade_grande(const Registro *antes, const Registro *depois, int n)
+{
+    int i, ok = 1;
+    int *indices = calloc((size_t)MAX_REGISTROS+1,sizeof *indices);
+    if (!indices) return 0;
+    for (i = 0; i < n; i++) {
+        int id = (int)strtol(antes[i].id+3,NULL,10);
+        if (indices[id]) { ok = 0; break; }
+        indices[id] = i+1;
+    }
+    for (i = 0; i < n && ok; i++) {
+        const Registro *y = &depois[i], *x;
+        int id = (int)strtol(y->id+3,NULL,10), indice = indices[id];
+        if (!indice) { ok = 0; break; }
+        x = &antes[indice-1]; indices[id] = 0;
+        if (strcmp(x->id,y->id) || x->zona != y->zona || x->secao != y->secao ||
+            x->timestamp != y->timestamp || x->opcao != y->opcao || x->status != y->status) ok = 0;
+    }
+    free(indices); return ok;
+}
+
+/* Valida permutacao completa: O(n^2)/O(1) ate 9999; acima usa indice linear.
    Duplicatas no antes tambem sao erro, nao um lote valido a preservar. */
 int conferir_integridade(const Registro *antes, int n, const Registro *depois, int qtd)
 {
@@ -227,6 +250,7 @@ int conferir_integridade(const Registro *antes, int n, const Registro *depois, i
     /* Valida todos os terminadores antes de qualquer strcmp entre fichas. */
     for (i = 0; i < n; i++)
         if (!registro_valido(&antes[i]) || !registro_valido(&depois[i])) return 0;
+    if (n > 9999) return integridade_grande(antes,depois,n);
     for (i = 0; i < n; i++) {
         encontrados = 0;
         for (j = 0; j < n; j++) {

@@ -8,6 +8,15 @@
 #include "web_api.h"
 #include "triagem.h"
 #include "busca.h"
+#include "ordenacao.h"
+
+/* Conta campos para conferir recorte, sem depender do tamanho do buffer. O(JSON). */
+static int contar(const char *s, const char *campo)
+{
+    int n = 0;
+    while ((s = strstr(s,campo)) != NULL) { n++; s += strlen(campo); }
+    return n;
+}
 
 /* Ignora espacos permitidos pelo JSON; avanca ponteiro, O(bytes). */
 static void espacos(const char **p)
@@ -106,6 +115,67 @@ static unsigned int selos(const char *j)
     return s;
 }
 
+/* Exercita IDs, CSV, integridade linear, limites e sorteios grandes reais.
+   Merge/Quick O(n log n); nenhum Bubble quadratico acima do limite. */
+static void lotes_grandes(void)
+{
+    Lote *a = lote_criar(1000000), *b;
+    const char *j;
+    int i, unicos = 1;
+    FILE *f;
+    verificar(a && lote_gerar(a,1000000,42) == 1000000,"gera um milhao em tempo linear");
+    if (!a || a->n != 1000000) { lote_destruir(a); return; }
+    for (i = 0; i < a->n; i++) {
+        char id[TAM_ID];
+        snprintf(id,sizeof id,"VR-%04d",i+1);
+        if (strcmp(id,a->itens[i].id) || !registro_valido(&a->itens[i])) unicos = 0;
+    }
+    verificar(unicos,"um milhao de IDs canonicos unicos, incluindo VR-1000000");
+    a->n = 10001;
+    b = lote_copiar(a);
+    verificar(b && conferir_integridade(a->itens,a->n,b->itens,b->n),"indice linear preserva todos os campos");
+    if (b) {
+        b->itens[1] = b->itens[0];
+        verificar(!conferir_integridade(a->itens,a->n,b->itens,b->n),"indice linear recusa duplicata no depois");
+        b->itens[1] = a->itens[1]; b->itens[0].opcao = a->itens[0].opcao == 1 ? 2 : 1;
+        verificar(!conferir_integridade(a->itens,a->n,b->itens,b->n),"indice linear recusa campo adulterado");
+        b->itens[0] = a->itens[0]; a->itens[1] = a->itens[0];
+        verificar(!conferir_integridade(a->itens,a->n,b->itens,b->n),"indice linear recusa duplicata no antes");
+    }
+    lote_destruir(a); lote_destruir(b);
+    f = fopen("tests/temporario_web.csv","w");
+    verificar(f != NULL,"prepara CSV com ID de sete digitos");
+    if (f) {
+        fprintf(f,"id,zona,secao,opcao,horario,status\nVR-1000000,1,1,1,08:00:00,PENDENTE\n");
+        fclose(f); a = lote_criar(1);
+        verificar(a && lote_carregar_csv(a,"tests/temporario_web.csv") == 1 && strcmp(a->itens[0].id,"VR-1000000") == 0,"CSV web aceita ID ampliado");
+        lote_destruir(a); remove("tests/temporario_web.csv");
+    }
+    j = resposta(web_init(),1);
+    verificar(strstr(j,"\"n\":100,") != NULL,"web inicia com 100 fichas");
+    resposta(web_f1_generate(42,9),0); resposta(web_f1_generate(42,1000001),0);
+    j = resposta(web_state(),0);
+    verificar(strstr(j,"\"n\":100,") != NULL,"fora do limite preserva lote anterior");
+    j = resposta(web_f1_generate(42,10),1);
+    verificar(contar(j,"\"id\":\"VR-") == 10,"minimo mostra dez cartas sem truncar");
+    resposta(web_f1_generate(42,1000),1); resposta(web_f1_sort(4,4),1);
+    resposta(web_f1_generate(42,20000),1);
+    verificar(strstr(web_state(),"\"bubblePermitido\":true") != NULL,"limite 20000 ainda permite Bubble");
+    resposta(web_f1_generate(42,20001),1);
+    j = resposta(web_f1_sort(1,4),0);
+    verificar(strstr(j,"bilhoes") && strstr(j,"\"ultimo\":0,"),"Bubble bloqueado no C sem ordenar acima de 20000");
+    resposta(web_f1_generate(42,1000000),1);
+    j = resposta(web_f1_sort(4,4),1);
+    verificar(strstr(j,"\"n\":1000000,") && strstr(j,"pula Bubble") && contar(j,"\"medido\":true") == 2 && contar(j,"\"auditado\":true") == 2,"comparacao de um milhao executa e audita somente Merge e Quick");
+    verificar(contar(j,"\"id\":\"VR-") == 48 && strlen(j) < 50000,"JSON limitado a 24 cartas antes e depois mesmo com um milhao");
+    for (i = 1; i <= 3; i++) {
+        resposta(web_f1_sort(3,i),0);
+        j = resposta(web_f1_sort(4,i),0);
+        verificar(strstr(j,"somente Merge Sort") && contar(j,"\"medido\":true") == 1,"criterios parciais grandes executam Merge, recusam Quick e explicam");
+    }
+    resposta(web_shutdown(),1);
+}
+
 /* Fluxo manual completo, recusas/undo/reset/vazio e os cinco Solvers.
    Solucoes sao obtidas dos algoritmos C, depois reaplicadas pela API. */
 int main(void)
@@ -117,6 +187,7 @@ int main(void)
     ResultadoBusca *r;
     int i, fase;
     const int alvo[] = {2,4,1,6};
+    lotes_grandes();
     j = resposta(web_init(),1);
     verificar(selos(j) == 0 && strstr(j,"\"aberto\":false"),"cofre inicia fechado e sem selos");
     j = resposta(web_f5_run(),0);
@@ -127,12 +198,11 @@ int main(void)
     resposta(web_solver_start(0),0);
     resposta(web_solver_next(),0);
     resposta(web_f1_generate(42,-1),0);
-    resposta(web_f1_generate(42,10000),0);
+    resposta(web_f1_generate(42,1000001),0);
     resposta(web_f1_sort(0,4),0);
     resposta(web_f1_sort(1,5),0);
-    resposta(web_f1_generate(42,0),1);
-    j = resposta(web_f1_sort(4,1),0);
-    verificar(selos(j) == 0 && strstr(j,"somente o criterio 4 vale selo"),"lote vazio e ordem parcial nao concedem selo");
+    resposta(web_f1_generate(42,0),0);
+    verificar(selos(web_state()) == 0,"lote vazio recusado nao concede selo");
     resposta(web_f1_generate(42,12),1);
     resposta(web_f1_shuffle(),1);
     resposta(web_f1_generate(42,12),1);

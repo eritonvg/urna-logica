@@ -48,17 +48,18 @@ int texto_para_status(const char *texto, Status *s)
     return 1;
 }
 
-/* Confere formato e dominio de r sem ler alem de id[8]. Retorna 1/0. O(1). */
+/* Confere ID canonico e dominio, lendo no maximo TAM_ID bytes. O(1). */
 int registro_valido(const Registro *r)
 {
     int i, numero = 0;
     if (r == NULL || r->id[0] != 'V' || r->id[1] != 'R' ||
-        r->id[2] != '-' || r->id[7] != '\0') return 0;
-    for (i = 3; i < 7; i++) {
+        r->id[2] != '-') return 0;
+    for (i = 3; i < TAM_ID && r->id[i]; i++) {
         if (!isdigit((unsigned char)r->id[i])) return 0;
         numero = numero * 10 + r->id[i] - '0';
     }
-    return numero > 0 && r->zona >= 1 && r->zona <= 5 &&
+    if (i < 7 || i == TAM_ID || (i > 7 && r->id[3] == '0')) return 0;
+    return numero > 0 && numero <= MAX_REGISTROS && r->zona >= 1 && r->zona <= 5 &&
         r->secao >= 1 && r->secao <= 20 && r->opcao >= 1 && r->opcao <= 10 &&
         r->timestamp >= 28800 && r->timestamp <= 61200 &&
         r->status >= PENDENTE && r->status <= DIVERGENTE;
@@ -116,24 +117,31 @@ int lote_adicionar(Lote *lote, Registro r)
 }
 
 /* Gera quantidade de novos IDs; -1 invalido, senao total incluido.
-   Seed local evita interferencia entre chamadas. O(9999*n + quantidade*n). */
+   Seed local; IDs gerados sao unicos por construcao. Lote vazio O(quantidade),
+   lote existente O(MAX_REGISTROS*n + quantidade), espaco O(n+quantidade). */
 int lote_gerar(Lote *lote, int quantidade, unsigned long semente)
 {
     Aleatorio g;
-    int i, feitos = 0;
+    int i, feitos = 0, originais;
     if (lote == NULL || quantidade < 0 ||
         quantidade > MAX_REGISTROS - lote->n) return -1;
+    originais = lote->n;
+    if (lote->n + quantidade > lote->capacidade) {
+        Registro *novos = realloc(lote->itens,(size_t)(lote->n+quantidade)*sizeof *novos);
+        if (!novos) return 0;
+        lote->itens = novos; lote->capacidade = lote->n + quantidade;
+    }
     aleatorio_iniciar(&g, semente);
     for (i = 1; i <= MAX_REGISTROS && feitos < quantidade; i++) {
         Registro r;
         snprintf(r.id, TAM_ID, "VR-%04d", i);
-        if (lote_procurar(lote, r.id) != -1) continue;
+        if (originais && lote_procurar(lote, r.id) != -1) continue;
         r.zona = 1 + (int)aleatorio_limite(&g, 5);
         r.secao = 1 + (int)aleatorio_limite(&g, 20);
         r.opcao = 1 + (int)aleatorio_limite(&g, 10);
         r.timestamp = 28800 + (int)aleatorio_limite(&g, 32401);
         r.status = (Status)aleatorio_limite(&g, 3);
-        if (!lote_adicionar(lote, r)) break;
+        lote->itens[lote->n++] = r;
         feitos++;
     }
     return feitos;
@@ -182,10 +190,10 @@ static int analisar_linha(char *linha, Registro *r)
         *p++ = '\0';
         campos[i] = p;
     }
-    if (strchr(p, ',') != NULL || strlen(campos[0]) != 7 ||
+    if (strchr(p, ',') != NULL || strlen(campos[0]) < 7 || strlen(campos[0]) >= TAM_ID ||
         strlen(campos[4]) != 8 || campos[4][2] != ':' || campos[4][5] != ':')
         return 0;
-    memcpy(r->id, campos[0], 8);
+    memcpy(r->id, campos[0], strlen(campos[0])+1);
     memcpy(h, campos[4], 2); h[2] = '\0';
     memcpy(m, campos[4] + 3, 2); m[2] = '\0';
     memcpy(s, campos[4] + 6, 2); s[2] = '\0';

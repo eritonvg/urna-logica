@@ -18,7 +18,7 @@ typedef int (*Comparador)(const void *, const void *, void *);
    Contexto nao NULL deve apontar para int valido de 1 a 4. */
 int comparar_registros(const void *a, const void *b, void *contexto);
 /* Bubble generico; v contem n elementos de bytes bytes.
-   Todos os sorts: 0<=n<=9999, bytes>0, cmp e m obrigatorios;
+   Todos os sorts: 0<=n<=MAX_REGISTROS, bytes>0, cmp e m obrigatorios;
    v pode ser NULL so se n=0. Retornam 1 sucesso, 0 invalido/memoria.
    Metricas zeradas por chamada; falha de clock retorna tempo_ms=-1.
    Comparacoes contam chamadas de cmp; movimentos contam copias de elementos
@@ -40,6 +40,7 @@ int ordenar_registros(Registro *v, int n, int algoritmo, int criterio, Metricas 
    n=0/1), -2 parametros invalidos. O(n), espaco O(1). */
 int esta_ordenado(const Registro *v, int n, int criterio);
 /* Confere tamanhos, IDs unicos e todos os campos preservados, em qualquer
-   ordem. 1 confere; 0 sumiu/duplicou/alterou/invalido. O(n^2), espaco O(1). */
+   ordem. 1 confere; 0 sumiu/duplicou/alterou/invalido. Ate 9999: O(n^2)/O(1);
+   acima: indice por ID, O(n+MAX_REGISTROS) tempo e O(MAX_REGISTROS) espaco. */
 int conferir_integridade(const Registro *antes, int n, const Registro *depois, int qtd);
 #endif

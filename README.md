@@ -66,11 +66,33 @@ HTML desenha → JS chama web_api.c → módulos C
   sequência mínima; **Próximo passo do replay** reaplica uma ação por vez pela
   validação manual. O cofre do Solver final é apenas ilustrativo.
 
-Na fase 1, cada método recebe uma cópia do mesmo lote. A tela mostra até 100
-cartas, mas o C ordena e audita todas as 0–9999 fichas. Mudar o critério limpa
-as barras anteriores para não comparar ordens diferentes. Tempos são medidos
-em milissegundos e variam; zero pode ser uma medida abaixo da resolução do
-relógio. A tabela compara os mapas pequeno e grande; o relatório completo
+Na fase 1 web, escolha **10 a 1.000.000 fichas** (padrão: 100) pelo número,
+slider logarítmico sincronizado ou botões 10 / 100 / 1.000 / 10.000 / 100.000 /
+1.000.000; depois clique em **Gerar e embaralhar lote**. O C valida a faixa.
+Cada método recebe uma cópia do mesmo lote. O JSON e a tela mostram só as
+primeiras 24 cartas antes/depois, com o total; o C ordena e audita **todas**.
+O aviso “Ordenando... aguarde” é pintado antes da chamada síncrona ao C;
+durante o cálculo a aba fica ocupada e os controles desabilitados.
+
+**Proteções de desempenho:** Bubble Sort fica bloqueado acima de 20.000
+fichas: um milhão exigiria cerca de **500 bilhões** de comparações. Nesse
+tamanho, **Comparar os três** usa somente Merge Sort e Quick Sort no critério
+4. Nos critérios 1–3, com muitos empates, o Quick Sort de Lomuto pode ser
+quadrático: acima de 20.000 fica bloqueado e a comparação usa só Merge Sort.
+Não trocamos o algoritmo: Quick Sort já recursa no menor lado e itera no
+maior (pilha O(log N)); Merge Sort também tem profundidade O(log N).
+
+Lotes vazios são gerados em O(N), sem procurar cada ID entre os anteriores;
+a auditoria acima de 9.999 usa índice numérico próprio O(N+MAX_REGISTROS),
+verificando unicidade e cada campo, sem checksum nem biblioteca de ordenação.
+Na compilação web (`__EMSCRIPTEN__`, ou `-DURNA_WEB` no teste nativo), IDs
+mantêm o mínimo de quatro dígitos e crescem até `VR-1000000`. O console e seu
+CSV mantêm o limite 9.999/formato antigo. O Wasm começa com 32 MiB e pode
+crescer até 512 MiB; falta de memória retorna erro, sem conceder selo.
+
+Mudar o critério limpa as barras anteriores. Tempos variam por execução;
+zero aparece como “menos de 0,1 ms (rápido demais para o relógio do navegador)”.
+A tabela compara os mapas pequeno e grande; o relatório completo
 inclui também os cenários de 20 e 40 lugares e ordena seus resultados com o
 Merge Sort original.
 

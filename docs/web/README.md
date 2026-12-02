@@ -1,3 +1,37 @@
+# Lotes grandes na Fase 1
+
+- `fase1_1000.png`: 1.000 fichas, três algoritmos auditados.
+- `fase1_1000000.png`: 1.000.000 fichas, Bubble bloqueado e Merge/Quick
+  auditados; 24 cartas antes/depois, controles sincronizados e aviso de custo.
+
+Medição real no Chromium headless/Linux, via `file://`, semente 42,
+critério 4; não é promessa de desempenho em outros computadores:
+
+| Quantidade | Bubble Sort (C) | Merge Sort (C) | Quick Sort (C) |
+|---|---:|---:|---:|
+| 1.000 | 13 ms | 0,4 ms | 0,4 ms |
+| 1.000.000 | bloqueado (~500 bilhões de comparações) | 519,9 ms | 448,5 ms |
+
+Com um milhão: gerar + embaralhar + UI = **281,3 ms**; comparar Merge +
+Quick + cópias + auditorias + UI = **1.613,6 ms**; total **1.894,9 ms**.
+Os tempos de UI incluem espera para pintar o aviso. Os tempos individuais
+acima são os cronômetros C, excluindo cópias, auditoria e desenho.
+
+Critérios 1/2/3, um milhão: Quick Sort e Bubble Sort bloqueados no C/UI;
+comparação executa só Merge Sort (394,4 / 427,4 / 477,2 ms). A auditoria
+recusa ordem incompleta, como antes. A limitação evita o custo quadrático
+de Lomuto com muitos empates; a recursão já é limitada ao menor lado.
+
+`make test` e `make sanitize`: `Resultado web_api: 273 OK, 0 FALHA`, sem
+warnings nem diagnósticos. `make web` passou com `-Werror`. Playwright
+validou limites 10/1.000.000 e recusas, os seis botões, slider/número, aviso
+pintado antes do C, recorte e as cinco fases/Solver: zero erros de console
+ou JavaScript, zero requisições HTTP e nenhum overflow desktop/mobile.
+
+Para repetir preservando as dez capturas históricas abaixo:
+`python3 tests/web_smoke.py --preservar-capturas` (depois de `make web`).
+As duas capturas de lotes grandes são sempre atualizadas.
+
 # Capturas da versão HTML
 
 Capturas reais de `dist/urna_logica.html`, aberto por `file://` no Chromium

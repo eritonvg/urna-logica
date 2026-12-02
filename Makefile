@@ -29,7 +29,7 @@ $(BIN)/teste_jogo: tests/teste_jogo.c tests/apoio.h $(FONTES) $(HEADERS) | $(BIN
 
 WEB_FONTES = $(filter-out src/jogo.c,$(FONTES)) src/web_api.c
 $(BIN)/test_web_api: tests/test_web_api.c tests/apoio.h $(WEB_FONTES) $(HEADERS) | $(BIN)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/test_web_api.c $(WEB_FONTES) $(LDFLAGS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DURNA_WEB -o $@ tests/test_web_api.c $(WEB_FONTES) $(LDFLAGS)
 
 $(BIN):
 	mkdir -p $(BIN)

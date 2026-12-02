@@ -6,7 +6,7 @@ let estado, fase = 1, modoSolver = false, ajuda = true;
 const $ = id => document.getElementById(id);
 const esc = valor => String(valor).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const numero = n => Number(n).toLocaleString('pt-BR');
-const tempo = n => n < 0 ? 'indisponível' : `${Number(n).toLocaleString('pt-BR', {maximumFractionDigits: 6})} ms`;
+const tempo = n => n < 0 ? 'indisponível' : n === 0 ? 'menos de 0,1 ms (rápido demais para o relógio do navegador)' : `${Number(n).toLocaleString('pt-BR', {maximumFractionDigits: 6})} ms`;
 const metodos = ['Busca em Largura (BFS)', 'Busca em Profundidade (DFS) iterativa', 'Busca em Profundidade (DFS) recursiva'];
 const rotacoes = ['Rotação simples à direita', 'Rotação simples à esquerda', 'Rotação dupla esquerda-direita', 'Rotação dupla direita-esquerda'];
 const fases = [null,
@@ -34,17 +34,17 @@ function instrucoes(n) {
   const f = fases[n];
   return `<div class="heading-row"><h2>Seu guia para esta fase</h2><button class="help-toggle" id="ajuda" aria-expanded="${ajuda}">${ajuda ? '− Recolher guia' : '+ Ajuda · rever como jogar'}</button></div><section class="brief" ${ajuda ? '' : 'hidden'} aria-label="Como jogar a fase ${n}">${[['A HISTÓRIA',f.historia],['O QUE VAI APRENDER',f.aprender],['O QUE PRECISA FAZER',f.objetivo],['COMO JOGAR',f.como]].map(([titulo, texto],i) => `<article><div class="step-label"><b>0${i+1}</b> ${titulo}</div><p>${texto}</p>${i === 1 ? `<code style="white-space:pre-wrap">${f.desenho}</code>` : ''}</article>`).join('')}</section>`;
 }
-function cartas(registros) {
+function cartas(registros, total) {
   if (!registros.length) return '<div class="empty">Este lote está vazio. Você pode gerar novas fichas acima.</div>';
-  return `<div class="batch">${registros.slice(0,100).map(r => `<article class="record"><span class="record-id">${esc(r.id)}</span><p>Zona <b>${r.zona}</b></p><p>Seção <b>${r.secao}</b></p><p>Horário <b>${esc(r.hora)}</b></p><small>Opção ${r.opcao} · ${esc(r.status)}</small></article>`).join('')}</div>${registros.length > 100 ? '<p class="tiny-note">Mostrando as primeiras 100 fichas. O C ordenou e auditou o lote inteiro.</p>' : ''}`;
+  return `<div class="batch">${registros.slice(0,24).map(r => `<article class="record"><span class="record-id">${esc(r.id)}</span><p>Zona <b>${r.zona}</b></p><p>Seção <b>${r.secao}</b></p><p>Horário <b>${esc(r.hora)}</b></p><small>Opção ${r.opcao} · ${esc(r.status)}</small></article>`).join('')}</div><p class="tiny-note">Mostrando ${registros.length} de ${numero(total)} fichas. O C ordena e audita o lote inteiro.</p>`;
 }
 function fase1(g, solver) {
   const f = g.fase1;
   const medidas = f.metricas.filter(m => m.medido);
   const maximo = Math.max(1,...medidas.map(m => m.comparacoes));
-  const controles = solver ? '' : `<form id="gerar-lote" class="control-grid"><label>Semente<input id="semente" type="number" min="0" max="4294967295" value="${f.seed}" required></label><label>Quantidade de fichas<input id="quantidade" type="number" min="0" max="9999" value="${f.n}" required></label><button class="secondary" type="submit">Gerar e embaralhar lote</button>${botao('Embaralhar de novo','web_f1_shuffle',[],'secondary')}</form><label>Qual ordem você quer?<select id="criterio"><option value="1" ${f.criterio===1?'selected':''}>1 · Só zona</option><option value="2" ${f.criterio===2?'selected':''}>2 · Zona e seção</option><option value="3" ${f.criterio===3?'selected':''}>3 · Zona, seção e horário</option><option value="4" ${f.criterio===4?'selected':''}>4 · Zona, seção, horário e identificador — vale o selo</option></select></label><div class="actions" style="margin-top:15px">${[1,2,3,4].map((a,i) => `<button class="${a===4?'secondary':'primary'}" data-ordenar="${a}">${['Bubble Sort','Merge Sort','Quick Sort','Comparar os três'][i]}</button>`).join('')}</div><p class="tiny-note">Bubble Sort: compara vizinhos (costuma ser lento). Merge Sort: divide e junta. Quick Sort: escolhe um pivô para separar grupos. Cada método recebe uma cópia do mesmo lote.</p><div class="separator"></div>`;
+  const controles = solver ? '' : `<form id="gerar-lote" class="control-grid"><label>Semente<input id="semente" type="number" min="0" max="4294967295" value="${f.seed}" required></label><label>Quantidade de fichas (10 a 1.000.000)<input id="quantidade" type="number" min="10" max="1000000" step="1" value="${f.n}" required></label><label class="quantity-slider">Deslize para escolher (escala logarítmica)<input id="quantidade-slider" type="range" min="0" max="1000" value="${Math.round(Math.log10(f.n/10)*200)}" aria-valuetext="${numero(f.n)} fichas"></label><div class="actions quantity-presets">${[10,100,1000,10000,100000,1000000].map(n=>`<button type="button" class="secondary" data-quantidade="${n}">${numero(n)}</button>`).join('')}</div><button class="secondary" type="submit">Gerar e embaralhar lote</button>${botao('Embaralhar de novo','web_f1_shuffle',[],'secondary')}</form><label>Qual ordem você quer?<select id="criterio"><option value="1" ${f.criterio===1?'selected':''}>1 · Só zona</option><option value="2" ${f.criterio===2?'selected':''}>2 · Zona e seção</option><option value="3" ${f.criterio===3?'selected':''}>3 · Zona, seção e horário</option><option value="4" ${f.criterio===4?'selected':''}>4 · Zona, seção, horário e identificador — vale o selo</option></select></label><div class="actions" style="margin-top:15px">${[1,2,3,4].map((a,i) => `<button class="${a===4?'secondary':'primary'}" data-ordenar="${a}" ${(a===1&&!f.bubblePermitido)||(a===3&&!f.bubblePermitido&&f.criterio<4)?'disabled':''}>${['Bubble Sort','Merge Sort','Quick Sort','Comparar os três'][i]}</button>`).join('')}</div>${!f.bubblePermitido?'<p class="hint">Acima de 20.000 fichas, Bubble Sort fica bloqueado: faria cerca de N²/2 comparações e travaria o navegador. Comparar os três usa Merge e Quick no critério 4; nos critérios 1–3, usa só Merge, pois muitos empates tornam Quick Sort quadrático. Escolha a ordem completa para comparar Merge e Quick.</p>':''}<p class="tiny-note">Bubble Sort: compara vizinhos (costuma ser lento). Merge Sort: divide e junta. Quick Sort: escolhe um pivô para separar grupos. Cada método recebe uma cópia do mesmo lote.</p><div class="separator"></div>`;
   const grafico = medidas.length ? medidas.map(m => `<div class="chart-row"><div class="chart-title"><b>${esc(m.nome)}</b><span>${numero(m.comparacoes)} comparações</span></div><div class="chart-track"><span style="width:${Math.max(1,m.comparacoes/maximo*100)}%"></span></div><small>${numero(m.movimentos)} trocas/movimentos · tempo: ${tempo(m.tempo)}<br>Auditoria de ordem completa e integridade: <b>${m.auditado ? 'aprovada' : 'não aprovada'}</b></small></div>`).join('') : '<div class="empty">Escolha um método. Aqui você verá quanto trabalho ele fez.</div>';
-  return painel('Sua bancada de fichas','Todos os dados são fictícios. A mesma semente gera o mesmo lote.',`${controles}<div class="heading-row"><h2>Antes · fichas embaralhadas</h2><span class="pill">${numero(f.n)} fichas</span></div>${cartas(f.antes)}`)+`<div class="two-columns">${painel('Depois · cópia ordenada',f.ultimo ? `Método: ${esc(f.metricas[f.ultimo-1].nome)}. O lote original foi preservado.` : 'A cópia aparece aqui depois da ordenação.',f.ultimo ? cartas(f.depois) : '<div class="empty">Embaralhado → ordenado<br>Você escolhe o caminho.</div>')}${painel('Quanto trabalho deu?','Barras: comparações. Menor barra = menos comparações, não necessariamente menos tempo.',grafico+'<p class="tiny-note">Uma troca pode contar como três movimentos. Tempo em milissegundos: uma pequena parte de um segundo.</p>')}</div>`;
+  return painel('Sua bancada de fichas','Todos os dados são fictícios. A mesma semente gera o mesmo lote.',`${controles}<div class="heading-row"><h2>Antes · fichas embaralhadas</h2><span class="pill">${numero(f.n)} fichas</span></div>${cartas(f.antes,f.n)}`)+`<div class="two-columns">${painel('Depois · cópia ordenada',f.ultimo ? `Método: ${esc(f.metricas[f.ultimo-1].nome)}. O lote original foi preservado.` : 'A cópia aparece aqui depois da ordenação.',f.ultimo ? cartas(f.depois,f.n) : '<div class="empty">Embaralhado → ordenado<br>Você escolhe o caminho.</div>')}${painel('Quanto trabalho deu?','Barras: comparações. Menor barra = menos comparações, não necessariamente menos tempo.',grafico+'<p class="tiny-note">Uma troca pode contar como três movimentos. Tempo em milissegundos: uma pequena parte de um segundo.</p>')}</div>`;
 }
 function evidencia(n, fantasma = false) { return `<span class="evidence ${fantasma ? 'ghost' : ''}">${n ? `E${n}` : '?'}</span>`; }
 function fase2(g, solver) {
@@ -113,7 +113,20 @@ function fase5(g, solver) {
 const desenhistas = [null,fase1,fase2,fase3,fase4,fase5];
 
 // Toda chamada recebe JSON copiado de um buffer estatico do C.
-function chamar(nome, argumentos = []) {
+let ocupado = false;
+async function chamar(nome, argumentos = []) {
+  if (ocupado) return;
+  const controlesAnteriores = [];
+  const demorado = ['web_f1_generate','web_f1_shuffle','web_f1_sort','web_solver_start','web_solver_next'].includes(nome);
+  if (demorado) {
+    ocupado = true;
+    const aviso = document.createElement('div');
+    aviso.className = 'notice busy'; aviso.setAttribute('role','status');
+    aviso.textContent = nome === 'web_f1_generate' ? 'Gerando e embaralhando... aguarde.' : 'Ordenando... aguarde. O C está trabalhando; não feche esta página.';
+    $('app').prepend(aviso); $('app').setAttribute('aria-busy','true');
+    document.querySelectorAll('button,input,select').forEach(el=>{controlesAnteriores.push([el,el.disabled]);el.disabled=true;});
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  }
   try {
     const retorno = Module.ccall(nome,'string',argumentos.map(()=> 'number'),argumentos);
     const novo = JSON.parse(retorno);
@@ -121,6 +134,7 @@ function chamar(nome, argumentos = []) {
     estado = novo;
     renderizar();
   } catch (erro) { mostrarFalha(`Não consegui conversar com o código C: ${erro.message}`); }
+  finally { ocupado = false; $('app').removeAttribute('aria-busy'); controlesAnteriores.forEach(([el,desabilitado])=>{if(el.isConnected) el.disabled=desabilitado;}); }
 }
 function mostrarFalha(mensagem) {
   $('loading').hidden = true;
@@ -166,7 +180,15 @@ function associarEventos() {
   document.querySelectorAll('[data-api]').forEach(b=>b.onclick=e=>{e.preventDefault();chamar(b.dataset.api,JSON.parse(b.dataset.args));});
   if($('ajuda')) $('ajuda').onclick=()=>{ajuda=!ajuda;renderizar();};
   document.querySelectorAll('[data-ordenar]').forEach(b=>b.onclick=()=>chamar('web_f1_sort',[Number(b.dataset.ordenar),Number($('criterio').value)]));
-  if($('gerar-lote')) $('gerar-lote').onsubmit=e=>{e.preventDefault();chamar('web_f1_generate',[Number($('semente').value),Number($('quantidade').value)]);};
+  if($('gerar-lote')) {
+    const quantidade = $('quantidade'), slider = $('quantidade-slider');
+    const sincronizar = n => { quantidade.value=n; slider.value=Math.round(Math.log10(n/10)*200); slider.setAttribute('aria-valuetext',numero(n)+' fichas'); };
+    quantidade.oninput=()=>{if(quantidade.validity.valid) { slider.value=Math.round(Math.log10(Number(quantidade.value)/10)*200); slider.setAttribute('aria-valuetext',numero(quantidade.value)+' fichas'); }};
+    slider.oninput=()=>sincronizar(Math.round(10*Math.pow(10,Number(slider.value)/200)));
+    document.querySelectorAll('[data-quantidade]').forEach(b=>b.onclick=()=>sincronizar(Number(b.dataset.quantidade)));
+    $('criterio').onchange=()=>{document.querySelector('[data-ordenar="3"]').disabled=!estado.jogo.fase1.bubblePermitido&&$('criterio').value!=='4';};
+    $('gerar-lote').onsubmit=e=>{e.preventDefault();chamar('web_f1_generate',[Number($('semente').value),Number(quantidade.value)]);};
+  }
   if($('laboratorio')) {
     $('laboratorio').onsubmit=e=>{e.preventDefault();chamar('web_f4_insert',[Number($('numero-arvore').value)]);};
     $('buscar-arvore').onclick=()=>{if($('laboratorio').reportValidity()) chamar('web_f4_find',[Number($('numero-arvore').value)]);};

@@ -25,6 +25,7 @@ done
 emcc -std=c99 -Wall -Wextra -pedantic -Werror -O2 -Isrc "${fontes[@]}" \
     --no-entry --shell-file build/web/shell.html \
     -sSINGLE_FILE=1 -sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=web \
+    -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=536870912 -sABORTING_MALLOC=0 \
     -sSTACK_SIZE=1048576 -sSTACK_OVERFLOW_CHECK=2 \
     -sEXPORTED_RUNTIME_METHODS='["ccall"]' \
     -o dist/urna_logica.html
