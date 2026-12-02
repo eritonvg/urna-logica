@@ -13,7 +13,7 @@ def main():
     raiz = Path(__file__).resolve().parents[1]
     capturas = raiz / "docs" / "web"
     capturas.mkdir(parents=True, exist_ok=True)
-    erros, rede = [], []
+    erros, rede, contrastes = [], [], []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1440, "height": 1060}, device_scale_factor=1)
@@ -23,9 +23,52 @@ def main():
         page.goto((raiz / "dist" / "urna_logica.html").as_uri())
         expect(page.locator("#app")).to_be_visible()
         expect(page.locator("#app h1")).to_have_text("Cada ficha no seu lugar.")
+        expect(page.locator("#logo-ipt")).to_contain_text("Instituto de Pesquisas Tecnológicas")
+        expect(page.locator("#logo-ipt")).to_contain_text("Estruturas de Dados e Análise de Algoritmos")
+        expect(page.locator(".ipt-intro")).to_contain_text("IPT")
+        expect(page.locator("footer")).to_contain_text("Estado de São Paulo · dados fictícios")
+
+        def contraste():
+            """Confere texto renderizado contra seu fundo; desabilitados sao isentos."""
+            falhas = page.evaluate("""() => {
+                const rgb = c => (c.match(/[\\d.]+/g)||[]).map(Number);
+                const luminancia = c => c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+                const fundo = el => {
+                    let cor=[255,255,255];
+                    const pais=[];for(let p=el;p;p=p.parentElement)pais.unshift(p);
+                    for(const p of pais){const c=rgb(getComputedStyle(p).backgroundColor);const a=c[3]??1;cor=cor.map((v,i)=>v*(1-a)+c[i]*a);}
+                    return cor;
+                };
+                const erros=[];
+                const conferir=(el,texto,fg,bg)=>{
+                    const a=luminancia(fg),b=luminancia(bg),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                    const s=getComputedStyle(el),limite=parseFloat(s.fontSize)>=24||(parseFloat(s.fontSize)>=18.66&&parseInt(s.fontWeight)>=700)?3:4.5;
+                    if(r+.01<limite)erros.push({texto:texto.trim().slice(0,65),classe:el.className.baseVal??el.className,razao:r.toFixed(2),limite});
+                };
+                const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+                while(walker.nextNode()){
+                    const t=walker.currentNode,el=t.parentElement;
+                    if(!t.textContent.trim()||el.closest('svg,script,style,[disabled],[hidden]'))continue;
+                    const range=document.createRange();range.selectNodeContents(t);
+                    if(!range.getBoundingClientRect().width||getComputedStyle(el).visibility!=='visible')continue;
+                    conferir(el,t.textContent,rgb(getComputedStyle(el).color),fundo(el));
+                }
+                document.querySelectorAll('svg text').forEach(el=>{
+                    if(!el.getBoundingClientRect().width)return;
+                    let bg=fundo(el);
+                    if(el.closest('.lock'))bg=rgb(getComputedStyle(el.closest('.lock').querySelector('.body')).fill);
+                    else if(el.matches('.node-label'))bg=rgb(getComputedStyle(el.parentElement.querySelector('circle')).fill);
+                    else if(el.closest('.tree')&&!el.matches('.tree-detail'))bg=rgb(getComputedStyle(el.closest('.tree').querySelector('circle')).fill);
+                    else if(el.getAttribute('fill')&&el.parentElement.querySelector('.door'))bg=rgb(getComputedStyle(el.parentElement.querySelector('.door')).fill);
+                    conferir(el,el.textContent,rgb(getComputedStyle(el).fill),bg);
+                });
+                return erros;
+            }""")
+            return falhas
 
         def captura(nome):
             """Salva estado efetivamente renderizado, sem animacoes intermediarias."""
+            contrastes.extend({"captura": nome, **falha} for falha in contraste())
             if "--preservar-capturas" not in sys.argv or not (capturas / nome).exists() or nome in ("fase1_1000.png", "fase1_1000000.png"):
                 page.screenshot(path=str(capturas / nome), full_page=True, animations="disabled")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), nome
@@ -196,9 +239,11 @@ def main():
         captura("mobile.png")
         assert not erros, erros
         assert not rede, rede
+        assert not contrastes, contrastes
         print("WEB: file://; cinco fases jogadas por cliques; cinco selos; cofre aberto.")
         print("SOLVER: cinco fases em sequencia; BFS real com replay; nenhum selo manual concedido.")
         print("NAVEGADOR: 0 erros de console/JavaScript; 0 requisicoes HTTP; desktop e mobile sem overflow.")
+        print("VISUAL: identificacao IPT textual; contraste WCAG AA do texto nas capturas, incluindo SVGs.")
         browser.close()
 
 

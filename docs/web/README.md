@@ -1,5 +1,21 @@
 # Lotes grandes na Fase 1
 
+## Identidade vinho/vermelha e IPT
+
+As capturas foram atualizadas com barra lateral vinho, ações vermelhas,
+fundos creme/rosados, sucesso verde-escuro e dicas douradas. A identificação
+IPT é tipográfica, com disciplina na lateral, menção na primeira tela e
+crédito acadêmico completo no rodapé; nenhum logotipo oficial foi copiado.
+O ponto opcional de imagem autorizada está documentado no README principal.
+
+Playwright percorreu cinco fases, cofre e Solver via `file://`, sem erros
+de JavaScript/console ou requisições HTTP. O teste verifica contraste AA do
+texto nos estados capturados, inclusive mapa, árvore e cadeados SVG; controles
+desabilitados são isentos conforme WCAG. Separador do topo e setas da lista
+foram escurecidos após a auditoria apontar contraste insuficiente.
+Capturas: `fase1.png` até `fase5.png`, `cofre_aberto.png`, `mobile.png`,
+os três estados de Solver e os dois lotes grandes abaixo.
+
 - `fase1_1000.png`: 1.000 fichas, três algoritmos auditados.
 - `fase1_1000000.png`: 1.000.000 fichas, Bubble bloqueado e Merge/Quick
   auditados; 24 cartas antes/depois, controles sincronizados e aviso de custo.

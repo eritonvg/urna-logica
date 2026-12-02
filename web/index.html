@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#123b35">
+  <meta name="theme-color" content="#5a0f1a">
   <meta name="description" content="Uma aventura de lógica: cinco desafios com algoritmos e estruturas de dados em C e WebAssembly. Offline e sem login.">
   <title>Urna Lógica · O enigma de Verídia</title>
   <!-- CSS -->
@@ -11,6 +11,7 @@
 <body>
   <a class="skip" href="#conteudo">Pular para o desafio</a>
   <aside class="sidebar">
+    <div id="logo-ipt" aria-label="IPT, Instituto de Pesquisas Tecnológicas"><!-- IPT_LOGO --><strong>IPT · Instituto de Pesquisas Tecnológicas</strong><small>Estruturas de Dados e Análise de Algoritmos</small></div>
     <a class="brand" href="#" aria-label="Urna Lógica, início"><span class="brand-icon">U<span>✓</span></span><span>URNA LÓGICA<small>O enigma de Verídia</small></span></a>
     <div class="side-label">SUA INVESTIGAÇÃO</div>
     <nav id="fases" aria-label="Fases da investigação"></nav>
@@ -24,7 +25,7 @@
     <div id="loading" class="loading"><span class="spinner"></span><h1>Abrindo os arquivos de Verídia…</h1><p>O código C está acordando aqui no seu navegador.</p></div>
     <div id="app" hidden></div>
     <noscript>Ative JavaScript neste navegador para executar o código C em WebAssembly. Não é necessário internet nem login.</noscript>
-    <footer>Uma eleição fictícia. Uma aventura de lógica de verdade.<span>Sem dados reais · Sem partidos · Feito para aprender</span></footer>
+    <footer>Uma eleição fictícia. Uma aventura de lógica de verdade.<span>Trabalho acadêmico · IPT — Instituto de Pesquisas Tecnológicas do Estado de São Paulo · dados fictícios</span></footer>
   </main>
   <dialog id="confirmar-reset"><form method="dialog"><span class="eyebrow">NOVA INVESTIGAÇÃO</span><h2>Começar de novo?</h2><p>As cinco fases e os selos desta sessão serão apagados. Você também pode reiniciar só uma fase sem perder os selos.</p><div class="actions"><button value="cancelar" class="secondary">Continuar jogando</button><button value="reiniciar" class="danger">Apagar e recomeçar</button></div></form></dialog>
   <!-- APP -->

@@ -12,8 +12,15 @@ if ! command -v emcc >/dev/null 2>&1; then
 fi
 mkdir -p build/web dist
 python3 - <<'PY'
+import base64
 from pathlib import Path
 shell = Path('web/index.html').read_text()
+logo = Path('web/logo-ipt.png')
+imagem = ''
+if logo.is_file():
+    dados = base64.b64encode(logo.read_bytes()).decode('ascii')
+    imagem = '<img src="data:image/png;base64,' + dados + '" alt="IPT, marca autorizada" style="display:block;max-width:100%;max-height:64px;margin-bottom:8px">'
+shell = shell.replace('<!-- IPT_LOGO -->', imagem)
 shell = shell.replace('<!-- CSS -->', '<style>' + Path('web/style.css').read_text() + '</style>')
 shell = shell.replace('<!-- APP -->', '<script>' + Path('web/app.js').read_text() + '</script>')
 Path('build/web/shell.html').write_text(shell)

@@ -26,6 +26,18 @@ API remota, biblioteca pronta de algoritmos nem serviço pago.
 
 ## Versão HTML
 
+### Identificação acadêmica e identidade visual
+
+A interface usa vinho/vermelho, fundos creme/rosados, sucesso em verde-escuro
+e dicas douradas. O selo do IPT é **somente texto tipográfico**, não o logotipo
+oficial. O ponto de substituição é `#logo-ipt`, em `web/index.html`.
+Se houver autorização para usar uma imagem, coloque o PNG autorizado em
+`web/logo-ipt.png` e rode `make web`. O `build_web.sh` troca o marcador
+`<!-- IPT_LOGO -->` por uma imagem com texto alternativo e uma **data URI**
+(`data:image/png;base64,...`), embutida no HTML único. Sem esse arquivo,
+o selo continua apenas tipográfico, sem imagem nem arquivo externo.
+Não há download de marca oficial nem dependência de imagem na rede.
+
 **Abra `dist/urna_logica.html` com dois cliques**, em Chrome, Edge ou Firefox
 recente. Funciona por `file://`, sem instalar nada, sem servidor e sem internet.
 Abra o arquivo completo da pasta `dist`, não `web/index.html` (molde do build).
