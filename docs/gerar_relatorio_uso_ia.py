@@ -35,14 +35,21 @@ def inline(value):
 def verificar_redacao(markdown):
     if re.search(r'faca tudo|bIxinhos|avores|manial|TIRAE|apsentando|explicaso', markdown, re.I):
         raise ValueError('Pedido com erro de português no relatório revisado')
-    if 'Pedido do aluno (redação revisada)' not in markdown:
-        raise ValueError('Falta o rótulo metodológico dos pedidos')
-    for trecho in ['Atuei como **QA (testador)**', '**Estudei o código gerado com a ajuda da IA**',
+    for trecho in ['Como a IA foi usada', 'Por que escolhi ser o tester', 'Transparência',
+                   'Materiais de apoio', 'Declaração do aluno', 'segundo o relato do aluno',
+                   'Na **etapa 1**', 'Da **etapa 2 em diante**', 'WebAssembly',
+                   'gabaritos do tabuleiro são calculados pelo próprio C',
+                   'Atuei como **QA (testador)**',
                    'Estou validando manualmente os códigos em C, lendo os módulos e conferindo o funcionamento com a ajuda das explicações e do guia do código.',
-                   'A validação manual está em andamento; o código foi escrito pela IA.',
+                   'A validação manual está em andamento.',
                    'Os testes automatizados foram escritos e executados pela IA.']:
         if trecho not in markdown:
             raise ValueError('Declaração do aluno incompleta: '+trecho)
+
+
+def verificar_paginas(quantidade):
+    if not 3 <= quantidade <= 5:
+        raise ValueError('O relatório curto deve conter de 3 a 5 páginas')
 
 
 def main():
@@ -84,8 +91,7 @@ def main():
     markdown = SOURCE.read_text(encoding="utf-8")
     verificar_redacao(markdown)
     pages = markdown.split("<!-- pagina -->")
-    if not 8 <= len(pages) <= 14:
-        raise ValueError("O fonte deve conter entre 8 e 14 páginas explícitas")
+    verificar_paginas(len(pages))
     usable_width = A4[0] - 38 * mm
 
     def frame(canvas, document):
@@ -110,7 +116,7 @@ def main():
         if page_number:
             story.append(PageBreak())
         else:
-            story.append(Spacer(1, 32 * mm))
+            story.append(Spacer(1, 8 * mm))
         lines = page.strip().splitlines()
         i = 0
         while i < len(lines):
@@ -168,6 +174,7 @@ def main():
     doc.build(story, onFirstPage=frame, onLaterPages=frame)
     PREVIEW.mkdir(exist_ok=True)
     with pymupdf.open(PDF) as pdf:
+        verificar_paginas(len(pdf))
         if len(pdf) != len(pages):
             raise ValueError(f"Paginação excedeu o fonte: {len(pdf)} páginas em vez de {len(pages)}")
         print(f"PDF: {PDF.name}; {len(pdf)} páginas; {PDF.stat().st_size:,} bytes")
@@ -181,8 +188,11 @@ def main():
             pix = page.get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5), alpha=False)
             pix.save(path)
             print(f"Página {index + 1:02d}: {width:.1f} × {height:.1f} mm; {pix.width} × {pix.height} px; {path.name}")
-    print("PREFLIGHT: 8–14 páginas; todas A4; todas renderizadas com PyMuPDF.")
-    print('EDITORIAL: pedidos com redação revisada; declaração do aluno atribuída; testes automatizados atribuídos à IA.')
+        for path in PREVIEW.glob('pagina_*.png'):
+            if re.fullmatch(r'pagina_\d{2}\.png', path.name) and int(path.stem.split('_')[1]) > len(pdf):
+                path.unlink()
+    print("PREFLIGHT: 3–5 páginas; todas A4; todas renderizadas com PyMuPDF.")
+    print('EDITORIAL: narrativa segundo o aluno; validação manual em andamento; testes automatizados atribuídos à IA.')
 
 
 if __name__ == "__main__":
