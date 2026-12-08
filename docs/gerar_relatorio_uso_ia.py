@@ -38,6 +38,8 @@ def verificar_redacao(markdown):
     if 'Pedido do aluno (redação revisada)' not in markdown:
         raise ValueError('Falta o rótulo metodológico dos pedidos')
     for trecho in ['Atuei como **QA (testador)**', '**Estudei o código gerado com a ajuda da IA**',
+                   'Estou validando manualmente os códigos em C, lendo os módulos e conferindo o funcionamento com a ajuda das explicações e do guia do código.',
+                   'A validação manual está em andamento; o código foi escrito pela IA.',
                    'Os testes automatizados foram escritos e executados pela IA.']:
         if trecho not in markdown:
             raise ValueError('Declaração do aluno incompleta: '+trecho)

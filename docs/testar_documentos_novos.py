@@ -47,6 +47,14 @@ class RedacaoRelatorio(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Declaração do aluno incompleta'):
             verificar_redacao(self.markdown.replace('Os testes automatizados foram escritos e executados pela IA.', ''))
 
+    def test_sem_validacao_manual(self):
+        with self.assertRaisesRegex(ValueError, 'Declaração do aluno incompleta'):
+            verificar_redacao(self.markdown.replace('Estou validando manualmente os códigos em C, lendo os módulos e conferindo o funcionamento com a ajuda das explicações e do guia do código.', ''))
+
+    def test_sem_atividade_em_andamento(self):
+        with self.assertRaisesRegex(ValueError, 'Declaração do aluno incompleta'):
+            verificar_redacao(self.markdown.replace('A validação manual está em andamento; o código foi escrito pela IA.', ''))
+
 
 if __name__ == '__main__':
     unittest.main()

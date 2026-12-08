@@ -24,15 +24,15 @@ IPT · Instituto de Pesquisas Tecnológicas
 
 O projeto passou de orientação sobre miniprojetos para uma implementação completa assistida por IA. Os pedidos do aluno (redação revisada) foram, inicialmente, “Não quero código; eu quero programar” e, depois, “Vou ser o avaliador e solicitarei melhorias”. A mudança de escopo impede descrever a IA como mera correção pontual de um programa escrito pelo aluno. [H; S1; S2]
 
-O Devin produziu código e materiais. Eriton definiu prioridades e pediu mudanças incrementais. Em declaração posterior, informa que jogou as versões como QA (testador), validou funcionalidades, pediu correções e melhorias e estudou o código com explicações da IA, o guia do código e o documento dos algoritmos. Trata-se de relato do aluno, sem atribuir datas ou bugs específicos. [H; C; D]
+O Devin produziu código e materiais. Eriton definiu prioridades e pediu mudanças incrementais. Declara QA, validação funcional e estudo com explicações da IA, guia e documento dos algoritmos. Informa que está validando manualmente os códigos em C, lendo os módulos e conferindo o funcionamento. A atividade está em andamento; não se especificam módulos concluídos, datas ou bugs encontrados. [H; C; D]
 
 ## Como as evidências foram tratadas
 
 - **Fato documental:** pedido, arquivo ou alteração identificável. Um commit não comprova quem digitou cada linha.
 - **Registro de execução pelo agente:** resultados transcritos em relatórios e mensagens de ferramentas. Não significam que o aluno executou os comandos pessoalmente.
 - **Inferência:** conclusão interpretativa, identificada como tal. Exemplo: a dependência da IA pode dificultar a defesa oral; isso é um risco, não diagnóstico sobre a capacidade do aluno.
-- **Declaração do aluno:** QA, validação funcional e estudo do código são informados por ele, não certificados pela IA. [D]
-- **Não confirmado:** detalhes não relatados nem demonstrados, como revisão integral linha a linha e execução pessoal de toda a bateria.
+- **Declaração do aluno:** QA, estudo e validação manual do C em andamento são informados por ele, não certificados pela IA. [D]
+- **Não confirmado:** conclusão da validação manual ou execução pessoal da bateria automatizada.
 - **Nota metodológica:** as citações dos pedidos foram revisadas somente na forma (ortografia, pontuação e gramática), mantendo o sentido. São rotuladas como “pedido do aluno (redação revisada)” e não são transcrições literais.
 
 ## Recorte e fontes
@@ -68,10 +68,10 @@ Não há base para informar a versão do modelo de linguagem interno do Devin, q
 | Dimensão | Papel do aluno | Papel da IA |
 | --- | --- | --- |
 | **Requisitos** | Trouxe o enunciado e pediu decomposição, referências e adaptação do tema. | Estruturou requisitos, arquitetura e exemplos didáticos. [H; S1] |
-| **Código C e estudo** | Pediu código comentado e algoritmos próprios. Declara estudo do código com explicações da IA, guia e documento dos algoritmos. | Produziu praticamente todos os módulos e os materiais explicativos. [H; R; C; D] |
+| **Código C e estudo** | Declara estudo e validação manual do C em andamento: lê os módulos e confere o funcionamento com explicações e guia. | Produziu praticamente todos os módulos e os materiais explicativos. [H; R; C; D] |
 | **Decisões de produto** | Pediu remoção do login, simplificação da Fase 2 e Solver das cinco fases. | Implementou essas decisões e explicou consequências técnicas. [H] |
 | **Web e escala** | Escolheu navegador, lotes até um milhão, vermelho/vinho e identificação do IPT. | Criou ponte C/Wasm, interface, publicação e limites de desempenho. [H; G; R] |
-| **Validação** | QA e validação funcional declarados: jogou versões, avaliou entregas e pediu correções e melhorias para aprofundar o entendimento. | Escreveu e executou a bateria automatizada, ferramentas de memória, fuzzing, cobertura e verificações de navegador. [T; H; D] |
+| **Validação** | Declara QA, validação funcional e validação manual do C em andamento; jogou versões e pediu melhorias para aprofundar o entendimento. | Escreveu e executou a bateria automatizada, ferramentas de memória, fuzzing, cobertura e verificações de navegador. [T; H; D] |
 | **Materiais** | Pediu PowerPoint, tabuleiro, vídeo e menos criaturas nos materiais. | Gerou textos, diagramas, PDFs, artes, animações, TTS e legendas; realizou revisões visuais digitais. [S2; B; C] |
 | **Avaliação acadêmica** | Pediu avaliação pela rubrica; deve demonstrar compreensão e cumprir as regras da disciplina. | Analisou a rubrica de forma indicativa. Não é a professora nem atribui nota oficial. [S2; H; C] |
 
@@ -142,7 +142,7 @@ As datas abaixo são de commits ou do recorte documental indicado. Não foram to
 
 # 7. Evidências de validação
 
-**Validação humana declarada:** Eriton informa que jogou as versões como QA, validou funcionalidades e pediu melhorias; usou esse papel e o estudo assistido do código para aprofundar o entendimento. Não declarou datas nem bugs específicos. Isso não atribui a ele a execução da bateria automatizada. [D]
+**Validação humana declarada:** Eriton informa QA, validação funcional e estudo assistido. Declara que está validando manualmente os códigos em C, lendo os módulos e conferindo o funcionamento com explicações e guia. A atividade está em andamento, sem especificar módulos concluídos, datas ou bugs encontrados. A bateria automatizada foi produzida e executada pela IA. [D]
 
 **Campanha automatizada de 02/12/2026, executada pela IA e registrada em T.** Os números abaixo são históricos; adições posteriores têm verificações próprias.
 
@@ -218,7 +218,7 @@ Nenhum desses avisos foi confirmado dinamicamente como falha na campanha relatad
 
 ## Fatos não confirmados pelas fontes
 
-- Revisão integral linha a linha, escrita de todos os módulos ou execução pessoal de toda a bateria automatizada por Eriton. QA, validação funcional e estudo assistido são declarados por ele; o domínio individual deve ser demonstrado na apresentação.
+- Conclusão da validação manual ou execução pessoal da bateria automatizada por Eriton. Ele declara QA, estudo assistido e validação manual do C em andamento; não especifica módulos já validados. O código foi escrito pela IA.
 - Uso real de Dev-C++/TDM-GCC pelo aluno, teste em Windows físico e funcionamento em todo computador de destino.
 - Escuta humana integral da narração; medição de volume não verifica pronúncia nem compreensão. Também não houve confirmação de impressão física, montagem e partida com crianças.
 - Nome/versão do modelo de imagem e do modelo interno do Devin; custo, tokens e horas de trabalho; porcentagem exata de autoria por linha.
@@ -271,7 +271,9 @@ O **Devin, da Cognition AI**, produziu praticamente todo o código C, os testes,
 
 Atuei como **QA (testador)** das entregas da IA: joguei as versões, validei funcionalidades e pedi correções e melhorias como avaliador. Usei esse papel como estratégia para aprofundar meu entendimento do projeto. Também defini requisitos a partir do enunciado e tomei decisões de produto.
 
-**Estudei o código gerado com a ajuda da IA**, por meio de explicações, do guia do código e do documento dos algoritmos. Reconheço que esse estudo e a validação funcional não equivalem à escrita pessoal de todos os programas nem à revisão integral de cada linha.
+**Estudei o código gerado com a ajuda da IA**, por meio de explicações, do guia do código e do documento dos algoritmos.
+
+Estou validando manualmente os códigos em C, lendo os módulos e conferindo o funcionamento com a ajuda das explicações e do guia do código. A validação manual está em andamento; o código foi escrito pela IA.
 
 Os testes automatizados foram escritos e executados pela IA. Seus resultados têm escopo limitado e não são apresentados como comandos executados por mim. Minha validação funcional é distinta dessa campanha. A avaliação pela rubrica feita pela IA é indicativa, não uma nota oficial.
 
@@ -313,6 +315,6 @@ ____________________________________________________________________
 
 **[C] Conversa posterior:** TCG, Bubble original, menos criaturas, vídeo e revisões; fatos centrais fornecidos pelo aluno. Não integra H nem fornece data independente para cada etapa.
 
-**[D] Pedido atual:** declaração do aluno sobre QA, validação funcional e estudo assistido; redação revisada, explicação infantil, guia, destacáveis e publicação. Sem datas ou bugs específicos inferidos.
+**[D] Declarações do aluno:** QA, validação funcional, estudo assistido e validação manual do C em andamento; pedidos de materiais e publicação. Sem inferir módulos concluídos, datas ou bugs específicos.
 
 **Fonte e reprodução:** `docs/relatorio_uso_ia.md`; diagramação: `python3 docs/gerar_relatorio_uso_ia.py`. São necessários ReportLab, PyMuPDF e fontes DejaVu. Nenhum commit ou push integra a geração deste documento.
