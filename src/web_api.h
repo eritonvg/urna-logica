@@ -9,6 +9,9 @@
 const char *web_init(void);
 /* Consulta sem jogar; inicializa na primeira chamada. Retorna JSON. */
 const char *web_state(void);
+/* Curadoria ASCII imutavel (texto, nao JSON), sem inicializar a partida.
+   Valida por toda a execucao, sem alocacao; O(1). */
+const char *web_curadoria(void);
 /* Corrida por comparacoes, aposta 1..3; bonus unico calculado no C. */
 const char *web_race(int aposta);
 /* Gera desafio AVL ou responde: 0 nenhuma; 1 EE; 2 DD; 3 ED; 4 DE. */

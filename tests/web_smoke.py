@@ -89,6 +89,19 @@ def main():
             """Aguarda a pintura do aviso e a chamada C terminarem."""
             page.wait_for_function("!ocupado")
 
+        page.locator("#abrir-curadoria").click()
+        expect(page.get_by_role("dialog", name="Curadoria de IA")).to_be_visible()
+        curadoria = page.locator("#curadoria-texto")
+        for trecho in ["Segundo o relato do aluno", "Na etapa 1", "etapa 2 em diante",
+                       "QA/tester", "em andamento", "WebAssembly", "tabuleiro",
+                       "dados sao ficticios", "docs/relatorio_uso_ia.pdf", "docs/guia_codigo_c.pdf"]:
+            expect(curadoria).to_contain_text(trecho)
+        captura("curadoria_ia.png")
+        clicar("Voltar ao jogo")
+        expect(page.get_by_role("dialog", name="Curadoria de IA")).not_to_be_visible()
+        expect(page.locator("#app h1")).to_have_text("Cada ficha no seu lugar.")
+        print("CURADORIA: texto do C exibido; etapas, QA, validacao em andamento e documentos; retorno ao jogo.")
+
         expect(page.locator("#quantidade")).to_have_value("100")
         expect(page.locator('.score-total')).to_contain_text('0 pontos')
         clicar('Ativar som')

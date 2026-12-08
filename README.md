@@ -193,6 +193,19 @@ fonte remota, `.wasm` separado ou dependência de rede. `build/web/` contém
 intermediários descartáveis; `make clean` preserva o HTML de entrega.
 Console, `build.bat` e Dev-C++ não dependem do SDK.
 
+### Curadoria de IA no jogo
+
+No console, a opção **5 — Registro de uso de IA** apresenta uma síntese
+do relato do aluno: etapas do desenvolvimento, autoria pela IA, papel de
+QA/tester e validação manual do C em andamento. Pressione **Enter** para
+continuar ao registro existente em `dados/iag_log.csv`, identificado como modelo.
+EOF durante a pausa encerra com segurança; um comando digitado é preservado.
+
+Na web, o botão **Curadoria de IA** do menu abre o mesmo texto e permite
+voltar ao jogo sem alterar selos, pontuação ou partida. O conteúdo reside
+em C (`relatorio_curadoria`), exposto por `web_curadoria`; JavaScript apenas
+o exibe. A tela indica `docs/relatorio_uso_ia.pdf` e `docs/guia_codigo_c.pdf`.
+
 ### Testes e capturas web
 
 ```sh

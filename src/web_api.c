@@ -379,6 +379,7 @@ WEB const char *web_init(void)
 
 /* Consulta completa sem efeitos na partida; JSON. O(snapshot). */
 WEB const char *web_state(void) { preparar(); return responder(); }
+WEB const char *web_curadoria(void) { return relatorio_curadoria(); }
 
 /* Gera lote novo atomicamente, entre 10 e um milhao; tempo/espaco O(N). */
 WEB const char *web_f1_generate(unsigned int seed, int n)

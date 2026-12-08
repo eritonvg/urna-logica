@@ -1326,7 +1326,7 @@ int jogo_executar(FILE *entrada, FILE *saida)
             "2) Solver ............ veja o computador procurar uma trilha\n"
             "3) Instrucoes ........ como jogar em 5 minutos\n"
             "4) Resultados ........ comparar metodos e salvar relatorio\n"
-            "5) Inteligencia artificial ... consultar o registro de uso\n"
+            "5) Registro de uso de IA ... curadoria e registro CSV\n"
             "6) Configurar ........ escolher embaralhamento e quantidade\n"
             "0) Sair .............. encerrar o jogo");
         TELA_DIZER(saida,"> ");
@@ -1348,8 +1348,11 @@ int jogo_executar(FILE *entrada, FILE *saida)
         else if (op == 3) instrucoes(&j);
         else if (op == 4) resultados(&j);
         else if (op == 5) {
-            topo(&j,"REGISTRO DE INTELIGENCIA ARTIFICIAL");
-            relatorio_iag(saida,"dados/iag_log.csv");
+            topo(&j,"CURADORIA E REGISTRO DE USO DE IA");
+            tela_linha(saida,relatorio_curadoria());
+            tela_linha(saida,"A seguir: registro CSV de uso de IA (modelo).");
+            pausar(&j);
+            if (!j.fim) relatorio_iag(saida,"dados/iag_log.csv");
         } else configurar(&j);
     }
     topo(&j,j.fim ? "Fim da entrada. Encerrando com seguranca." : "Ate logo!");

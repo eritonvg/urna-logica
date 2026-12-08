@@ -207,6 +207,12 @@ function associarEventos() {
   }
 }
 function iniciar() {
+  $('abrir-curadoria').disabled=false;
+  $('abrir-curadoria').onclick=()=>{
+    $('curadoria-texto').textContent=Module.ccall('web_curadoria','string',[],[]);
+    $('curadoria-ia').showModal();
+    $('curadoria-ia').scrollTop=0;
+  };
   $('reiniciar-tudo').disabled=false;
   $('reiniciar-tudo').onclick=()=>$('confirmar-reset').showModal();
   $('confirmar-reset').onclose=()=>{if($('confirmar-reset').returnValue==='reiniciar'){fase=1;modoSolver=false;ajuda=true;chamar('web_init');}};

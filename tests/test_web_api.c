@@ -9,6 +9,7 @@
 #include "triagem.h"
 #include "busca.h"
 #include "ordenacao.h"
+#include "relatorio.h"
 
 /* Conta campos para conferir recorte, sem depender do tamanho do buffer. O(JSON). */
 static int contar(const char *s, const char *campo)
@@ -226,8 +227,29 @@ int main(void)
     ResultadoBusca *r;
     int i, fase;
     const int alvo[] = {2,4,1,6};
+    const char *curadoria = web_curadoria();
+    verificar(curadoria != NULL && *curadoria,"curadoria disponivel antes de inicializar partida");
+    verificar(curadoria == relatorio_curadoria(),"API usa o mesmo texto C do console");
+    verificar(strstr(curadoria,"Na etapa 1") && strstr(curadoria,"etapa 2 em diante") &&
+        strstr(curadoria,"qsort e bsearch"),"curadoria explica etapas e algoritmos proprios");
+    verificar(strstr(curadoria,"QA/tester") && strstr(curadoria,"trabalho") &&
+        strstr(curadoria,"em andamento"),"curadoria explica aprendizado e validacao em andamento");
+    verificar(strstr(curadoria,"WebAssembly") && strstr(curadoria,"tabuleiro") &&
+        strstr(curadoria,"dados sao ficticios") && strstr(curadoria,"narracao"),"curadoria inclui web tabuleiro e transparencia");
+    verificar(strstr(curadoria,"docs/relatorio_uso_ia.pdf") &&
+        strstr(curadoria,"docs/guia_codigo_c.pdf"),"curadoria indica os dois documentos");
     diversao(); lotes_grandes();
     j = resposta(web_init(),1);
+    {
+        char *antes = malloc(strlen(j)+1);
+        verificar(antes != NULL,"snapshot da partida para consulta de curadoria");
+        if (antes != NULL) {
+            strcpy(antes,j);
+            verificar(web_curadoria() == curadoria,"texto imutavel permanece valido apos inicializacao");
+            verificar(strcmp(antes,web_state()) == 0,"curadoria nao altera a partida nem resposta JSON");
+            free(antes);
+        }
+    }
     verificar(selos(j) == 0 && strstr(j,"\"aberto\":false"),"cofre inicia fechado e sem selos");
     j = resposta(web_f5_run(),0);
     verificar(selos(j) == 0 && strstr(j,"Quatro selos anteriores: nao"),"selo 5 exige explicitamente os quatro anteriores");

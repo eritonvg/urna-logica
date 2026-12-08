@@ -281,5 +281,15 @@ int main(void)
     verificar(sessao("6\n2042\n12\n1\n1\n3\n0\n0\n","G e livre.","[G][X]"),"G sem porta e legenda explicita");
     testar_movimentos();
     testar_didatica();
+    verificar(sessao("5\n\n0\n","Segundo o relato do aluno Eriton Goncalves",NULL),"opcao 5 apresenta relato atribuido ao aluno");
+    verificar(sessao("5\n\n0\n","Cognition AI",NULL),"curadoria identifica a IA");
+    verificar(sessao("5\n\n0\n","Na etapa 1",NULL),"curadoria explica etapa inicial");
+    verificar(sessao("5\n\n0\n","em diante",NULL),"curadoria explica mudanca de autoria");
+    verificar(sessao("5\n\n0\n","QA/tester",NULL),"curadoria explica papel de testador");
+    verificar(sessao("5\n\n0\n","A validacao esta em andamento.",NULL),"curadoria nao declara validacao concluida");
+    verificar(sessao("5\n\n0\n","docs/guia_codigo_c.pdf",NULL),"curadoria indica material de estudo");
+    verificar(sessao("5\n\n0\n","MODELO DE INTELIGENCIA ARTIFICIAL",NULL),"Enter na curadoria preserva registro CSV");
+    verificar(sessao("5\n0\n","Ate logo!","Fim da entrada"),"comando na pausa da curadoria e preservado");
+    verificar(sessao("5\n","Fim da entrada","MODELO DE INTELIGENCIA ARTIFICIAL"),"EOF na curadoria encerra sem ler CSV");
     return concluir("jogo");
 }

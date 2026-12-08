@@ -17,6 +17,7 @@
     <nav id="fases" aria-label="Fases da investigação"></nav>
     <div class="side-label second-label">APRENDA OBSERVANDO</div>
     <button class="solver-nav" id="abrir-solver"><span>✧</span><span>Modo Solver<small>O computador mostra como faz</small></span></button>
+    <button class="solver-nav" id="abrir-curadoria" disabled><span>i</span><span>Curadoria de IA<small>Como este projeto foi criado</small></span></button>
     <section class="vault-side" aria-label="Cofre de Verificação"><div class="side-label">COFRE DE VERIFICAÇÃO</div><div id="cofre"></div><p id="progresso">Carregando seus cadeados…</p><div class="progress"><span id="barra-progresso"></span></div></section>
     <p class="offline"><span></span> 100% offline · Sem login<br><small>Lógica em C + WebAssembly</small></p>
   </aside>
@@ -29,6 +30,7 @@
   </main>
   <dialog id="confirmar-reset"><form method="dialog"><span class="eyebrow">NOVA INVESTIGAÇÃO</span><h2>Começar de novo?</h2><p>As cinco fases e os selos desta sessão serão apagados. Você também pode reiniciar só uma fase sem perder os selos.</p><div class="actions"><button value="cancelar" class="secondary">Continuar jogando</button><button value="reiniciar" class="danger">Apagar e recomeçar</button></div></form></dialog>
   <!-- APP -->
+  <dialog id="curadoria-ia" aria-labelledby="curadoria-titulo"><h1 id="curadoria-titulo">Curadoria de IA</h1><div id="curadoria-texto"></div><form method="dialog"><button class="secondary">Voltar ao jogo</button></form></dialog>
   {{{ SCRIPT }}}
 </body>
 </html>

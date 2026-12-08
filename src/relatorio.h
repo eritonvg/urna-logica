@@ -26,4 +26,7 @@ int relatorio_salvar(unsigned long semente, int repeticoes, int criterio,
    explicitamente identificado. Ausente avisa e retorna 0; sucesso 1.
    O(bytes do arquivo), memoria O(1024). */
 int relatorio_iag(FILE *saida, const char *arquivo);
+/* Texto ASCII compartilhado, imutavel e valido por toda a execucao.
+   Nao aloca nem altera a partida; consulta O(1). */
+const char *relatorio_curadoria(void);
 #endif

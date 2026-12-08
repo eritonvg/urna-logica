@@ -14,6 +14,29 @@ typedef struct {
     MetricasBusca m;
 } Resultado;
 
+const char *relatorio_curadoria(void)
+{
+    return
+        "Segundo o relato do aluno Eriton Goncalves, ele pediu ajuda ao Devin, "
+        "da Cognition AI, para criar o jogo em C. O projeto foi dividido em modulos e requisitos.\n\n"
+        "Na etapa 1, a IA passava um modulo e o aluno o codificava. Da etapa 2 em diante, "
+        "ele pediu que a IA codificasse tudo em C: Bubble, Merge e Quick Sort, fila, pilha, "
+        "lista, grafo, BFS, DFS e AVL, escritos a mao, sem bibliotecas prontas como qsort e bsearch.\n\n"
+        "O aluno atuou como QA/tester: testou o jogo e pediu correcoes e melhorias. "
+        "Escolheu esse papel para maximizar o aprendizado, pois ja testa aplicacoes no trabalho. "
+        "Compromete-se a estudar os codigos e declara que esta validando manualmente o C "
+        "com explicacoes e o guia do codigo. A validacao esta em andamento.\n\n"
+        "Depois vieram a web, com o mesmo C compilado para WebAssembly e publicado no GitHub Pages, "
+        "pontuacao e animacoes; e o jogo manual de tabuleiro, com cartas, PDFs e video. "
+        "Os gabaritos do tabuleiro sao calculados pelo proprio C.\n\n"
+        "Transparencia: a IA escreveu a maior parte do codigo e dos testes. "
+        "Os testes automatizados foram produzidos e executados pela IA. "
+        "As imagens e a narracao sintetica foram geradas por IA. Os dados sao ficticios. "
+        "A avaliacao pela rubrica feita pela IA e indicativa, nao uma nota oficial.\n\n"
+        "Leia mais: docs/relatorio_uso_ia.pdf e docs/guia_codigo_c.pdf. "
+        "Esta sintese apresenta o relato do aluno, nao uma certificacao independente.";
+}
+
 /* Executa os tres sorts em copias por N e R; 1/0, O(R*N^2).
    Os contadores devem se repetir exatamente para a entrada fixa. */
 int relatorio_ordenacao(FILE *saida, unsigned long semente, int repeticoes)
