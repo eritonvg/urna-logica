@@ -1,0 +1,137 @@
+{
+  "chave": "3f1e3317f83a31edfa482ecd0703d5453a052b70596b35e942f679dbf4d76226",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 3302080,
+      "text": "Carta"
+    },
+    {
+      "offset": 4391660,
+      "duration": 1415000,
+      "text": "T"
+    },
+    {
+      "offset": 5924580,
+      "duration": 3302080,
+      "text": "zero"
+    },
+    {
+      "offset": 9344160,
+      "duration": 2122500,
+      "text": "um"
+    },
+    {
+      "offset": 13943330,
+      "duration": 5542500,
+      "text": "evidências"
+    },
+    {
+      "offset": 19603750,
+      "duration": 3184160,
+      "text": "um"
+    },
+    {
+      "offset": 24792500,
+      "duration": 3537910,
+      "text": "dois"
+    },
+    {
+      "offset": 30335000,
+      "duration": 2004580,
+      "text": "três"
+    },
+    {
+      "offset": 32457500,
+      "duration": 1179160,
+      "text": "e"
+    },
+    {
+      "offset": 33754580,
+      "duration": 3537910,
+      "text": "quatro"
+    },
+    {
+      "offset": 37410410,
+      "duration": 1297080,
+      "text": "na"
+    },
+    {
+      "offset": 38825410,
+      "duration": 3891660,
+      "text": "fila"
+    },
+    {
+      "offset": 45165000,
+      "duration": 3184160,
+      "text": "Fila"
+    },
+    {
+      "offset": 48467080,
+      "duration": 2358330,
+      "text": "tira"
+    },
+    {
+      "offset": 50943330,
+      "duration": 353750,
+      "text": "o"
+    },
+    {
+      "offset": 51415000,
+      "duration": 4599160,
+      "text": "primeiro"
+    },
+    {
+      "offset": 58254580,
+      "duration": 2594160,
+      "text": "pilha"
+    },
+    {
+      "offset": 60967080,
+      "duration": 2712080,
+      "text": "tira"
+    },
+    {
+      "offset": 63797080,
+      "duration": 353750,
+      "text": "o"
+    },
+    {
+      "offset": 64268750,
+      "duration": 3184160,
+      "text": "último"
+    },
+    {
+      "offset": 67570830,
+      "duration": 6132080,
+      "text": "colocado"
+    },
+    {
+      "offset": 76179160,
+      "duration": 3891660,
+      "text": "Siga"
+    },
+    {
+      "offset": 80188750,
+      "duration": 353750,
+      "text": "os"
+    },
+    {
+      "offset": 80660410,
+      "duration": 5070830,
+      "text": "estados"
+    },
+    {
+      "offset": 85849160,
+      "duration": 943330,
+      "text": "do"
+    },
+    {
+      "offset": 86910410,
+      "duration": 3184160,
+      "text": "C."
+    }
+  ]
+}

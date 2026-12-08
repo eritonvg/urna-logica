@@ -1,0 +1,106 @@
+{
+  "rotacoes": [
+    {
+      "fase": "ed_antes",
+      "arvore": {
+        "chave": 3,
+        "esq": {
+          "chave": 1,
+          "esq": null,
+          "dir": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          }
+        },
+        "dir": null
+      }
+    },
+    {
+      "fase": "esquerda_antes",
+      "arvore": {
+        "chave": 1,
+        "esq": null,
+        "dir": {
+          "chave": 2,
+          "esq": null,
+          "dir": null
+        }
+      }
+    },
+    {
+      "fase": "esquerda_depois",
+      "arvore": {
+        "chave": 2,
+        "esq": {
+          "chave": 1,
+          "esq": null,
+          "dir": null
+        },
+        "dir": null
+      }
+    },
+    {
+      "fase": "ed_meio",
+      "arvore": {
+        "chave": 3,
+        "esq": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        },
+        "dir": null
+      }
+    },
+    {
+      "fase": "direita_antes",
+      "arvore": {
+        "chave": 3,
+        "esq": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        },
+        "dir": null
+      }
+    },
+    {
+      "fase": "direita_depois",
+      "arvore": {
+        "chave": 2,
+        "esq": {
+          "chave": 1,
+          "esq": null,
+          "dir": null
+        },
+        "dir": {
+          "chave": 3,
+          "esq": null,
+          "dir": null
+        }
+      }
+    }
+  ],
+  "final": {
+    "chave": 2,
+    "esq": {
+      "chave": 1,
+      "esq": null,
+      "dir": null
+    },
+    "dir": {
+      "chave": 3,
+      "esq": null,
+      "dir": null
+    }
+  },
+  "falhas": 0
+}

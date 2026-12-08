@@ -1,0 +1,107 @@
+{
+  "chave": "9f0efc9d11b0bd536c76e1301bb547872c1c30fc447051f7d0c49dffc22373be",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 1297080,
+      "text": "Na"
+    },
+    {
+      "offset": 2386660,
+      "duration": 3537910,
+      "text": "primeira"
+    },
+    {
+      "offset": 6042500,
+      "duration": 5542500,
+      "text": "passada"
+    },
+    {
+      "offset": 12410410,
+      "duration": 589580,
+      "text": "o"
+    },
+    {
+      "offset": 13117910,
+      "duration": 589580,
+      "text": "um"
+    },
+    {
+      "offset": 13825410,
+      "duration": 2712080,
+      "text": "chega"
+    },
+    {
+      "offset": 16655830,
+      "duration": 589580,
+      "text": "ao"
+    },
+    {
+      "offset": 17363330,
+      "duration": 5188750,
+      "text": "começo"
+    },
+    {
+      "offset": 25000000,
+      "duration": 2476250,
+      "text": "Fica"
+    },
+    {
+      "offset": 27594160,
+      "duration": 943330,
+      "text": "um"
+    },
+    {
+      "offset": 28655830,
+      "duration": 2004580,
+      "text": "D"
+    },
+    {
+      "offset": 31839580,
+      "duration": 3420000,
+      "text": "sete"
+    },
+    {
+      "offset": 35377500,
+      "duration": 1179160,
+      "text": "A"
+    },
+    {
+      "offset": 38207500,
+      "duration": 2947910,
+      "text": "três"
+    },
+    {
+      "offset": 41273750,
+      "duration": 2122500,
+      "text": "B"
+    },
+    {
+      "offset": 43750000,
+      "duration": 2712080,
+      "text": "nove"
+    },
+    {
+      "offset": 46580000,
+      "duration": 2947910,
+      "text": "C."
+    },
+    {
+      "offset": 52004580,
+      "duration": 3302080,
+      "text": "Foram"
+    },
+    {
+      "offset": 55424580,
+      "duration": 2476250,
+      "text": "três"
+    },
+    {
+      "offset": 58018750,
+      "duration": 8372500,
+      "text": "comparações"
+    }
+  ]
+}

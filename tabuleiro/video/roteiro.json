@@ -1,0 +1,267 @@
+{
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "duracao": 331.2480000000001,
+  "cenas": [
+    {
+      "kind": "abertura",
+      "title": "URNA LÓGICA",
+      "fala": "Bem-vindo a Verídia! Dois detetives usam fichas, criaturas e raciocínio para aprender algoritmos. Vamos conhecer a mesa e jogar um duelo completo!",
+      "start": 0,
+      "duration": 9.708
+    },
+    {
+      "kind": "objetivo",
+      "title": "Cinco descobertas abrem o Cofre",
+      "fala": "Reúna os cinco selos: Bubble, Merge, Quick, Triagem e AVL. Depois, passe pelo Início para abrir o Cofre. Não precisa tirar o número exato.",
+      "start": 9.708,
+      "duration": 9.708
+    },
+    {
+      "kind": "componentes",
+      "title": "Abra a caixa de Verídia",
+      "fala": "Estas são imagens reais do kit: tabuleiro de quarenta posições, criaturas, quatro lendárias e lotes. O brilho colorido das lendárias é simulado para impressão comum.",
+      "start": 19.416,
+      "duration": 10.668000000000001
+    },
+    {
+      "kind": "pecas",
+      "title": "Fichas, tapetes e energia",
+      "fala": "Temos tapetes, números em duas cores, etiquetas, evidências e peões. Use o dado de montar ou um comum. Este marcador de zero a vinte acompanha sua Energia de Auditoria.",
+      "start": 30.084000000000003,
+      "duration": 11.34
+    },
+    {
+      "kind": "preparacao",
+      "title": "Prepare sua investigação",
+      "fala": "Embaralhe os cinco montes separadamente. Cada jogador escolhe uma cor, começa no Início, com vinte PV e sem selos. Para dois algoritmos iguais, use duas cópias do tapete.",
+      "start": 41.42400000000001,
+      "duration": 11.508000000000001
+    },
+    {
+      "kind": "turno",
+      "title": "Role, avance e resolva a casa",
+      "fala": "Role o dado. No exemplo, saiu três: avance três casas. Só a chegada ativa o desafio. Casas Bubble, Merge e Quick são Arenas para os dois jogadores.",
+      "start": 52.93200000000001,
+      "duration": 10.596
+    },
+    {
+      "kind": "casas",
+      "title": "Cada casa ensina uma ideia",
+      "fala": "Triagem e AVL são desafios individuais: o adversário lê e confere. Acertou, recebe o selo. Errou, sem selo e sem dano. Na Sorte, cumpra o efeito da carta.",
+      "start": 63.528000000000006,
+      "duration": 11.436
+    },
+    {
+      "kind": "cantos",
+      "title": "Conheça os quatro cantos",
+      "fala": "Praça da Urna: descanso. Auditoria: role novamente. Um a três, perde o próximo turno; quatro a seis, avança duas casas sem ativar. Vá para a Auditoria envia à casa dez e dá uma pausa.",
+      "start": 74.964,
+      "duration": 12.780000000000001
+    },
+    {
+      "kind": "energia",
+      "title": "Energia continua entre duelos",
+      "fala": "PV não reiniciam. O valor da criatura é teto, não cura: abaixe se estiver acima. Ao zerar, vá à Auditoria, recupere dez PV e perca o próximo turno.",
+      "start": 87.744,
+      "duration": 10.620000000000001
+    },
+    {
+      "kind": "duelo_intro",
+      "title": "Ana × Beto: revelem suas criaturas",
+      "fala": "Ana tirou Merge; Beto, Bolhinha. Montem o lote: sete A, três B, nove C, um D. Cada um usa quatro fichas no próprio tapete. A letra acompanha o número.",
+      "start": 98.364,
+      "duration": 10.98
+    },
+    {
+      "kind": "duelo_intro",
+      "title": "Antes de ordenar: ajuste os PV",
+      "fala": "Ana ajusta seus 20 PV ao teto de 16. Beto mantém 20. Os estados e contadores desta demonstração vieram do código C.",
+      "start": 109.34400000000001,
+      "duration": 9.228000000000002
+    },
+    {
+      "kind": "merge",
+      "title": "Ana organiza com Merge",
+      "fala": "Ana divide em dois pares: sete e três; nove e um. Dividir não compara valores. O contador está em zero.",
+      "event": 0,
+      "start": 118.572,
+      "duration": 7.9799999999999995
+    },
+    {
+      "kind": "merge",
+      "title": "Ana organiza com Merge",
+      "fala": "Ela divide o par esquerdo em fichas sozinhas. Ainda não comparou valores: continua em zero.",
+      "event": 1,
+      "start": 126.552,
+      "duration": 6.3
+    },
+    {
+      "kind": "merge",
+      "title": "Ana organiza com Merge",
+      "fala": "Intercale: três vem antes de sete. O par fica três B, sete A. Primeira comparação!",
+      "event": 2,
+      "start": 132.852,
+      "duration": 6.372
+    },
+    {
+      "kind": "merge",
+      "title": "Ana organiza com Merge",
+      "fala": "Agora divide o par direito: nove C e um D. O contador permanece em uma comparação.",
+      "event": 3,
+      "start": 139.224,
+      "duration": 6.348
+    },
+    {
+      "kind": "merge",
+      "title": "Ana organiza com Merge",
+      "fala": "Intercalando o par direito, um vem antes de nove. Agora são duas comparações acumuladas.",
+      "event": 4,
+      "start": 145.572,
+      "duration": 6.564
+    },
+    {
+      "kind": "merge",
+      "title": "Ana organiza com Merge",
+      "fala": "Junte os pares, escolhendo a menor frente. Resultado: um D, três B, sete A, nove C. Total: 5 comparações.",
+      "event": 5,
+      "start": 152.136,
+      "duration": 8.916
+    },
+    {
+      "kind": "bubble_intro",
+      "title": "Beto ordena com a Bolhinha",
+      "fala": "No Bubble, compare vizinhos do fim para o começo. Troque se o da direita for menor. Acompanhe o estado após cada passada.",
+      "start": 161.052,
+      "duration": 7.788
+    },
+    {
+      "kind": "bubble",
+      "title": "Beto segue as passadas do C",
+      "fala": "Na primeira passada, o um chega ao começo. Fica um D, sete A, três B, nove C. Foram três comparações.",
+      "event": 0,
+      "start": 168.84,
+      "duration": 7.74
+    },
+    {
+      "kind": "bubble",
+      "title": "Beto segue as passadas do C",
+      "fala": "Na segunda passada, três fica antes de sete. Já está ordenado, mas não terminou! São cinco comparações acumuladas.",
+      "event": 1,
+      "start": 176.58,
+      "duration": 8.436
+    },
+    {
+      "kind": "bubble",
+      "title": "Beto segue as passadas do C",
+      "fala": "A terceira passada não muda as posições, mas compara novamente. Esta versão não tem parada antecipada. Total: 6 comparações.",
+      "event": 2,
+      "start": 185.01600000000002,
+      "duration": 9.204
+    },
+    {
+      "kind": "resultado",
+      "title": "Ana vence este duelo!",
+      "fala": "Ambos acertaram. Ana fez 5; Beto, 6 comparações. Ana ganha selo Merge. Beto perde 1 PV, ficando com 19, e a Bolhinha avança uma casa sem ativar. Ana permanece com 16.",
+      "start": 194.22000000000003,
+      "duration": 13.404
+    },
+    {
+      "kind": "empate",
+      "title": "Correto primeiro, comparações depois",
+      "fala": "Um errou? O outro vence. Contagens iguais e ambos corretos: empate, sem dano nem selo. Bubble pode empatar com Quick em seis a seis. Ambos erraram: um PV perdido para cada um.",
+      "start": 207.62400000000002,
+      "duration": 12.324
+    },
+    {
+      "kind": "triagem",
+      "title": "Triagem: fila do lanche e pilha de pratos",
+      "fala": "Carta T zero um: evidências um, dois, três e quatro na fila. Fila tira o primeiro; pilha tira o último colocado. Siga os estados do C.",
+      "step": -1,
+      "start": 219.94800000000004,
+      "duration": 10.14
+    },
+    {
+      "kind": "triagem",
+      "title": "Primeiro: da fila para a pilha",
+      "fala": "Desenfileire e empilhe a um, depois a dois. A dois ficou no topo. A fila ficou com três e quatro.",
+      "steps": [
+        0,
+        1
+      ],
+      "start": 230.08800000000002,
+      "duration": 7.14
+    },
+    {
+      "kind": "triagem",
+      "title": "Depois: escolha a saída certa",
+      "fala": "Desempilhe a dois para a saída. Depois desenfileire a três para a saída. A um ainda está na pilha.",
+      "steps": [
+        2,
+        3
+      ],
+      "start": 237.228,
+      "duration": 6.8759999999999994
+    },
+    {
+      "kind": "triagem",
+      "title": "Confira o resultado da Triagem",
+      "fala": "Desempilhe a um e desenfileire a quatro. Saída: dois, três, um, quatro. Fila e pilha vazias. Acertou? Selo Triagem!",
+      "steps": [
+        4,
+        5
+      ],
+      "start": 244.104,
+      "duration": 9.756
+    },
+    {
+      "kind": "avl_inicio",
+      "title": "AVL: uma árvore que se equilibra",
+      "fala": "Carta A zero três: insira três, um, dois. Menores à esquerda; maiores à direita. Surge um cotovelo. O C indica rotação esquerda-direita: ED.",
+      "start": 253.86,
+      "duration": 11.028
+    },
+    {
+      "kind": "avl_esquerda",
+      "title": "ED · primeiro giro à esquerda",
+      "fala": "Primeiro, gire só o ramo esquerdo para a esquerda. Dois sobe; um fica à esquerda dele. São fotografias da rotação real do C.",
+      "start": 264.88800000000003,
+      "duration": 8.748000000000001
+    },
+    {
+      "kind": "avl_direita",
+      "title": "ED · depois giro à direita",
+      "fala": "Depois, gire a árvore inteira para a direita. Raiz dois, um à esquerda, três à direita. Ficou equilibrada! Acertar dá selo AVL.",
+      "start": 273.636,
+      "duration": 9.684000000000001
+    },
+    {
+      "kind": "lendarias",
+      "title": "As quatro lendárias",
+      "fala": "Baleia anula a perda de PV, não a derrota. Dragão vencedor avança duas casas. Raposa vencedora escolhe outra cor de selo. Cervo troca o selo de uma missão individual correta por qualquer cor.",
+      "start": 283.32000000000005,
+      "duration": 12.66
+    },
+    {
+      "kind": "suportes",
+      "title": "Ajuda que não altera o cálculo",
+      "fala": "Guarde um suporte e compre até sair criatura. Torre protege PV; Fileira dá turno extra sem encadear; Arvorinha cura três até vinte, antes do teto. Poderes não alteram comparações.",
+      "start": 295.9800000000001,
+      "duration": 12.612
+    },
+    {
+      "kind": "vitoria",
+      "title": "Cinco selos? Volte ao Início!",
+      "fala": "Conseguiu os cinco selos? Volte ao Início para abrir o Cofre. Na variante rápida, escolham três cores como meta. O relógio nunca substitui as comparações do C.",
+      "start": 308.5920000000001,
+      "duration": 10.836
+    },
+    {
+      "kind": "encerramento",
+      "title": "Aprender é explicar seus passos",
+      "fala": "Explique o que compara e por que troca. Verídia é fictícia, sem dados eleitorais reais. Trabalho acadêmico do IPT, Instituto de Pesquisas Tecnológicas. Boa investigação!",
+      "start": 319.4280000000001,
+      "duration": 11.82
+    }
+  ]
+}

@@ -2,6 +2,32 @@
 
 > **Jogar online (versao HTML):** https://eritonvg.github.io/urna-logica/
 
+## Materiais extras
+
+- [Explicação para crianças — PDF](docs/explicacao_para_criancas.pdf)
+  e [fonte Markdown](docs/explicacao_para_criancas.md).
+- [Guia detalhado do código C — PDF](docs/guia_codigo_c.pdf)
+  e [fonte Markdown](docs/guia_codigo_c.md).
+- [Explicação dos algoritmos](docs/explicacao_algoritmos.md).
+- [Relatório de uso de IA — PDF](docs/relatorio_uso_ia.pdf)
+  e [fonte Markdown](docs/relatorio_uso_ia.md), com declaração do aluno.
+- [Relatório de testes](docs/relatorio_testes.md) e
+  [apresentação PowerPoint](docs/apresentacao_urna_logica.pptx).
+- [Kit de tabuleiro: regras, componentes e geração](tabuleiro/README.md),
+  [manual PDF](tabuleiro/pdf/09_manual_de_regras.pdf) e
+  [pasta de PDFs para impressão](tabuleiro/pdf/).
+- [Cartas microperfuradas Pimaco 7088](tabuleiro/pdf/11_cartas_microperfurado_7088.pdf)
+  e [etiquetas Pimaco 6180](tabuleiro/pdf/12_etiquetas_pimaco_6180.pdf).
+- [Vídeo explicativo MP4](tabuleiro/video/urna_logica_tabuleiro.mp4),
+  [legendas SRT](tabuleiro/video/urna_logica_tabuleiro.srt) e
+  [roteiro e reprodução](tabuleiro/video/README.md).
+
+Os documentos incluem geradores e verificadores em `docs/` e `tabuleiro/`.
+As prévias e os arquivos ZIP são locais e não entram no Git. O código e os
+materiais foram produzidos com uso substancial de IA; consulte o relatório
+para distinguir essa produção do QA, da validação funcional e do estudo
+declarados pelo aluno.
+
 EP acadêmico integrado em **C99**, com cinco fases, estruturas próprias,
 solver e experimentos. **Verídia, locais, registros, códigos e candidatos são
 inteiramente fictícios e apartidários**. Nenhum dado ou resultado é eleitoral

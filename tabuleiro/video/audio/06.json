@@ -1,0 +1,147 @@
+{
+  "chave": "0177234ab26455dd38e083a04eef8b9ff983e0140c9172e91fb558dda7bdfdfb",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 5306660,
+      "text": "Triagem"
+    },
+    {
+      "offset": 6396250,
+      "duration": 707500,
+      "text": "e"
+    },
+    {
+      "offset": 7221660,
+      "duration": 5188750,
+      "text": "AVL"
+    },
+    {
+      "offset": 12528330,
+      "duration": 2004580,
+      "text": "são"
+    },
+    {
+      "offset": 14650830,
+      "duration": 4952910,
+      "text": "desafios"
+    },
+    {
+      "offset": 19721660,
+      "duration": 7782910,
+      "text": "individuais"
+    },
+    {
+      "offset": 29745410,
+      "duration": 589580,
+      "text": "o"
+    },
+    {
+      "offset": 30452910,
+      "duration": 6485830,
+      "text": "adversário"
+    },
+    {
+      "offset": 37056660,
+      "duration": 2122500,
+      "text": "lê"
+    },
+    {
+      "offset": 39415000,
+      "duration": 707500,
+      "text": "e"
+    },
+    {
+      "offset": 40240410,
+      "duration": 5660410,
+      "text": "confere"
+    },
+    {
+      "offset": 48349160,
+      "duration": 5188750,
+      "text": "Acertou"
+    },
+    {
+      "offset": 53773750,
+      "duration": 4009580,
+      "text": "recebe"
+    },
+    {
+      "offset": 57900830,
+      "duration": 353750,
+      "text": "o"
+    },
+    {
+      "offset": 58372500,
+      "duration": 3773750,
+      "text": "selo"
+    },
+    {
+      "offset": 64622500,
+      "duration": 3655830,
+      "text": "Errou"
+    },
+    {
+      "offset": 68514160,
+      "duration": 2122500,
+      "text": "sem"
+    },
+    {
+      "offset": 70754580,
+      "duration": 3302080,
+      "text": "selo"
+    },
+    {
+      "offset": 74174580,
+      "duration": 353750,
+      "text": "e"
+    },
+    {
+      "offset": 74646250,
+      "duration": 2240410,
+      "text": "sem"
+    },
+    {
+      "offset": 77004580,
+      "duration": 3420000,
+      "text": "dano"
+    },
+    {
+      "offset": 82900830,
+      "duration": 1532910,
+      "text": "Na"
+    },
+    {
+      "offset": 84552080,
+      "duration": 4952910,
+      "text": "Sorte"
+    },
+    {
+      "offset": 89976250,
+      "duration": 3065830,
+      "text": "cumpra"
+    },
+    {
+      "offset": 93160410,
+      "duration": 589580,
+      "text": "o"
+    },
+    {
+      "offset": 93867910,
+      "duration": 3655830,
+      "text": "efeito"
+    },
+    {
+      "offset": 97641660,
+      "duration": 1297080,
+      "text": "da"
+    },
+    {
+      "offset": 99056660,
+      "duration": 4127500,
+      "text": "carta"
+    }
+  ]
+}

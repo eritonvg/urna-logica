@@ -1,0 +1,102 @@
+{
+  "chave": "b153fcfb139d94119e8c07ec7295b26218b6edeec79be0fd8e9bacff1218300d",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 6367910,
+      "text": "Desempilhe"
+    },
+    {
+      "offset": 7575410,
+      "duration": 707500,
+      "text": "a"
+    },
+    {
+      "offset": 8400830,
+      "duration": 1768750,
+      "text": "um"
+    },
+    {
+      "offset": 10405830,
+      "duration": 471659,
+      "text": "e"
+    },
+    {
+      "offset": 10995410,
+      "duration": 6367910,
+      "text": "desenfileire"
+    },
+    {
+      "offset": 17481250,
+      "duration": 589580,
+      "text": "a"
+    },
+    {
+      "offset": 18188750,
+      "duration": 4363330,
+      "text": "quatro"
+    },
+    {
+      "offset": 25000000,
+      "duration": 5660410,
+      "text": "Saída"
+    },
+    {
+      "offset": 33018750,
+      "duration": 3891660,
+      "text": "dois"
+    },
+    {
+      "offset": 37735830,
+      "duration": 3773750,
+      "text": "três"
+    },
+    {
+      "offset": 43396250,
+      "duration": 2122500,
+      "text": "um"
+    },
+    {
+      "offset": 46226250,
+      "duration": 4481250,
+      "text": "quatro"
+    },
+    {
+      "offset": 53184160,
+      "duration": 3537910,
+      "text": "Fila"
+    },
+    {
+      "offset": 56839580,
+      "duration": 471659,
+      "text": "e"
+    },
+    {
+      "offset": 57429160,
+      "duration": 2476250,
+      "text": "pilha"
+    },
+    {
+      "offset": 60023750,
+      "duration": 6132080,
+      "text": "vazias"
+    },
+    {
+      "offset": 68632080,
+      "duration": 6014160,
+      "text": "Acertou"
+    },
+    {
+      "offset": 77240410,
+      "duration": 3537910,
+      "text": "Selo"
+    },
+    {
+      "offset": 80896250,
+      "duration": 5542500,
+      "text": "Triagem"
+    }
+  ]
+}

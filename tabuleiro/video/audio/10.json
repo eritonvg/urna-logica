@@ -1,0 +1,112 @@
+{
+  "chave": "65a26e5d83219ac23c15159242078af8c847ee7dbcaa42858351431e8735bfab",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 2122500,
+      "text": "Ana"
+    },
+    {
+      "offset": 3212080,
+      "duration": 4127500,
+      "text": "ajusta"
+    },
+    {
+      "offset": 7457500,
+      "duration": 3065830,
+      "text": "seus"
+    },
+    {
+      "offset": 10641660,
+      "duration": 5542090,
+      "text": "20 PV"
+    },
+    {
+      "offset": 16302080,
+      "duration": 1179160,
+      "text": "ao"
+    },
+    {
+      "offset": 17717080,
+      "duration": 3065830,
+      "text": "teto"
+    },
+    {
+      "offset": 20900830,
+      "duration": 943330,
+      "text": "de"
+    },
+    {
+      "offset": 21962080,
+      "duration": 6839580,
+      "text": "16"
+    },
+    {
+      "offset": 31250000,
+      "duration": 3420000,
+      "text": "Beto"
+    },
+    {
+      "offset": 34787910,
+      "duration": 3420000,
+      "text": "mantém"
+    },
+    {
+      "offset": 38325410,
+      "duration": 4599160,
+      "text": "20"
+    },
+    {
+      "offset": 45400830,
+      "duration": 825410,
+      "text": "Os"
+    },
+    {
+      "offset": 46344160,
+      "duration": 4717080,
+      "text": "estados"
+    },
+    {
+      "offset": 51179160,
+      "duration": 1179160,
+      "text": "e"
+    },
+    {
+      "offset": 52476250,
+      "duration": 6014160,
+      "text": "contadores"
+    },
+    {
+      "offset": 58608330,
+      "duration": 2947910,
+      "text": "desta"
+    },
+    {
+      "offset": 61674580,
+      "duration": 6957500,
+      "text": "demonstração"
+    },
+    {
+      "offset": 68750000,
+      "duration": 3655830,
+      "text": "vieram"
+    },
+    {
+      "offset": 72523750,
+      "duration": 1179160,
+      "text": "do"
+    },
+    {
+      "offset": 73820830,
+      "duration": 4127500,
+      "text": "código"
+    },
+    {
+      "offset": 78066250,
+      "duration": 3065830,
+      "text": "C."
+    }
+  ]
+}

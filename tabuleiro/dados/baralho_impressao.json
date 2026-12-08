@@ -1,0 +1,3809 @@
+[
+  {
+    "nome": "Bolhinha",
+    "pv": 20,
+    "arte": "bubble",
+    "ataque": "Ordenar · O(n²)",
+    "fraqueza": "Invertidos: muitas trocas.",
+    "resistencia": "Estável nos empates.",
+    "sabor": "Pequena bolha, enorme persistência.",
+    "efeito": "Ao perder: avance 1 casa sem ativá-la. Não avance se seus PV chegaram a 0.",
+    "tipo": "Bubble",
+    "raridade": "● COMUM",
+    "id": "C01"
+  },
+  {
+    "nome": "Bolhinha",
+    "pv": 20,
+    "arte": "bubble",
+    "ataque": "Ordenar · O(n²)",
+    "fraqueza": "Invertidos: muitas trocas.",
+    "resistencia": "Estável nos empates.",
+    "sabor": "Pequena bolha, enorme persistência.",
+    "efeito": "Ao perder: avance 1 casa sem ativá-la. Não avance se seus PV chegaram a 0.",
+    "tipo": "Bubble",
+    "raridade": "● COMUM",
+    "id": "C02"
+  },
+  {
+    "nome": "Bolhinha",
+    "pv": 20,
+    "arte": "bubble",
+    "ataque": "Ordenar · O(n²)",
+    "fraqueza": "Invertidos: muitas trocas.",
+    "resistencia": "Estável nos empates.",
+    "sabor": "Pequena bolha, enorme persistência.",
+    "efeito": "Ao perder: avance 1 casa sem ativá-la. Não avance se seus PV chegaram a 0.",
+    "tipo": "Bubble",
+    "raridade": "● COMUM",
+    "id": "C03"
+  },
+  {
+    "nome": "Gêmeos do Merge",
+    "pv": 16,
+    "arte": "merge",
+    "ataque": "Ordenar · O(n log n)",
+    "fraqueza": "Usa memória auxiliar.",
+    "resistencia": "Estável; divide sempre ao meio.",
+    "sabor": "Separados, aprendem. Juntos, resolvem.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Merge",
+    "raridade": "● COMUM",
+    "id": "C04"
+  },
+  {
+    "nome": "Gêmeos do Merge",
+    "pv": 16,
+    "arte": "merge",
+    "ataque": "Ordenar · O(n log n)",
+    "fraqueza": "Usa memória auxiliar.",
+    "resistencia": "Estável; divide sempre ao meio.",
+    "sabor": "Separados, aprendem. Juntos, resolvem.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Merge",
+    "raridade": "● COMUM",
+    "id": "C05"
+  },
+  {
+    "nome": "Gêmeos do Merge",
+    "pv": 16,
+    "arte": "merge",
+    "ataque": "Ordenar · O(n log n)",
+    "fraqueza": "Usa memória auxiliar.",
+    "resistencia": "Estável; divide sempre ao meio.",
+    "sabor": "Separados, aprendem. Juntos, resolvem.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Merge",
+    "raridade": "● COMUM",
+    "id": "C06"
+  },
+  {
+    "nome": "Pivô",
+    "pv": 14,
+    "arte": "quick",
+    "ataque": "Ordenar · médio O(n log n)",
+    "fraqueza": "Ordenado/inverso: pivô ruim; O(n²).",
+    "resistencia": "Partições boas reduzem trabalho.",
+    "sabor": "O último da fila pode guiar a aventura.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Quick",
+    "raridade": "● COMUM",
+    "id": "C07"
+  },
+  {
+    "nome": "Pivô",
+    "pv": 14,
+    "arte": "quick",
+    "ataque": "Ordenar · médio O(n log n)",
+    "fraqueza": "Ordenado/inverso: pivô ruim; O(n²).",
+    "resistencia": "Partições boas reduzem trabalho.",
+    "sabor": "O último da fila pode guiar a aventura.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Quick",
+    "raridade": "● COMUM",
+    "id": "C08"
+  },
+  {
+    "nome": "Pivô",
+    "pv": 14,
+    "arte": "quick",
+    "ataque": "Ordenar · médio O(n log n)",
+    "fraqueza": "Ordenado/inverso: pivô ruim; O(n²).",
+    "resistencia": "Partições boas reduzem trabalho.",
+    "sabor": "O último da fila pode guiar a aventura.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Quick",
+    "raridade": "● COMUM",
+    "id": "C09"
+  },
+  {
+    "nome": "Bolhinha",
+    "pv": 20,
+    "arte": "bubble",
+    "ataque": "Ordenar · O(n²)",
+    "fraqueza": "Invertidos: muitas trocas.",
+    "resistencia": "Estável nos empates.",
+    "sabor": "Pequena bolha, enorme persistência.",
+    "efeito": "Ao perder: avance 1 casa sem ativá-la. Não avance se seus PV chegaram a 0.",
+    "tipo": "Bubble",
+    "raridade": "● COMUM",
+    "id": "C10"
+  },
+  {
+    "nome": "Bolhinha",
+    "pv": 20,
+    "arte": "bubble",
+    "ataque": "Ordenar · O(n²)",
+    "fraqueza": "Invertidos: muitas trocas.",
+    "resistencia": "Estável nos empates.",
+    "sabor": "Pequena bolha, enorme persistência.",
+    "efeito": "Ao perder: avance 1 casa sem ativá-la. Não avance se seus PV chegaram a 0.",
+    "tipo": "Bubble",
+    "raridade": "● COMUM",
+    "id": "C11"
+  },
+  {
+    "nome": "Bolhinha",
+    "pv": 20,
+    "arte": "bubble",
+    "ataque": "Ordenar · O(n²)",
+    "fraqueza": "Invertidos: muitas trocas.",
+    "resistencia": "Estável nos empates.",
+    "sabor": "Pequena bolha, enorme persistência.",
+    "efeito": "Ao perder: avance 1 casa sem ativá-la. Não avance se seus PV chegaram a 0.",
+    "tipo": "Bubble",
+    "raridade": "● COMUM",
+    "id": "C12"
+  },
+  {
+    "nome": "Gêmeos do Merge",
+    "pv": 16,
+    "arte": "merge",
+    "ataque": "Ordenar · O(n log n)",
+    "fraqueza": "Usa memória auxiliar.",
+    "resistencia": "Estável; divide sempre ao meio.",
+    "sabor": "Separados, aprendem. Juntos, resolvem.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Merge",
+    "raridade": "● COMUM",
+    "id": "C13"
+  },
+  {
+    "nome": "Gêmeos do Merge",
+    "pv": 16,
+    "arte": "merge",
+    "ataque": "Ordenar · O(n log n)",
+    "fraqueza": "Usa memória auxiliar.",
+    "resistencia": "Estável; divide sempre ao meio.",
+    "sabor": "Separados, aprendem. Juntos, resolvem.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Merge",
+    "raridade": "● COMUM",
+    "id": "C14"
+  },
+  {
+    "nome": "Pivô",
+    "pv": 14,
+    "arte": "quick",
+    "ataque": "Ordenar · médio O(n log n)",
+    "fraqueza": "Ordenado/inverso: pivô ruim; O(n²).",
+    "resistencia": "Partições boas reduzem trabalho.",
+    "sabor": "O último da fila pode guiar a aventura.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Quick",
+    "raridade": "● COMUM",
+    "id": "C15"
+  },
+  {
+    "nome": "Pivô",
+    "pv": 14,
+    "arte": "quick",
+    "ataque": "Ordenar · médio O(n log n)",
+    "fraqueza": "Ordenado/inverso: pivô ruim; O(n²).",
+    "resistencia": "Partições boas reduzem trabalho.",
+    "sabor": "O último da fila pode guiar a aventura.",
+    "efeito": "Sem poder extra; siga o C.",
+    "tipo": "Quick",
+    "raridade": "● COMUM",
+    "id": "C16"
+  },
+  {
+    "tipo": "Triagem",
+    "nome": "Torre",
+    "arte": "triagem",
+    "pv": null,
+    "efeito": "Após perder um duelo, desfaça só sua perda de PV. Não desfaça o resultado nem o selo do rival.",
+    "raridade": "◆ INCOMUM",
+    "id": "C17"
+  },
+  {
+    "tipo": "Triagem",
+    "nome": "Fileira",
+    "arte": "triagem",
+    "pv": null,
+    "efeito": "Ao fim do seu turno, jogue um turno extra. Não use durante uma pausa nem encadeie turnos extras.",
+    "raridade": "◆ INCOMUM",
+    "id": "C18"
+  },
+  {
+    "nome": "Baleia das Bolhas",
+    "pv": 20,
+    "arte": "bubble_lendario",
+    "ataque": "Ordenar · O(n²)",
+    "fraqueza": "Invertidos: muitas trocas.",
+    "resistencia": "Estável nos empates.",
+    "sabor": "Pequena bolha, enorme persistência.",
+    "efeito": "Anule sua perda de PV neste duelo. A derrota e o selo do rival continuam.",
+    "raridade": "★ LENDÁRIA",
+    "tipo": "Bubble",
+    "id": "C19"
+  },
+  {
+    "nome": "Dragão de Cristal",
+    "pv": 18,
+    "arte": "merge_lendario",
+    "ataque": "Ordenar · O(n log n)",
+    "fraqueza": "Usa memória auxiliar.",
+    "resistencia": "Estável; divide sempre ao meio.",
+    "sabor": "Separados, aprendem. Juntos, resolvem.",
+    "efeito": "Se vencer, avance 2 casas sem ativá-las, depois de receber o selo.",
+    "raridade": "★ LENDÁRIA",
+    "tipo": "Merge",
+    "id": "C20"
+  },
+  {
+    "nome": "Raposa Dourada",
+    "pv": 18,
+    "arte": "quick_lendario",
+    "ataque": "Ordenar · médio O(n log n)",
+    "fraqueza": "Ordenado/inverso: pivô ruim; O(n²).",
+    "resistencia": "Partições boas reduzem trabalho.",
+    "sabor": "O último da fila pode guiar a aventura.",
+    "efeito": "Se vencer, escolha qualquer selo que ainda não tem, em vez do selo Quick.",
+    "raridade": "★ LENDÁRIA",
+    "tipo": "Quick",
+    "id": "C21"
+  },
+  {
+    "ataque": "Apoiar · não ordena",
+    "fraqueza": "Não disputa o duelo.",
+    "resistencia": "Ajuda a completar os selos.",
+    "sabor": "O equilíbrio também é uma conquista.",
+    "raridade": "★ LENDÁRIA",
+    "tipo": "AVL",
+    "nome": "Cervo do Equilíbrio",
+    "arte": "avl_lendario",
+    "pv": null,
+    "efeito": "Suporte: após seu desafio individual correto, escolha qualquer selo em vez do selo da casa.",
+    "id": "C22"
+  },
+  {
+    "tipo": "Triagem",
+    "nome": "Torre",
+    "arte": "triagem",
+    "pv": null,
+    "efeito": "Após perder um duelo, desfaça só sua perda de PV. Não desfaça o resultado nem o selo do rival.",
+    "raridade": "◆ INCOMUM",
+    "id": "C23"
+  },
+  {
+    "tipo": "Triagem",
+    "nome": "Fileira",
+    "arte": "triagem",
+    "pv": null,
+    "efeito": "Ao fim do seu turno, jogue um turno extra. Não use durante uma pausa nem encadeie turnos extras.",
+    "raridade": "◆ INCOMUM",
+    "id": "C24"
+  },
+  {
+    "tipo": "AVL",
+    "nome": "Arvorinha",
+    "arte": "avl",
+    "pv": null,
+    "efeito": "Antes de revelar o lote, recupere 3 PV, até 20. Depois respeite o teto da criatura revelada.",
+    "raridade": "◆ INCOMUM",
+    "id": "C25"
+  },
+  {
+    "tipo": "AVL",
+    "nome": "Arvorinha",
+    "arte": "avl",
+    "pv": null,
+    "efeito": "Antes de revelar o lote, recupere 3 PV, até 20. Depois respeite o teto da criatura revelada.",
+    "raridade": "◆ INCOMUM",
+    "id": "C26"
+  },
+  {
+    "id": "L01",
+    "resultados": [
+      "B01",
+      "M01",
+      "Q01"
+    ],
+    "melhores": [
+      1,
+      2
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L02",
+    "resultados": [
+      "B02",
+      "M02",
+      "Q02"
+    ],
+    "melhores": [
+      1
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L03",
+    "resultados": [
+      "B03",
+      "M03",
+      "Q03"
+    ],
+    "melhores": [
+      1
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L04",
+    "resultados": [
+      "B04",
+      "M04",
+      "Q04"
+    ],
+    "melhores": [
+      1
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L05",
+    "resultados": [
+      "B05",
+      "M05",
+      "Q05"
+    ],
+    "melhores": [
+      1,
+      2
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L06",
+    "resultados": [
+      "B06",
+      "M06",
+      "Q06"
+    ],
+    "melhores": [
+      1
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L07",
+    "resultados": [
+      "B07",
+      "M07",
+      "Q07"
+    ],
+    "melhores": [
+      2
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L08",
+    "resultados": [
+      "B08",
+      "M08",
+      "Q08"
+    ],
+    "melhores": [
+      2
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L09",
+    "resultados": [
+      "B09",
+      "M09",
+      "Q09"
+    ],
+    "melhores": [
+      1
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L10",
+    "resultados": [
+      "B10",
+      "M10",
+      "Q10"
+    ],
+    "melhores": [
+      2
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L11",
+    "resultados": [
+      "B11",
+      "M11",
+      "Q11"
+    ],
+    "melhores": [
+      2
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L12",
+    "resultados": [
+      "B12",
+      "M12",
+      "Q12"
+    ],
+    "melhores": [
+      1
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L13",
+    "resultados": [
+      "B13",
+      "M13",
+      "Q13"
+    ],
+    "melhores": [
+      2
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L14",
+    "resultados": [
+      "B14",
+      "M14",
+      "Q14"
+    ],
+    "melhores": [
+      1
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 1,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 1,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "L15",
+    "resultados": [
+      "B15",
+      "M15",
+      "Q15"
+    ],
+    "melhores": [
+      1
+    ],
+    "confrontos": [
+      {
+        "a": 0,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 0,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 1,
+        "b": 1,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "vencedor": 1,
+        "dano_a": 0,
+        "dano_b": 2,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 0,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      },
+      {
+        "a": 2,
+        "b": 1,
+        "vencedor": 2,
+        "dano_a": 2,
+        "dano_b": 0,
+        "dano_por_erro": 2
+      },
+      {
+        "a": 2,
+        "b": 2,
+        "vencedor": 0,
+        "dano_a": 0,
+        "dano_b": 0,
+        "dano_por_erro": 1
+      }
+    ],
+    "tipo": "Lote"
+  },
+  {
+    "id": "T01",
+    "tipo": "Triagem",
+    "entrada": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "operacoes": [
+      1,
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "passos": [
+      {
+        "fila": [
+          2,
+          3,
+          4
+        ],
+        "pilha_base_topo": [
+          1
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          3,
+          4
+        ],
+        "pilha_base_topo": [
+          1,
+          2
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          3,
+          4
+        ],
+        "pilha_base_topo": [
+          1
+        ],
+        "saida": [
+          2
+        ]
+      },
+      {
+        "fila": [
+          4
+        ],
+        "pilha_base_topo": [
+          1
+        ],
+        "saida": [
+          2,
+          3
+        ]
+      },
+      {
+        "fila": [
+          4
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          2,
+          3,
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T02",
+    "tipo": "Triagem",
+    "entrada": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "operacoes": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "passos": [
+      {
+        "fila": [
+          3,
+          4,
+          5
+        ],
+        "pilha_base_topo": [
+          2
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          4,
+          5
+        ],
+        "pilha_base_topo": [
+          2,
+          3
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          5
+        ],
+        "pilha_base_topo": [
+          2,
+          3,
+          4
+        ],
+        "saida": []
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "saida": []
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          2,
+          3,
+          4
+        ],
+        "saida": [
+          5
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          2,
+          3
+        ],
+        "saida": [
+          5,
+          4
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          2
+        ],
+        "saida": [
+          5,
+          4,
+          3
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          5,
+          4,
+          3,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T03",
+    "tipo": "Triagem",
+    "entrada": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "operacoes": [
+      1,
+      4,
+      3,
+      3,
+      1,
+      2,
+      3
+    ],
+    "passos": [
+      {
+        "fila": [
+          4,
+          5,
+          6
+        ],
+        "pilha_base_topo": [
+          3
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          4,
+          5,
+          6,
+          3
+        ],
+        "pilha_base_topo": [],
+        "saida": []
+      },
+      {
+        "fila": [
+          5,
+          6,
+          3
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          4
+        ]
+      },
+      {
+        "fila": [
+          6,
+          3
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          4,
+          5
+        ]
+      },
+      {
+        "fila": [
+          3
+        ],
+        "pilha_base_topo": [
+          6
+        ],
+        "saida": [
+          4,
+          5
+        ]
+      },
+      {
+        "fila": [
+          3
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          4,
+          5,
+          6,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T04",
+    "tipo": "Triagem",
+    "entrada": [
+      4,
+      5,
+      6,
+      1
+    ],
+    "operacoes": [
+      1,
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "passos": [
+      {
+        "fila": [
+          5,
+          6,
+          1
+        ],
+        "pilha_base_topo": [
+          4
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          6,
+          1
+        ],
+        "pilha_base_topo": [
+          4,
+          5
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          6,
+          1
+        ],
+        "pilha_base_topo": [
+          4
+        ],
+        "saida": [
+          5
+        ]
+      },
+      {
+        "fila": [
+          1
+        ],
+        "pilha_base_topo": [
+          4
+        ],
+        "saida": [
+          5,
+          6
+        ]
+      },
+      {
+        "fila": [
+          1
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          5,
+          6,
+          4
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          5,
+          6,
+          4,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T05",
+    "tipo": "Triagem",
+    "entrada": [
+      5,
+      6,
+      1,
+      2
+    ],
+    "operacoes": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "passos": [
+      {
+        "fila": [
+          6,
+          1,
+          2
+        ],
+        "pilha_base_topo": [
+          5
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          1,
+          2
+        ],
+        "pilha_base_topo": [
+          5,
+          6
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          2
+        ],
+        "pilha_base_topo": [
+          5,
+          6,
+          1
+        ],
+        "saida": []
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          5,
+          6,
+          1,
+          2
+        ],
+        "saida": []
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          5,
+          6,
+          1
+        ],
+        "saida": [
+          2
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          5,
+          6
+        ],
+        "saida": [
+          2,
+          1
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          5
+        ],
+        "saida": [
+          2,
+          1,
+          6
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          2,
+          1,
+          6,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T06",
+    "tipo": "Triagem",
+    "entrada": [
+      6,
+      1,
+      2,
+      3
+    ],
+    "operacoes": [
+      1,
+      4,
+      3,
+      3,
+      1,
+      2,
+      3
+    ],
+    "passos": [
+      {
+        "fila": [
+          1,
+          2,
+          3
+        ],
+        "pilha_base_topo": [
+          6
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          1,
+          2,
+          3,
+          6
+        ],
+        "pilha_base_topo": [],
+        "saida": []
+      },
+      {
+        "fila": [
+          2,
+          3,
+          6
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          1
+        ]
+      },
+      {
+        "fila": [
+          3,
+          6
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          1,
+          2
+        ]
+      },
+      {
+        "fila": [
+          6
+        ],
+        "pilha_base_topo": [
+          3
+        ],
+        "saida": [
+          1,
+          2
+        ]
+      },
+      {
+        "fila": [
+          6
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          1,
+          2,
+          3,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T07",
+    "tipo": "Triagem",
+    "entrada": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "operacoes": [
+      1,
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "passos": [
+      {
+        "fila": [
+          2,
+          3,
+          4
+        ],
+        "pilha_base_topo": [
+          1
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          3,
+          4
+        ],
+        "pilha_base_topo": [
+          1,
+          2
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          3,
+          4
+        ],
+        "pilha_base_topo": [
+          1
+        ],
+        "saida": [
+          2
+        ]
+      },
+      {
+        "fila": [
+          4
+        ],
+        "pilha_base_topo": [
+          1
+        ],
+        "saida": [
+          2,
+          3
+        ]
+      },
+      {
+        "fila": [
+          4
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          2,
+          3,
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T08",
+    "tipo": "Triagem",
+    "entrada": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "operacoes": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "passos": [
+      {
+        "fila": [
+          3,
+          4,
+          5
+        ],
+        "pilha_base_topo": [
+          2
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          4,
+          5
+        ],
+        "pilha_base_topo": [
+          2,
+          3
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          5
+        ],
+        "pilha_base_topo": [
+          2,
+          3,
+          4
+        ],
+        "saida": []
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "saida": []
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          2,
+          3,
+          4
+        ],
+        "saida": [
+          5
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          2,
+          3
+        ],
+        "saida": [
+          5,
+          4
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          2
+        ],
+        "saida": [
+          5,
+          4,
+          3
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          5,
+          4,
+          3,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T09",
+    "tipo": "Triagem",
+    "entrada": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "operacoes": [
+      1,
+      4,
+      3,
+      3,
+      1,
+      2,
+      3
+    ],
+    "passos": [
+      {
+        "fila": [
+          4,
+          5,
+          6
+        ],
+        "pilha_base_topo": [
+          3
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          4,
+          5,
+          6,
+          3
+        ],
+        "pilha_base_topo": [],
+        "saida": []
+      },
+      {
+        "fila": [
+          5,
+          6,
+          3
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          4
+        ]
+      },
+      {
+        "fila": [
+          6,
+          3
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          4,
+          5
+        ]
+      },
+      {
+        "fila": [
+          3
+        ],
+        "pilha_base_topo": [
+          6
+        ],
+        "saida": [
+          4,
+          5
+        ]
+      },
+      {
+        "fila": [
+          3
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          4,
+          5,
+          6,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T10",
+    "tipo": "Triagem",
+    "entrada": [
+      4,
+      5,
+      6,
+      1
+    ],
+    "operacoes": [
+      1,
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "passos": [
+      {
+        "fila": [
+          5,
+          6,
+          1
+        ],
+        "pilha_base_topo": [
+          4
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          6,
+          1
+        ],
+        "pilha_base_topo": [
+          4,
+          5
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          6,
+          1
+        ],
+        "pilha_base_topo": [
+          4
+        ],
+        "saida": [
+          5
+        ]
+      },
+      {
+        "fila": [
+          1
+        ],
+        "pilha_base_topo": [
+          4
+        ],
+        "saida": [
+          5,
+          6
+        ]
+      },
+      {
+        "fila": [
+          1
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          5,
+          6,
+          4
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          5,
+          6,
+          4,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T11",
+    "tipo": "Triagem",
+    "entrada": [
+      5,
+      6,
+      1,
+      2
+    ],
+    "operacoes": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "passos": [
+      {
+        "fila": [
+          6,
+          1,
+          2
+        ],
+        "pilha_base_topo": [
+          5
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          1,
+          2
+        ],
+        "pilha_base_topo": [
+          5,
+          6
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          2
+        ],
+        "pilha_base_topo": [
+          5,
+          6,
+          1
+        ],
+        "saida": []
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          5,
+          6,
+          1,
+          2
+        ],
+        "saida": []
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          5,
+          6,
+          1
+        ],
+        "saida": [
+          2
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          5,
+          6
+        ],
+        "saida": [
+          2,
+          1
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [
+          5
+        ],
+        "saida": [
+          2,
+          1,
+          6
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          2,
+          1,
+          6,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T12",
+    "tipo": "Triagem",
+    "entrada": [
+      6,
+      1,
+      2,
+      3
+    ],
+    "operacoes": [
+      1,
+      4,
+      3,
+      3,
+      1,
+      2,
+      3
+    ],
+    "passos": [
+      {
+        "fila": [
+          1,
+          2,
+          3
+        ],
+        "pilha_base_topo": [
+          6
+        ],
+        "saida": []
+      },
+      {
+        "fila": [
+          1,
+          2,
+          3,
+          6
+        ],
+        "pilha_base_topo": [],
+        "saida": []
+      },
+      {
+        "fila": [
+          2,
+          3,
+          6
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          1
+        ]
+      },
+      {
+        "fila": [
+          3,
+          6
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          1,
+          2
+        ]
+      },
+      {
+        "fila": [
+          6
+        ],
+        "pilha_base_topo": [
+          3
+        ],
+        "saida": [
+          1,
+          2
+        ]
+      },
+      {
+        "fila": [
+          6
+        ],
+        "pilha_base_topo": [],
+        "saida": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "fila": [],
+        "pilha_base_topo": [],
+        "saida": [
+          1,
+          2,
+          3,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A01",
+    "tipo": "AVL",
+    "entrada": [
+      3,
+      2,
+      1
+    ],
+    "insercoes": [
+      {
+        "chave": 3,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 3,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 3,
+          "esq": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        }
+      },
+      {
+        "chave": 1,
+        "rotacao": 0,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 2,
+      "esq": {
+        "chave": 1,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 3,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A02",
+    "tipo": "AVL",
+    "entrada": [
+      1,
+      2,
+      3
+    ],
+    "insercoes": [
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 1,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 1,
+          "esq": null,
+          "dir": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": 1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 2,
+      "esq": {
+        "chave": 1,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 3,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A03",
+    "tipo": "AVL",
+    "entrada": [
+      3,
+      1,
+      2
+    ],
+    "insercoes": [
+      {
+        "chave": 3,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 3,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 3,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": 2,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 2,
+      "esq": {
+        "chave": 1,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 3,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A04",
+    "tipo": "AVL",
+    "entrada": [
+      1,
+      3,
+      2
+    ],
+    "insercoes": [
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 1,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 1,
+          "esq": null,
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": 3,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 2,
+      "esq": {
+        "chave": 1,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 3,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A05",
+    "tipo": "AVL",
+    "entrada": [
+      2,
+      1,
+      3
+    ],
+    "insercoes": [
+      {
+        "chave": 2,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 2,
+      "esq": {
+        "chave": 1,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 3,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A06",
+    "tipo": "AVL",
+    "entrada": [
+      4,
+      3,
+      2,
+      1
+    ],
+    "insercoes": [
+      {
+        "chave": 4,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": 0,
+        "repetida": 0,
+        "arvore": {
+          "chave": 3,
+          "esq": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 4,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 3,
+          "esq": {
+            "chave": 2,
+            "esq": {
+              "chave": 1,
+              "esq": null,
+              "dir": null
+            },
+            "dir": null
+          },
+          "dir": {
+            "chave": 4,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 3,
+      "esq": {
+        "chave": 2,
+        "esq": {
+          "chave": 1,
+          "esq": null,
+          "dir": null
+        },
+        "dir": null
+      },
+      "dir": {
+        "chave": 4,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A07",
+    "tipo": "AVL",
+    "entrada": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "insercoes": [
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 1,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 1,
+          "esq": null,
+          "dir": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": 1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 4,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": {
+              "chave": 4,
+              "esq": null,
+              "dir": null
+            }
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 2,
+      "esq": {
+        "chave": 1,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 3,
+        "esq": null,
+        "dir": {
+          "chave": 4,
+          "esq": null,
+          "dir": null
+        }
+      }
+    }
+  },
+  {
+    "id": "A08",
+    "tipo": "AVL",
+    "entrada": [
+      4,
+      2,
+      3,
+      1
+    ],
+    "insercoes": [
+      {
+        "chave": 4,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": 2,
+        "repetida": 0,
+        "arvore": {
+          "chave": 3,
+          "esq": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 4,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 3,
+          "esq": {
+            "chave": 2,
+            "esq": {
+              "chave": 1,
+              "esq": null,
+              "dir": null
+            },
+            "dir": null
+          },
+          "dir": {
+            "chave": 4,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 3,
+      "esq": {
+        "chave": 2,
+        "esq": {
+          "chave": 1,
+          "esq": null,
+          "dir": null
+        },
+        "dir": null
+      },
+      "dir": {
+        "chave": 4,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A09",
+    "tipo": "AVL",
+    "entrada": [
+      1,
+      4,
+      2,
+      3
+    ],
+    "insercoes": [
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 1,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 4,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 1,
+          "esq": null,
+          "dir": {
+            "chave": 4,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": 3,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 4,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 4,
+            "esq": {
+              "chave": 3,
+              "esq": null,
+              "dir": null
+            },
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 2,
+      "esq": {
+        "chave": 1,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 4,
+        "esq": {
+          "chave": 3,
+          "esq": null,
+          "dir": null
+        },
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A10",
+    "tipo": "AVL",
+    "entrada": [
+      4,
+      2,
+      6,
+      5
+    ],
+    "insercoes": [
+      {
+        "chave": 4,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        }
+      },
+      {
+        "chave": 6,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 6,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 5,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": {
+            "chave": 2,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 6,
+            "esq": {
+              "chave": 5,
+              "esq": null,
+              "dir": null
+            },
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 4,
+      "esq": {
+        "chave": 2,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 6,
+        "esq": {
+          "chave": 5,
+          "esq": null,
+          "dir": null
+        },
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A11",
+    "tipo": "AVL",
+    "entrada": [
+      2,
+      1,
+      3,
+      1
+    ],
+    "insercoes": [
+      {
+        "chave": 2,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 1,
+        "rotacao": -1,
+        "repetida": 1,
+        "arvore": {
+          "chave": 2,
+          "esq": {
+            "chave": 1,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 2,
+      "esq": {
+        "chave": 1,
+        "esq": null,
+        "dir": null
+      },
+      "dir": {
+        "chave": 3,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "A12",
+    "tipo": "AVL",
+    "entrada": [
+      5,
+      3,
+      4,
+      2
+    ],
+    "insercoes": [
+      {
+        "chave": 5,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 5,
+          "esq": null,
+          "dir": null
+        }
+      },
+      {
+        "chave": 3,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 5,
+          "esq": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          },
+          "dir": null
+        }
+      },
+      {
+        "chave": 4,
+        "rotacao": 2,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": {
+            "chave": 3,
+            "esq": null,
+            "dir": null
+          },
+          "dir": {
+            "chave": 5,
+            "esq": null,
+            "dir": null
+          }
+        }
+      },
+      {
+        "chave": 2,
+        "rotacao": -1,
+        "repetida": 0,
+        "arvore": {
+          "chave": 4,
+          "esq": {
+            "chave": 3,
+            "esq": {
+              "chave": 2,
+              "esq": null,
+              "dir": null
+            },
+            "dir": null
+          },
+          "dir": {
+            "chave": 5,
+            "esq": null,
+            "dir": null
+          }
+        }
+      }
+    ],
+    "arvore": {
+      "chave": 4,
+      "esq": {
+        "chave": 3,
+        "esq": {
+          "chave": 2,
+          "esq": null,
+          "dir": null
+        },
+        "dir": null
+      },
+      "dir": {
+        "chave": 5,
+        "esq": null,
+        "dir": null
+      }
+    }
+  },
+  {
+    "id": "S01",
+    "tipo": "Sorte",
+    "texto": "Pista amiga! No seu próximo desafio, você pode pedir uma dica ao adversário."
+  },
+  {
+    "id": "S02",
+    "tipo": "Sorte",
+    "texto": "Vento a favor! Avance 2 casas, sem ativar a casa de chegada."
+  },
+  {
+    "id": "S03",
+    "tipo": "Sorte",
+    "texto": "Lupa emprestada! No próximo desafio, o adversário explica o primeiro passo. Depois você continua."
+  },
+  {
+    "id": "S04",
+    "tipo": "Sorte",
+    "texto": "Troca de ideias! Se errar o próximo desafio, tente mais uma vez antes da conferência final."
+  },
+  {
+    "id": "S05",
+    "tipo": "Sorte",
+    "texto": "Atalho de Verídia! Avance 3 casas, sem ativar a casa de chegada."
+  },
+  {
+    "id": "S06",
+    "tipo": "Sorte",
+    "texto": "Equipe unida! Os dois jogadores podem treinar juntos uma carta, sem ganhar selo."
+  },
+  {
+    "id": "S07",
+    "tipo": "Sorte",
+    "texto": "Papelada misturada! Volte 2 casas, sem ativar a casa de chegada."
+  },
+  {
+    "id": "S08",
+    "tipo": "Sorte",
+    "texto": "Fila do lanche! Perca o próximo turno; use esse tempo para observar o colega."
+  },
+  {
+    "id": "S09",
+    "tipo": "Sorte",
+    "texto": "Chuva em Verídia! Volte 3 casas, sem ativar a casa de chegada."
+  },
+  {
+    "id": "S10",
+    "tipo": "Sorte",
+    "texto": "Mesa em revisão! No próximo desafio, explique também por que fez cada passo."
+  },
+  {
+    "id": "S11",
+    "tipo": "Sorte",
+    "texto": "Pausa para respirar! Perca o próximo turno. Seus selos continuam com você."
+  },
+  {
+    "id": "S12",
+    "tipo": "Sorte",
+    "texto": "Sem pressa! No próximo turno ande apenas 1 casa, sem rolar o dado."
+  }
+]

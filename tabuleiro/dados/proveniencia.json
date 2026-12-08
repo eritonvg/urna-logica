@@ -1,0 +1,25 @@
+{
+  "fonte": "src/ordenacao.c",
+  "sha256": "210af4e74f0662c324daa061f6d054acd65a7f0dafa83ec9b02edd0d256bafef",
+  "observacao": "Somente callbacks de passada, divisão, intercalação, partição e troca; comparação e movimentos idênticos ao original.",
+  "comando": [
+    "gcc",
+    "-Wall",
+    "-Wextra",
+    "-std=c99",
+    "-pedantic",
+    "-Isrc",
+    "-Itabuleiro",
+    "tabuleiro/cartas.c",
+    "tabuleiro/build/ordenacao_observada.c",
+    "src/ordenacao.c",
+    "src/registro.c",
+    "src/aleatorio.c",
+    "src/avl.c",
+    "src/fila.c",
+    "src/pilha.c",
+    "-o",
+    "tabuleiro/build/cartas"
+  ],
+  "validacao": "VENCEDORES C (15 lotes; todos corretos; menor numero de comparacoes):\nAlgoritmo | Vitorias exclusivas | Primeiro lugar compartilhado\nBubble | 0 | 0\nMerge | 8 | 2\nQuick | 5 | 2\nLotes com empate no primeiro lugar: 2. Bubble mantido sem parada antecipada.\nDADOS C: 15 lotes x 3 algoritmos, 12 Triagem, 12 AVL e 12 Sorte/Azar; 135 confrontos calculados.\nVALIDACAO C: 69 desafios; 0 falhas. 45 ordenacoes identicas ao C original (fichas, comparacoes e movimentos).\n"
+}

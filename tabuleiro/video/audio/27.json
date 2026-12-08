@@ -1,0 +1,122 @@
+{
+  "chave": "5b7ee70d0ed883ce9e29b40eb7b0bcf4428ea3ddcfa3a55374114d419960cd3e",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 2947910,
+      "text": "Carta"
+    },
+    {
+      "offset": 4037910,
+      "duration": 235829,
+      "text": "A"
+    },
+    {
+      "offset": 4391660,
+      "duration": 2830000,
+      "text": "zero"
+    },
+    {
+      "offset": 7339580,
+      "duration": 3773750,
+      "text": "três"
+    },
+    {
+      "offset": 13235830,
+      "duration": 3655830,
+      "text": "insira"
+    },
+    {
+      "offset": 17009580,
+      "duration": 4009580,
+      "text": "três"
+    },
+    {
+      "offset": 23377500,
+      "duration": 1768750,
+      "text": "um"
+    },
+    {
+      "offset": 25617910,
+      "duration": 4363330,
+      "text": "dois"
+    },
+    {
+      "offset": 32429160,
+      "duration": 4481250,
+      "text": "Menores"
+    },
+    {
+      "offset": 37028330,
+      "duration": 1179160,
+      "text": "à"
+    },
+    {
+      "offset": 38325410,
+      "duration": 5424580,
+      "text": "esquerda"
+    },
+    {
+      "offset": 45400830,
+      "duration": 4127500,
+      "text": "maiores"
+    },
+    {
+      "offset": 49646250,
+      "duration": 1179160,
+      "text": "à"
+    },
+    {
+      "offset": 50943330,
+      "duration": 5424580,
+      "text": "direita"
+    },
+    {
+      "offset": 58844160,
+      "duration": 4245410,
+      "text": "Surge"
+    },
+    {
+      "offset": 63207500,
+      "duration": 589580,
+      "text": "um"
+    },
+    {
+      "offset": 63915000,
+      "duration": 6250000,
+      "text": "cotovelo"
+    },
+    {
+      "offset": 72641660,
+      "duration": 943330,
+      "text": "O"
+    },
+    {
+      "offset": 73702910,
+      "duration": 1415000,
+      "text": "C"
+    },
+    {
+      "offset": 75235830,
+      "duration": 4245410,
+      "text": "indica"
+    },
+    {
+      "offset": 79599160,
+      "duration": 4599160,
+      "text": "rotação"
+    },
+    {
+      "offset": 84316250,
+      "duration": 9197910,
+      "text": "esquerda-direita"
+    },
+    {
+      "offset": 95282910,
+      "duration": 3773750,
+      "text": "ED"
+    }
+  ]
+}

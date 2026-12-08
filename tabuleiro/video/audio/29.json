@@ -1,0 +1,117 @@
+{
+  "chave": "65b950a9f7c4def9714f3d4c6af3c7c4fecabbd5f4bf1e2aaec0e0c97603915a",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 5188750,
+      "text": "Depois"
+    },
+    {
+      "offset": 7221660,
+      "duration": 2830000,
+      "text": "gire"
+    },
+    {
+      "offset": 10170000,
+      "duration": 471659,
+      "text": "a"
+    },
+    {
+      "offset": 10759580,
+      "duration": 3655830,
+      "text": "árvore"
+    },
+    {
+      "offset": 14532910,
+      "duration": 4245410,
+      "text": "inteira"
+    },
+    {
+      "offset": 18896250,
+      "duration": 1650830,
+      "text": "para"
+    },
+    {
+      "offset": 20665000,
+      "duration": 471659,
+      "text": "a"
+    },
+    {
+      "offset": 21254580,
+      "duration": 4835000,
+      "text": "direita"
+    },
+    {
+      "offset": 28537910,
+      "duration": 3537910,
+      "text": "Raiz"
+    },
+    {
+      "offset": 32193330,
+      "duration": 3655830,
+      "text": "dois"
+    },
+    {
+      "offset": 38089580,
+      "duration": 1179160,
+      "text": "um"
+    },
+    {
+      "offset": 39386660,
+      "duration": 471659,
+      "text": "à"
+    },
+    {
+      "offset": 39976250,
+      "duration": 5424580,
+      "text": "esquerda"
+    },
+    {
+      "offset": 46344160,
+      "duration": 1886660,
+      "text": "três"
+    },
+    {
+      "offset": 48349160,
+      "duration": 1179160,
+      "text": "à"
+    },
+    {
+      "offset": 49646250,
+      "duration": 5188750,
+      "text": "direita"
+    },
+    {
+      "offset": 57311250,
+      "duration": 3302080,
+      "text": "Ficou"
+    },
+    {
+      "offset": 60731250,
+      "duration": 7075410,
+      "text": "equilibrada"
+    },
+    {
+      "offset": 70282910,
+      "duration": 5188750,
+      "text": "Acertar"
+    },
+    {
+      "offset": 75589580,
+      "duration": 1650830,
+      "text": "dá"
+    },
+    {
+      "offset": 77358330,
+      "duration": 2830000,
+      "text": "selo"
+    },
+    {
+      "offset": 80306660,
+      "duration": 5306660,
+      "text": "AVL"
+    }
+  ]
+}

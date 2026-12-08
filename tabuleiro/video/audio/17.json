@@ -1,0 +1,117 @@
+{
+  "chave": "d75ed6072445aeaed15609ae50f1732b3ef33633593fc1d70c451fe09e022a1d",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 1415000,
+      "text": "No"
+    },
+    {
+      "offset": 2504580,
+      "duration": 4127500,
+      "text": "Bubble"
+    },
+    {
+      "offset": 6985830,
+      "duration": 3655830,
+      "text": "compare"
+    },
+    {
+      "offset": 10759580,
+      "duration": 4127500,
+      "text": "vizinhos"
+    },
+    {
+      "offset": 15004580,
+      "duration": 943330,
+      "text": "do"
+    },
+    {
+      "offset": 16065830,
+      "duration": 2240410,
+      "text": "fim"
+    },
+    {
+      "offset": 18424580,
+      "duration": 1297080,
+      "text": "para"
+    },
+    {
+      "offset": 19839580,
+      "duration": 235829,
+      "text": "o"
+    },
+    {
+      "offset": 20193330,
+      "duration": 5188750,
+      "text": "começo"
+    },
+    {
+      "offset": 27830000,
+      "duration": 2947910,
+      "text": "Troque"
+    },
+    {
+      "offset": 30896250,
+      "duration": 1061250,
+      "text": "se"
+    },
+    {
+      "offset": 32075410,
+      "duration": 353750,
+      "text": "o"
+    },
+    {
+      "offset": 32547080,
+      "duration": 1179160,
+      "text": "da"
+    },
+    {
+      "offset": 33844160,
+      "duration": 3891660,
+      "text": "direita"
+    },
+    {
+      "offset": 37853750,
+      "duration": 1532910,
+      "text": "for"
+    },
+    {
+      "offset": 39504580,
+      "duration": 3773750,
+      "text": "menor"
+    },
+    {
+      "offset": 45754580,
+      "duration": 5070830,
+      "text": "Acompanhe"
+    },
+    {
+      "offset": 50943330,
+      "duration": 353750,
+      "text": "o"
+    },
+    {
+      "offset": 51415000,
+      "duration": 3655830,
+      "text": "estado"
+    },
+    {
+      "offset": 55188750,
+      "duration": 3184160,
+      "text": "após"
+    },
+    {
+      "offset": 58490410,
+      "duration": 2594160,
+      "text": "cada"
+    },
+    {
+      "offset": 61202910,
+      "duration": 5542500,
+      "text": "passada"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "chave": "6361355714abd61cc7becc09e2817c39360fc7406b45a602f54ae4536c131134",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 2830000,
+      "text": "PV"
+    },
+    {
+      "offset": 3920000,
+      "duration": 1886660,
+      "text": "não"
+    },
+    {
+      "offset": 5924580,
+      "duration": 6957500,
+      "text": "reiniciam"
+    },
+    {
+      "offset": 15330000,
+      "duration": 707500,
+      "text": "O"
+    },
+    {
+      "offset": 16155830,
+      "duration": 3184160,
+      "text": "valor"
+    },
+    {
+      "offset": 19457500,
+      "duration": 1061250,
+      "text": "da"
+    },
+    {
+      "offset": 20636660,
+      "duration": 4363330,
+      "text": "criatura"
+    },
+    {
+      "offset": 25117910,
+      "duration": 471659,
+      "text": "é"
+    },
+    {
+      "offset": 25943330,
+      "duration": 3655830,
+      "text": "teto"
+    },
+    {
+      "offset": 29952910,
+      "duration": 1650830,
+      "text": "não"
+    },
+    {
+      "offset": 31721660,
+      "duration": 3302080,
+      "text": "cura"
+    },
+    {
+      "offset": 36792500,
+      "duration": 4245410,
+      "text": "abaixe"
+    },
+    {
+      "offset": 41155830,
+      "duration": 943330,
+      "text": "se"
+    },
+    {
+      "offset": 42217080,
+      "duration": 3302080,
+      "text": "estiver"
+    },
+    {
+      "offset": 45636660,
+      "duration": 4717080,
+      "text": "acima"
+    },
+    {
+      "offset": 52830000,
+      "duration": 1297080,
+      "text": "Ao"
+    },
+    {
+      "offset": 54245410,
+      "duration": 3891660,
+      "text": "zerar"
+    },
+    {
+      "offset": 58726250,
+      "duration": 1415000,
+      "text": "vá"
+    },
+    {
+      "offset": 60259580,
+      "duration": 235829,
+      "text": "à"
+    },
+    {
+      "offset": 60613330,
+      "duration": 6721660,
+      "text": "Auditoria"
+    },
+    {
+      "offset": 69457500,
+      "duration": 4952910,
+      "text": "recupere"
+    },
+    {
+      "offset": 74528330,
+      "duration": 2476250,
+      "text": "dez"
+    },
+    {
+      "offset": 77122500,
+      "duration": 4009580,
+      "text": "PV"
+    },
+    {
+      "offset": 81485830,
+      "duration": 825410,
+      "text": "e"
+    },
+    {
+      "offset": 82429160,
+      "duration": 3302080,
+      "text": "perca"
+    },
+    {
+      "offset": 85849160,
+      "duration": 471659,
+      "text": "o"
+    },
+    {
+      "offset": 86438750,
+      "duration": 4481250,
+      "text": "próximo"
+    },
+    {
+      "offset": 91037910,
+      "duration": 4009580,
+      "text": "turno"
+    }
+  ]
+}

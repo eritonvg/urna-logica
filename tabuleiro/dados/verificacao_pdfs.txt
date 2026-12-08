@@ -1,0 +1,10 @@
+01_tabuleiro_A3.pdf: 1 páginas; 578,708 bytes; < 40 MB
+02_tabuleiro_2A4.pdf: 2 páginas; 621,028 bytes; < 40 MB
+03_cartas_frente_verso.pdf: 18 páginas; 2,869,194 bytes; < 40 MB
+04_cartas_so_frentes.pdf: 9 páginas; 2,434,731 bytes; < 40 MB
+05_gabarito_por_numero.pdf: 31 páginas; 140,637 bytes; < 40 MB
+06_tapetes_dos_algoritmos.pdf: 5 páginas; 78,068 bytes; < 40 MB
+07_fichas_e_evidencias.pdf: 2 páginas; 74,600 bytes; < 40 MB
+08_peoes_selos_e_dado.pdf: 2 páginas; 71,555 bytes; < 40 MB
+09_manual_de_regras.pdf: 18 páginas; 3,900,479 bytes; < 40 MB
+10_marcadores_de_energia.pdf: 1 páginas; 68,640 bytes; < 40 MB

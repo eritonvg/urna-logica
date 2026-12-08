@@ -1,0 +1,20 @@
+{
+  "comando": [
+    "gcc",
+    "-Wall",
+    "-Wextra",
+    "-std=c99",
+    "-pedantic",
+    "-Isrc",
+    "/home/ubuntu/urna/projeto_urna/tabuleiro/video/traco_avl.c",
+    "/home/ubuntu/urna/projeto_urna/tabuleiro/video/build/avl_observada.c",
+    "src/avl.c",
+    "-o",
+    "/home/ubuntu/urna/projeto_urna/tabuleiro/video/build/traco_avl"
+  ],
+  "sha256_avl": "90ab7826d54301b9d5df5ed18de9252b627ccda2ff151944b11248a2acc07829",
+  "sha256_instrumentador": "be27afcc716dfefd715b57354579f007ac63a11aa1a274cffd5d984d0dba3c55",
+  "sha256_header_avl": "de1b4d9189d468e56d2a2b777ac961db98fc62a1c2ac3e4c9687c4bbabaabf38",
+  "sha256_gabaritos": "703532c8417f2190db5f1bab58b73809a4b01050232949aaa49896aca5c07273",
+  "verificacao": "0 falhas; original e observado iguais apos cada insercao; final igual a A03"
+}

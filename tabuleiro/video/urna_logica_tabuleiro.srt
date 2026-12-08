@@ -1,0 +1,506 @@
+1
+00:00:00,097 --> 00:00:01,170
+Bem-vindo a Verídia!
+
+2
+00:00:01,415 --> 00:00:05,672
+Dois detetives usam fichas, criaturas e
+raciocínio para aprender algoritmos.
+
+3
+00:00:05,920 --> 00:00:08,597
+Vamos conhecer a mesa e jogar um duelo
+completo!
+
+4
+00:00:09,805 --> 00:00:13,661
+Reúna os cinco selos: Bubble, Merge,
+Quick, Triagem e AVL.
+
+5
+00:00:13,906 --> 00:00:16,288
+Depois, passe pelo Início para abrir o
+Cofre.
+
+6
+00:00:16,536 --> 00:00:18,293
+Não precisa tirar o número exato.
+
+7
+00:00:19,513 --> 00:00:23,865
+Estas são imagens reais do kit: tabuleiro
+de quarenta posições, criaturas,
+
+8
+00:00:23,924 --> 00:00:25,339
+quatro lendárias e lotes.
+
+9
+00:00:25,583 --> 00:00:28,956
+O brilho colorido das lendárias é simulado
+para impressão comum.
+
+10
+00:00:30,181 --> 00:00:34,438
+Temos tapetes, números em duas cores,
+etiquetas, evidências e peões.
+
+11
+00:00:34,683 --> 00:00:36,476
+Use o dado de montar ou um comum.
+
+12
+00:00:36,723 --> 00:00:40,308
+Este marcador de zero a vinte acompanha
+sua Energia de Auditoria.
+
+13
+00:00:41,521 --> 00:00:43,738
+Embaralhe os cinco montes separadamente.
+
+14
+00:00:43,983 --> 00:00:48,169
+Cada jogador escolhe uma cor, começa no
+Início, com vinte PV e sem selos.
+
+15
+00:00:48,417 --> 00:00:51,813
+Para dois algoritmos iguais, use duas
+cópias do tapete.
+
+16
+00:00:53,029 --> 00:00:53,749
+Role o dado.
+
+17
+00:00:53,993 --> 00:00:56,741
+No exemplo, saiu três: avance três casas.
+
+18
+00:00:56,989 --> 00:00:58,757
+Só a chegada ativa o desafio.
+
+19
+00:00:59,005 --> 00:01:02,413
+Casas Bubble, Merge e Quick são Arenas
+para os dois jogadores.
+
+20
+00:01:03,625 --> 00:01:08,118
+Triagem e AVL são desafios individuais: o
+adversário lê e confere.
+
+21
+00:01:08,363 --> 00:01:09,743
+Acertou, recebe o selo.
+
+22
+00:01:09,990 --> 00:01:11,570
+Errou, sem selo e sem dano.
+
+23
+00:01:11,818 --> 00:01:13,846
+Na Sorte, cumpra o efeito da carta.
+
+24
+00:01:15,061 --> 00:01:16,665
+Praça da Urna: descanso.
+
+25
+00:01:16,910 --> 00:01:18,702
+Auditoria: role novamente.
+
+26
+00:01:18,950 --> 00:01:23,313
+Um a três, perde o próximo turno; quatro a
+seis, avança duas casas sem ativar.
+
+27
+00:01:23,561 --> 00:01:26,627
+Vá para a Auditoria envia à casa dez e dá
+uma pausa.
+
+28
+00:01:27,841 --> 00:01:29,032
+PV não reiniciam.
+
+29
+00:01:29,277 --> 00:01:32,779
+O valor da criatura é teto, não cura:
+abaixe se estiver acima.
+
+30
+00:01:33,027 --> 00:01:37,249
+Ao zerar, vá à Auditoria, recupere dez PV
+e perca o próximo turno.
+
+31
+00:01:38,461 --> 00:01:40,336
+Ana tirou Merge; Beto, Bolhinha.
+
+32
+00:01:40,581 --> 00:01:43,847
+Montem o lote: sete A, três B, nove C, um
+D.
+
+33
+00:01:44,095 --> 00:01:46,536
+Cada um usa quatro fichas no próprio
+tapete.
+
+34
+00:01:46,784 --> 00:01:48,222
+A letra acompanha o número.
+
+35
+00:01:49,441 --> 00:01:52,224
+Ana ajusta seus 20 PV ao teto de 16.
+
+36
+00:01:52,469 --> 00:01:53,636
+Beto mantém 20.
+
+37
+00:01:53,884 --> 00:01:57,457
+Os estados e contadores desta demonstração
+vieram do código C.
+
+38
+00:01:58,669 --> 00:02:01,983
+Ana divide em dois pares: sete e três;
+nove e um.
+
+39
+00:02:02,228 --> 00:02:03,890
+Dividir não compara valores.
+
+40
+00:02:04,138 --> 00:02:05,447
+O contador está em zero.
+
+41
+00:02:06,649 --> 00:02:09,055
+Ela divide o par esquerdo em fichas
+sozinhas.
+
+42
+00:02:09,300 --> 00:02:11,729
+Ainda não comparou valores: continua em
+zero.
+
+43
+00:02:12,949 --> 00:02:15,249
+Intercale: três vem antes de sete.
+
+44
+00:02:15,494 --> 00:02:17,038
+O par fica três B, sete A.
+
+45
+00:02:17,050 --> 00:02:18,100
+Primeira comparação!
+
+46
+00:02:19,321 --> 00:02:22,010
+Agora divide o par direito: nove C e um D.
+
+47
+00:02:22,255 --> 00:02:24,436
+O contador permanece em uma comparação.
+
+48
+00:02:25,669 --> 00:02:28,488
+Intercalando o par direito, um vem antes
+de nove.
+
+49
+00:02:28,732 --> 00:02:31,020
+Agora são duas comparações acumuladas.
+
+50
+00:02:32,233 --> 00:02:34,533
+Junte os pares, escolhendo a menor frente.
+
+51
+00:02:34,778 --> 00:02:37,808
+Resultado: um D, três B, sete A, nove C.
+
+52
+00:02:38,056 --> 00:02:39,919
+Total: 5 comparações.
+
+53
+00:02:41,149 --> 00:02:43,590
+No Bubble, compare vizinhos do fim para o
+começo.
+
+54
+00:02:43,835 --> 00:02:45,380
+Troque se o da direita for menor.
+
+55
+00:02:45,627 --> 00:02:47,727
+Acompanhe o estado após cada passada.
+
+56
+00:02:48,937 --> 00:02:51,095
+Na primeira passada, o um chega ao começo.
+
+57
+00:02:51,340 --> 00:02:53,793
+Fica um D, sete A, três B, nove C.
+
+58
+00:02:54,040 --> 00:02:55,479
+Foram três comparações.
+
+59
+00:02:56,677 --> 00:02:59,401
+Na segunda passada, três fica antes de
+sete.
+
+60
+00:02:59,646 --> 00:03:01,604
+Já está ordenado, mas não terminou!
+
+61
+00:03:01,851 --> 00:03:03,903
+São cinco comparações acumuladas.
+
+62
+00:03:05,113 --> 00:03:08,757
+A terceira passada não muda as posições,
+mas compara novamente.
+
+63
+00:03:09,002 --> 00:03:11,136
+Esta versão não tem parada antecipada.
+
+64
+00:03:11,384 --> 00:03:13,094
+Total: 6 comparações.
+
+65
+00:03:14,317 --> 00:03:15,331
+Ambos acertaram.
+
+66
+00:03:15,576 --> 00:03:18,135
+Ana fez 5; Beto, 6 comparações.
+
+67
+00:03:18,383 --> 00:03:19,609
+Ana ganha selo Merge.
+
+68
+00:03:19,857 --> 00:03:22,156
+Beto perde 1 PV, ficando com 19,
+
+69
+00:03:22,380 --> 00:03:24,550
+e a Bolhinha avança uma casa sem ativar.
+
+70
+00:03:24,798 --> 00:03:26,508
+Ana permanece com 16.
+
+71
+00:03:27,721 --> 00:03:28,264
+Um errou?
+
+72
+00:03:28,508 --> 00:03:29,393
+O outro vence.
+
+73
+00:03:29,641 --> 00:03:33,166
+Contagens iguais e ambos corretos: empate,
+sem dano nem selo.
+
+74
+00:03:33,414 --> 00:03:35,961
+Bubble pode empatar com Quick em seis a
+seis.
+
+75
+00:03:36,209 --> 00:03:38,827
+Ambos erraram: um PV perdido para cada um.
+
+76
+00:03:40,045 --> 00:03:44,220
+Carta T zero um: evidências um, dois, três
+e quatro na fila.
+
+77
+00:03:44,465 --> 00:03:47,318
+Fila tira o primeiro; pilha tira o último
+colocado.
+
+78
+00:03:47,566 --> 00:03:48,957
+Siga os estados do C.
+
+79
+00:03:50,185 --> 00:03:52,744
+Desenfileire e empilhe a um, depois a
+dois.
+
+80
+00:03:52,989 --> 00:03:54,192
+A dois ficou no topo.
+
+81
+00:03:54,439 --> 00:03:56,114
+A fila ficou com três e quatro.
+
+82
+00:03:57,325 --> 00:03:59,070
+Desempilhe a dois para a saída.
+
+83
+00:03:59,315 --> 00:04:01,461
+Depois desenfileire a três para a saída.
+
+84
+00:04:01,709 --> 00:04:02,971
+A um ainda está na pilha.
+
+85
+00:04:04,201 --> 00:04:06,359
+Desempilhe a um e desenfileire a quatro.
+
+86
+00:04:06,604 --> 00:04:09,175
+Saída: dois, três, um, quatro.
+
+87
+00:04:09,422 --> 00:04:10,720
+Fila e pilha vazias.
+
+88
+00:04:10,967 --> 00:04:11,569
+Acertou?
+
+89
+00:04:11,828 --> 00:04:12,748
+Selo Triagem!
+
+90
+00:04:13,957 --> 00:04:16,858
+Carta A zero três: insira três, um, dois.
+
+91
+00:04:17,103 --> 00:04:19,497
+Menores à esquerda; maiores à direita.
+
+92
+00:04:19,744 --> 00:04:20,877
+Surge um cotovelo.
+
+93
+00:04:21,124 --> 00:04:23,766
+O C indica rotação esquerda-direita: ED.
+
+94
+00:04:24,985 --> 00:04:27,603
+Primeiro, gire só o ramo esquerdo para a
+esquerda.
+
+95
+00:04:27,848 --> 00:04:29,959
+Dois sobe; um fica à esquerda dele.
+
+96
+00:04:30,206 --> 00:04:32,529
+São fotografias da rotação real do C.
+
+97
+00:04:33,733 --> 00:04:36,245
+Depois, gire a árvore inteira para a
+direita.
+
+98
+00:04:36,490 --> 00:04:39,120
+Raiz dois, um à esquerda, três à direita.
+
+99
+00:04:39,367 --> 00:04:40,417
+Ficou equilibrada!
+
+100
+00:04:40,664 --> 00:04:42,197
+Acertar dá selo AVL.
+
+101
+00:04:43,417 --> 00:04:45,976
+Baleia anula a perda de PV, não a derrota.
+
+102
+00:04:46,221 --> 00:04:48,308
+Dragão vencedor avança duas casas.
+
+103
+00:04:48,556 --> 00:04:51,009
+Raposa vencedora escolhe outra cor de
+selo.
+
+104
+00:04:51,256 --> 00:04:54,877
+Cervo troca o selo de uma missão
+individual correta por qualquer cor.
+
+105
+00:04:56,077 --> 00:04:58,695
+Guarde um suporte e compre até sair
+criatura.
+
+106
+00:04:58,940 --> 00:05:02,301
+Torre protege PV; Fileira dá turno extra
+sem encadear;
+
+107
+00:05:02,572 --> 00:05:05,343
+Arvorinha cura três até vinte, antes do
+teto.
+
+108
+00:05:05,591 --> 00:05:07,466
+Poderes não alteram comparações.
+
+109
+00:05:08,689 --> 00:05:10,045
+Conseguiu os cinco selos?
+
+110
+00:05:10,290 --> 00:05:12,130
+Volte ao Início para abrir o Cofre.
+
+111
+00:05:12,377 --> 00:05:15,396
+Na variante rápida, escolham três cores
+como meta.
+
+112
+00:05:15,644 --> 00:05:18,309
+O relógio nunca substitui as comparações
+do C.
+
+113
+00:05:19,525 --> 00:05:21,577
+Explique o que compara e por que troca.
+
+114
+00:05:21,822 --> 00:05:24,617
+Verídia é fictícia, sem dados eleitorais
+reais.
+
+115
+00:05:24,864 --> 00:05:28,838
+Trabalho acadêmico do IPT, Instituto de
+Pesquisas Tecnológicas.
+
+116
+00:05:29,086 --> 00:05:30,136
+Boa investigação!
+

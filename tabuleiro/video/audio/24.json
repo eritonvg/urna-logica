@@ -1,0 +1,107 @@
+{
+  "chave": "5e83e615183f0d47063bc66a7898ec8610842617776ae2d8108903766d763b68",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 7665000,
+      "text": "Desenfileire"
+    },
+    {
+      "offset": 8872500,
+      "duration": 1061250,
+      "text": "e"
+    },
+    {
+      "offset": 10052080,
+      "duration": 3420000,
+      "text": "empilhe"
+    },
+    {
+      "offset": 13589580,
+      "duration": 707500,
+      "text": "a"
+    },
+    {
+      "offset": 14415000,
+      "duration": 1886660,
+      "text": "um"
+    },
+    {
+      "offset": 17481250,
+      "duration": 3184160,
+      "text": "depois"
+    },
+    {
+      "offset": 20782910,
+      "duration": 1297080,
+      "text": "a"
+    },
+    {
+      "offset": 22197910,
+      "duration": 4363330,
+      "text": "dois"
+    },
+    {
+      "offset": 29009580,
+      "duration": 1179160,
+      "text": "A"
+    },
+    {
+      "offset": 30306660,
+      "duration": 2947910,
+      "text": "dois"
+    },
+    {
+      "offset": 33372500,
+      "duration": 2476250,
+      "text": "ficou"
+    },
+    {
+      "offset": 35967080,
+      "duration": 1061250,
+      "text": "no"
+    },
+    {
+      "offset": 37146250,
+      "duration": 3891660,
+      "text": "topo"
+    },
+    {
+      "offset": 43514160,
+      "duration": 1179160,
+      "text": "A"
+    },
+    {
+      "offset": 44811250,
+      "duration": 2830000,
+      "text": "fila"
+    },
+    {
+      "offset": 47759580,
+      "duration": 2830000,
+      "text": "ficou"
+    },
+    {
+      "offset": 50707500,
+      "duration": 1768750,
+      "text": "com"
+    },
+    {
+      "offset": 52594160,
+      "duration": 1768750,
+      "text": "três"
+    },
+    {
+      "offset": 54481250,
+      "duration": 1179160,
+      "text": "e"
+    },
+    {
+      "offset": 55778330,
+      "duration": 4481250,
+      "text": "quatro"
+    }
+  ]
+}

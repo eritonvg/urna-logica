@@ -1,0 +1,122 @@
+{
+  "chave": "220178a1668a656dd5cac04deced8b0dca16a62ba433b73a9fdfac9908b1112c",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 4481250,
+      "text": "Primeiro"
+    },
+    {
+      "offset": 6867910,
+      "duration": 2594160,
+      "text": "gire"
+    },
+    {
+      "offset": 9580000,
+      "duration": 2358330,
+      "text": "só"
+    },
+    {
+      "offset": 12056660,
+      "duration": 589580,
+      "text": "o"
+    },
+    {
+      "offset": 12764160,
+      "duration": 2240410,
+      "text": "ramo"
+    },
+    {
+      "offset": 15122500,
+      "duration": 4481250,
+      "text": "esquerdo"
+    },
+    {
+      "offset": 19721660,
+      "duration": 1415000,
+      "text": "para"
+    },
+    {
+      "offset": 21254580,
+      "duration": 235829,
+      "text": "a"
+    },
+    {
+      "offset": 21608330,
+      "duration": 5542500,
+      "text": "esquerda"
+    },
+    {
+      "offset": 29599160,
+      "duration": 2947910,
+      "text": "Dois"
+    },
+    {
+      "offset": 32665000,
+      "duration": 4009580,
+      "text": "sobe"
+    },
+    {
+      "offset": 38561250,
+      "duration": 825410,
+      "text": "um"
+    },
+    {
+      "offset": 39504580,
+      "duration": 2594160,
+      "text": "fica"
+    },
+    {
+      "offset": 42217080,
+      "duration": 235829,
+      "text": "à"
+    },
+    {
+      "offset": 42570830,
+      "duration": 4599160,
+      "text": "esquerda"
+    },
+    {
+      "offset": 47287910,
+      "duration": 3420000,
+      "text": "dele"
+    },
+    {
+      "offset": 53184160,
+      "duration": 2830000,
+      "text": "São"
+    },
+    {
+      "offset": 56132080,
+      "duration": 7193330,
+      "text": "fotografias"
+    },
+    {
+      "offset": 63443330,
+      "duration": 1061250,
+      "text": "da"
+    },
+    {
+      "offset": 64622500,
+      "duration": 4599160,
+      "text": "rotação"
+    },
+    {
+      "offset": 69339580,
+      "duration": 2830000,
+      "text": "real"
+    },
+    {
+      "offset": 72287910,
+      "duration": 943330,
+      "text": "do"
+    },
+    {
+      "offset": 73349160,
+      "duration": 3065830,
+      "text": "C."
+    }
+  ]
+}

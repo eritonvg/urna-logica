@@ -1,0 +1,223 @@
+{
+  "Aleatorio": {
+    "estado": "Guarda o valor atual da sequência pseudoaleatória. As funções do gerador mantêm apenas os 32 bits inferiores desse número."
+  },
+  "Registro": {
+    "id": "Identifica a ficha fictícia com um texto iniciado por VR-. O array também reserva espaço para o caractere que encerra a string.",
+    "zona": "Guarda a zona fictícia, de 1 a 5. É o primeiro campo comparado na ordenação.",
+    "secao": "Guarda a seção fictícia, de 1 a 20. É comparada depois da zona quando o critério escolhido inclui seção.",
+    "opcao": "Guarda a opção fictícia, de 1 a 10. Deve ser preservada na ordenação, mas não faz parte da chave de comparação.",
+    "timestamp": "Guarda o horário da ficha em segundos desde meia-noite. A validação aceita o intervalo de 08:00:00 a 17:00:00.",
+    "status": "Indica a situação da ficha: PENDENTE, CONFERIDO ou DIVERGENTE. A ordenação precisa preservar esse valor."
+  },
+  "Lote": {
+    "itens": "Aponta para o vetor de fichas que pertence ao lote. lote_destruir libera esse vetor.",
+    "n": "Informa quantas posições do vetor já contêm fichas. Apenas os índices de zero até n menos um estão em uso.",
+    "capacidade": "Informa quantas fichas cabem no vetor alocado. Pode ser maior que n, porque ainda pode haver vagas livres."
+  },
+  "Metricas": {
+    "comparacoes": "Conta quantas vezes o algoritmo de ordenação chamou o comparador de elementos.",
+    "movimentos": "Conta cópias de elementos inteiros realizadas pela ordenação. Uma troca conta três movimentos; copiar o pivô conta um.",
+    "tempo_ms": "Guarda o tempo da ordenação em milissegundos. O valor -1 indica que o relógio não forneceu uma medida válida."
+  },
+  "Pilha": {
+    "itens": "Aponta para o vetor dinâmico de inteiros da pilha. Os elementos usados ocupam os índices de zero até n menos um.",
+    "n": "Conta os inteiros atualmente empilhados. Quando n é maior que zero, o topo está no índice n menos um.",
+    "cap": "Informa quantas posições estão alocadas no vetor. pilha_push aumenta essa capacidade quando precisa de mais espaço.",
+    "max": "Registra a maior quantidade de elementos que esta pilha já teve. Retirar um elemento não diminui esse recorde."
+  },
+  "Fila": {
+    "itens": "Aponta para o vetor dinâmico de inteiros da fila circular. A ordem física desse vetor pode ser diferente da ordem de atendimento.",
+    "inicio": "Guarda o índice físico do primeiro elemento da fila dentro de itens. Não é um ponteiro para nó. O índice de um elemento lógico i é calculado por (inicio + i) % cap.",
+    "n": "Conta quantos inteiros estão esperando na fila. O valor zero indica uma fila vazia; n igual a cap indica que todas as vagas estão ocupadas.",
+    "cap": "Informa quantas posições estão alocadas no vetor circular. Ao crescer, a fila copia seus elementos na ordem de atendimento para um vetor maior.",
+    "max": "Registra a maior quantidade de elementos que esta fila já teve. fila_dequeue não reduz esse recorde."
+  },
+  "No": {
+    "valor": "Guarda o inteiro deste nó da lista duplamente ligada.",
+    "ant": "Aponta para o nó anterior da lista. É NULL quando este nó é o primeiro.",
+    "prox": "Aponta para o próximo nó da lista. É NULL quando este nó é o último."
+  },
+  "Lista": {
+    "inicio": "Aponta para o primeiro nó da lista. É NULL quando a lista está vazia.",
+    "fim": "Aponta para o último nó da lista. É NULL quando a lista está vazia. Esse ponteiro permite remover o último elemento sem percorrer todos os nós.",
+    "n": "Conta os nós que pertencem à lista. Cada inserção aceita aumenta esse número; cada remoção aceita o diminui."
+  },
+  "SolucaoTriagem": {
+    "encontrou": "Indica se a busca encontrou uma configuração que completa a custódia. Pode ser zero mesmo quando o cálculo terminou sem erro.",
+    "n": "Informa quantas ações fazem parte da solução encontrada. É a quantidade de posições válidas nos arrays acoes e itens, limitada a 12.",
+    "acoes": "Guarda, na ordem de execução, as ações necessárias para chegar à solução. Cada posição usa um valor do enum AcaoTriagem.",
+    "itens": "Guarda a evidência usada em cada ação da solução. itens[i] deve ser aplicado junto com acoes[i]. É um array fixo de 12 inteiros, não um vetor realocado.",
+    "expandidos": "Conta as configurações retiradas da fila da busca e examinadas, incluindo a configuração final quando ela é encontrada.",
+    "gerados": "Conta a configuração inicial e cada configuração sucessora criada antes da verificação de repetição.",
+    "podados": "Conta as configurações sucessoras descartadas porque sua chave já estava no conjunto de visitados.",
+    "tempo_ms": "Guarda o tempo total do cálculo da solução em milissegundos. O valor -1 indica relógio indisponível."
+  },
+  "Triagem": {
+    "entrada": "Aponta para a fila das evidências que ainda aguardam processamento. A criação coloca nela E1 até E6, nessa ordem.",
+    "temporaria": "Aponta para a pilha de evidências guardadas para depois. As regras da triagem permitem no máximo três evidências nessa pilha.",
+    "historico": "Aponta para a pilha dos movimentos já executados. Cada inteiro combina a ação e a evidência na forma acao * 10 + item, permitindo reconstruir a tentativa.",
+    "custodia": "Aponta para a lista de evidências aceitas na ordem correta. Seu conteúdo é sempre um prefixo da sequência alvo.",
+    "morto": "Aponta para a lista de evidências descartadas. Uma evidência que pertence ao alvo não pode entrar nessa lista.",
+    "alvo": "Guarda uma cópia da sequência que deve ser formada na custódia. O array comporta até seis identificadores distintos de evidência.",
+    "n": "Informa o comprimento da sequência alvo. Não conta a fila de entrada nem a quantidade de movimentos feitos."
+  },
+  "NoTriagem": {
+    "estado": "Aponta para uma configuração completa da triagem, possuída por este nó da busca. Essa configuração é independente das configurações dos outros nós.",
+    "pai": "Guarda o índice do nó que originou esta configuração. A raiz usa -1, pois não tem pai.",
+    "item": "Guarda a evidência usada para chegar a este nó. É lida ao reconstruir os movimentos da solução.",
+    "acao": "Guarda a ação que produziu esta configuração a partir do pai. A solução recupera essa ação junto com item."
+  },
+  "Vizinho": {
+    "vertice": "Guarda o índice de um local adjacente ao local cuja lista contém este elo.",
+    "prox": "Aponta para o próximo elo da mesma lista de adjacência. É NULL no último vizinho."
+  },
+  "Vertice": {
+    "nome": "Guarda o nome legível do local em até 63 caracteres, mais o terminador da string.",
+    "letra": "Guarda o rótulo curto e único do local, como A ou V00. Esse texto determina a ordem alfabética dos vizinhos.",
+    "pista_que_da": "Guarda a máscara de bits das pistas obtidas ao entrar neste local. Zero significa que ele não oferece pista.",
+    "pista_exigida": "Guarda a máscara de bits das pistas necessárias para entrar neste local. Zero significa que nenhuma pista é exigida.",
+    "vizinhos": "Aponta para o primeiro elo da lista de adjacência deste local. Cada elo informa outro local conectado a ele."
+  },
+  "Grafo": {
+    "n": "Informa quantos locais do array vertices estão em uso. O limite é NUM_MAX_VERTICES, definido como 100.",
+    "arestas": "Conta as ligações não dirigidas do mapa. Cada par de locais conectados conta uma vez, embora seja representado por dois elos.",
+    "inicio": "Guarda o índice do local em que a caminhada começa. Esse índice se refere ao array vertices.",
+    "destino": "Guarda o índice do local que representa o objetivo da caminhada. As regras de estado também verificam a pista de autenticação.",
+    "energia_inicial": "Informa quantos movimentos o jogador recebe ao começar uma caminhada neste mapa.",
+    "vertices": "É o array fixo com os dados e a lista de vizinhos de cada local. Somente as primeiras n posições estão em uso."
+  },
+  "Par": {
+    "a": "Guarda o índice de uma extremidade de uma aresta candidata durante a geração procedural do mapa.",
+    "b": "Guarda o índice da outra extremidade dessa mesma aresta candidata. O par é sorteado antes de se escolher quais ligações extras serão incluídas."
+  },
+  "Estado": {
+    "posicao": "Guarda o índice do local ocupado no mapa. O movimento aceito substitui esse índice pelo destino escolhido.",
+    "pistas": "Guarda as pistas já coletadas em uma máscara de bits: 1 representa SEQUENCIA, 2 representa AUTENTICACAO e 3 representa ambas.",
+    "energia": "Informa quantos movimentos ainda podem ser feitos. Cada movimento aceito consome uma unidade; a faixa codificável é de 0 a 99."
+  },
+  "NoAvl": {
+    "chave": "Guarda o número que decide a posição deste nó na árvore. Chaves menores ficam à esquerda e chaves maiores ficam à direita.",
+    "dado": "Guarda um inteiro associado à chave. Inserir uma chave que já existe não substitui esse dado.",
+    "altura": "Guarda a altura deste nó, calculada como um mais a maior altura de seus filhos. Uma folha tem altura 1.",
+    "esq": "Aponta para a raiz da subárvore com chaves menores. É NULL quando não há filho esquerdo.",
+    "dir": "Aponta para a raiz da subárvore com chaves maiores. É NULL quando não há filho direito."
+  },
+  "Avl": {
+    "raiz": "Aponta para o primeiro nó da árvore. É NULL enquanto a árvore não contém chaves.",
+    "n": "Conta as chaves distintas armazenadas. A inserção de uma chave repetida não aumenta esse número.",
+    "rotacoes": "Conta os eventos de rebalanceamento nas posições EE, DD, ED e DE, nessa ordem. Uma rotação dupla soma um evento na sua categoria.",
+    "log": "Aponta para um FILE emprestado que recebe as explicações dos giros. Pode ser NULL para não registrar mensagens; avl_destruir não fecha esse arquivo."
+  },
+  "NoBusca": {
+    "estado": "Guarda por valor a posição, as pistas e a energia desta situação descoberta na busca do mapa.",
+    "pai": "Guarda o índice do nó que gerou esta situação. A raiz usa -1; o caminho final é reconstruído seguindo esses índices.",
+    "destino": "Guarda a posição do estado deste nó. Na implementação atual, recebe o mesmo valor de estado.posicao quando o nó é criado.",
+    "profundidade": "Conta os movimentos desde a situação inicial até este nó. A raiz tem profundidade zero.",
+    "podado_repetido": "Indica que a chave completa desta situação já havia sido descoberta. O nó permanece no registro da busca, mas não deve ser expandido novamente.",
+    "expandido": "Indica que este nó foi retirado da fronteira e examinado pela busca. O objetivo também é marcado como expandido quando encontrado."
+  },
+  "MetricasBusca": {
+    "expandidos": "Conta os nós examinados ao sair da fronteira, incluindo o objetivo quando a busca termina com sucesso.",
+    "gerados": "Conta os nós criados, incluindo a raiz e os sucessores que depois serão marcados como repetidos.",
+    "podados": "Conta os nós que não entram novamente na fronteira porque representam estados completos repetidos.",
+    "fronteira_max": "Guarda o maior tamanho da fila na BFS, da pilha na DFS iterativa ou da cadeia de chamadas na DFS recursiva.",
+    "altura_avl": "Guarda a altura do índice de estados visitados ao terminar a busca.",
+    "comprimento": "Guarda o número de movimentos da rota encontrada, sem contar o local inicial. Vale -1 quando não foi encontrada uma solução.",
+    "energia_gasta": "Guarda a diferença entre a energia inicial e a energia no objetivo da rota encontrada.",
+    "repeticoes": "Informa quantas execuções contribuíram para a medida. busca_repetir calcula a média dos tempos dessas execuções.",
+    "rotacoes": "Guarda os contadores de rebalanceamento do índice de visitados, na ordem EE, DD, ED e DE.",
+    "tempo_ms": "Guarda o tempo em milissegundos, incluindo as alocações internas da busca. Em busca_repetir, guarda a média; -1 indica relógio indisponível."
+  },
+  "ResultadoBusca": {
+    "nos": "Aponta para o vetor de nós gerados pela busca, inclusive aqueles marcados como repetidos. O resultado é dono desse vetor.",
+    "ordem": "Aponta para o vetor dos índices dos nós na ordem em que foram examinados. Não é o caminho final até o objetivo.",
+    "n": "Conta quantos nós estão em uso no vetor nos, incluindo repetidos registrados.",
+    "capacidade": "Informa quantas posições foram reservadas nos vetores nos e ordem. A ampliação troca ambos os buffers de forma coordenada.",
+    "encontrou": "Indica se a busca encontrou o objetivo. O valor zero também pode representar uma busca válida que terminou sem solução.",
+    "objetivo": "Guarda o índice do nó de solução dentro de nos. Começa com -1 e só recebe um nó quando o objetivo é encontrado.",
+    "caminho": "Aponta para o vetor da rota final, expresso em índices de locais e incluindo a origem. Permanece NULL quando não há solução.",
+    "n_caminho": "Informa quantos locais estão no vetor caminho. Uma rota com cinco movimentos tem seis locais.",
+    "visitados": "Aponta para a árvore de chaves dos estados completos já descobertos. Cada chave guarda o índice de sua primeira descoberta.",
+    "metricas": "Reúne as contagens, a medida de tempo e as informações do caminho desta execução."
+  },
+  "Rastro": {
+    "saida": "Aponta para o FILE emprestado em que as etapas da busca serão impressas. A rotina de busca não fecha esse stream.",
+    "limite": "Define o número máximo de etapas do rastro a mostrar. Quando é zero, o rastro fica silencioso, mas a busca continua.",
+    "mostrados": "Conta quantas etapas já foram impressas, para respeitar o limite escolhido."
+  },
+  "Resultado": {
+    "cenario": "Guarda o nome do mapa usado em uma linha do relatório comparativo.",
+    "algoritmo": "Guarda o nome da estratégia de busca medida nessa linha do relatório.",
+    "caminho": "Guarda o texto da rota encontrada, com os rótulos separados por hífen, ou o aviso de que não houve solução. É um array de caracteres, não um vetor de índices.",
+    "m": "Guarda uma cópia das métricas dessa busca para que o relatório possa destruir o resultado original e ainda comparar as medições."
+  },
+  "Pontuacao": {
+    "tentativas": "Conta os eventos de jogada registrados em cada uma das cinco fases. O índice zero corresponde à primeira fase.",
+    "erros": "Conta as jogadas recusadas em cada fase, antes de sua primeira premiação.",
+    "passos": "Conta as jogadas aceitas em cada fase, antes de sua primeira premiação.",
+    "estrelas": "Guarda a nota final de cada fase, de uma a três estrelas. Zero indica que essa fase ainda não foi premiada.",
+    "pontos": "Guarda o prêmio fixado para cada uma das cinco fases. Reiniciar uma fase premiada não acumula outro prêmio.",
+    "total": "Soma os pontos das fases e os bônus de corrida e de respostas sobre rotações.",
+    "corrida": "Indica a situação da corrida: 0 significa não realizada, 1 significa aposta correta e -1 significa aposta incorreta.",
+    "aposta": "Guarda o algoritmo escolhido na corrida: 1 para Bubble, 2 para Merge e 3 para Quick.",
+    "vencedor": "Guarda o primeiro algoritmo medido que alcançou o menor número de comparações. Outro algoritmo empatado também pode tornar a aposta correta.",
+    "quiz": "Conta quantas respostas aos desafios de rotação foram registradas, até o máximo de cinco.",
+    "acertos": "Conta quantas respostas aos desafios de rotação estavam corretas.",
+    "respondido": "Indica se a pergunta de rotação atual já foi respondida. Impede que uma mesma pergunta dê pontos mais de uma vez.",
+    "medalhas": "Guarda conquistas em bits: 1 para terminar sem erros, 2 para pelo menos quatro acertos de rotação, 4 para corrida correta e 8 para concluir as cinco fases."
+  },
+  "Traco": {
+    "n": "Informa quantas fichas do vetor pequeno serão fotografadas em cada quadro. A captura é usada para lotes de até 40 fichas.",
+    "quantidade": "Conta os quadros já gravados nos arrays, até o máximo de 802.",
+    "criterio": "Guarda o critério de comparação que o comparador instrumentado deve repassar ao comparador original.",
+    "v": "Aponta temporariamente para o vetor de fichas que está sendo ordenado. O ponteiro é emprestado e volta a NULL no fim do caminho de captura.",
+    "quadros": "Guarda os identificadores numéricos das fichas em cada fotografia. Cada linha tem espaço para 40 fichas, e o array tem 802 linhas.",
+    "comparados": "Guarda os dois identificadores comparados em cada quadro de comparação. A fotografia final não corresponde a uma nova comparação."
+  },
+  "PartidaMapa": {
+    "grafo": "Aponta para o mapa grande que pertence a esta tentativa. partida_destruir libera esse mapa.",
+    "estado": "Guarda por valor a posição atual, as pistas coletadas e a energia restante do jogador.",
+    "historico": "Aponta para a pilha de chaves dos estados anteriores. partida_desfazer retira uma chave para restaurar posição, pistas e energia.",
+    "visitados": "Aponta para o índice das situações já visitadas durante a tentativa. Serve para avisar sobre repetições; não bloqueia um movimento manual válido.",
+    "caminho": "Guarda os índices dos locais percorridos, incluindo a origem, em um array fixo de 100 posições.",
+    "n_caminho": "Conta os locais usados no array caminho. Ao desfazer um movimento, esse número diminui em uma unidade."
+  },
+  "Jogo": {
+    "entrada": "Aponta para o FILE emprestado de onde o menu lê os comandos. jogo_executar não fecha esse stream.",
+    "saida": "Aponta para o FILE emprestado que recebe menus, mensagens e resultados. jogo_executar não fecha esse stream.",
+    "semente": "Guarda a semente configurada para gerar e embaralhar os lotes e reproduzir os experimentos.",
+    "selos": "Guarda as cinco conquistas do console nos bits 1, 2, 4, 8 e 16. Elas duram somente durante a execução atual.",
+    "quantidade": "Guarda a quantidade de fichas escolhida na configuração do console.",
+    "avaliador": "Indica se o modo avaliador permite acessar as fases sem passar pelo bloqueio de acesso sequencial.",
+    "fim": "Indica que a leitura encontrou o fim da entrada e que os menus devem encerrar. Não é um ponteiro para o fim de uma lista.",
+    "criterio": "Guarda o critério configurado para ordenar a tabela de comparação dos relatórios.",
+    "trilha": "Guarda os índices dos locais do último caminho preservado para a auditoria final.",
+    "n_trilha": "Conta as posições válidas do array trilha.",
+    "pendente": "Guarda uma linha lida durante uma pausa que precisa ser reaproveitada como comando, em vez de ser perdida.",
+    "tem_pendente": "Indica que pendente contém uma linha que a próxima leitura deve consumir antes de acessar o stream."
+  },
+  "PartidaWeb": {
+    "origem": "Aponta para o lote original desta partida, mantido para ordenar cópias e conferir integridade.",
+    "ordenado": "Aponta para a cópia do lote produzida pela última ordenação. Pode ser NULL antes de ordenar ou depois de gerar outro lote.",
+    "seed": "Guarda a semente usada na geração e no embaralhamento das fichas desta partida.",
+    "selos": "Guarda as cinco conquistas desta partida nos bits 1, 2, 4, 8 e 16. A demonstração e a partida manual usam contextos separados.",
+    "criterio": "Guarda o critério escolhido para a ordenação atual das fichas, de 1 a 4.",
+    "ultimo": "Guarda o número do último algoritmo de ordenação executado. Começa com zero, antes de haver resultado.",
+    "medido": "Indica quais dos três algoritmos têm métricas disponíveis. Os índices zero, um e dois correspondem a Bubble, Merge e Quick.",
+    "auditado": "Indica quais resultados passaram tanto pela conferência de integridade quanto pela verificação da ordem completa.",
+    "pergunta": "Registra o progresso nas duas perguntas de comparação de estados que antecedem o laboratório de árvores.",
+    "metricas": "Guarda as medições dos três algoritmos de ordenação, nas posições de Bubble, Merge e Quick.",
+    "triagem": "Aponta para a central de evidências desta partida. Seus movimentos não são compartilhados com a outra partida de demonstração ou manual.",
+    "grafo": "Aponta para o mapa usado pela caminhada desta partida.",
+    "estado": "Guarda a posição, as pistas e a energia atuais da caminhada desta partida.",
+    "caminho": "Guarda até 100 índices de locais da caminhada, incluindo o ponto de partida.",
+    "n_caminho": "Conta quantos locais estão registrados no array caminho.",
+    "avl": "Aponta para a árvore de chaves inseridas no laboratório da quarta fase. Ela pertence a esta partida.",
+    "rotacao": "Guarda a mensagem que descreve o último evento de rebalanceamento apresentado pelo laboratório.",
+    "relatorio": "Guarda o texto produzido para a auditoria e o comparativo da quinta fase, em um buffer fixo de 32768 caracteres.",
+    "buscas": "Guarda os seis resultados usados no painel comparativo: dois cenários de mapa, cada um com BFS, DFS iterativa e DFS recursiva.",
+    "consistente": "Indica se a auditoria aprovou a trilha desta partida com a condição de selos recebida.",
+    "comparativo": "Indica se a geração do relatório comparativo terminou com sucesso."
+  }
+}

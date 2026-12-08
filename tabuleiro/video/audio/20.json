@@ -1,0 +1,97 @@
+{
+  "chave": "7da06c6698ab086df5a24493915e2513b25e8a62184e0b34f3effce75dfbb791",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 1061250,
+      "text": "A"
+    },
+    {
+      "offset": 2150830,
+      "duration": 4363330,
+      "text": "terceira"
+    },
+    {
+      "offset": 6632080,
+      "duration": 4717080,
+      "text": "passada"
+    },
+    {
+      "offset": 11467080,
+      "duration": 1532910,
+      "text": "não"
+    },
+    {
+      "offset": 13117910,
+      "duration": 2712080,
+      "text": "muda"
+    },
+    {
+      "offset": 15947910,
+      "duration": 943330,
+      "text": "as"
+    },
+    {
+      "offset": 17009580,
+      "duration": 6367910,
+      "text": "posições"
+    },
+    {
+      "offset": 25146250,
+      "duration": 1532910,
+      "text": "mas"
+    },
+    {
+      "offset": 26797080,
+      "duration": 3537910,
+      "text": "compara"
+    },
+    {
+      "offset": 30452910,
+      "duration": 6957500,
+      "text": "novamente"
+    },
+    {
+      "offset": 39858330,
+      "duration": 2947910,
+      "text": "Esta"
+    },
+    {
+      "offset": 42924580,
+      "duration": 4009580,
+      "text": "versão"
+    },
+    {
+      "offset": 47052080,
+      "duration": 1650830,
+      "text": "não"
+    },
+    {
+      "offset": 48820830,
+      "duration": 1650830,
+      "text": "tem"
+    },
+    {
+      "offset": 50589580,
+      "duration": 3537910,
+      "text": "parada"
+    },
+    {
+      "offset": 54245410,
+      "duration": 6957500,
+      "text": "antecipada"
+    },
+    {
+      "offset": 63679160,
+      "duration": 4481250,
+      "text": "Total"
+    },
+    {
+      "offset": 69103750,
+      "duration": 11674570,
+      "text": "6 comparações"
+    }
+  ]
+}

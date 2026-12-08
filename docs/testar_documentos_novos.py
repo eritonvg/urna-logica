@@ -1,0 +1,52 @@
+"""Regressões dos validadores dos documentos infantil e de transparência."""
+from pathlib import Path
+import unittest
+
+from gerar_explicacao_para_criancas import conferir_trechos
+from gerar_relatorio_uso_ia import verificar_redacao
+
+
+HERE = Path(__file__).resolve().parent
+
+
+class TrechosInfantis(unittest.TestCase):
+    def test_trechos_reais(self):
+        referencias = conferir_trechos((HERE / 'explicacao_para_criancas.md').read_text())
+        self.assertEqual(len(referencias), 18)
+        self.assertTrue(all(inicio > 0 and fim >= inicio for _, inicio, fim in referencias))
+
+    def test_sem_trechos(self):
+        with self.assertRaisesRegex(ValueError, 'Nenhum trecho'):
+            conferir_trechos('')
+
+    def test_trecho_alterado(self):
+        with self.assertRaisesRegex(ValueError, 'Trecho não literal'):
+            conferir_trechos('```c src/main.c\nreturn funcao_inexistente();\n```')
+
+
+class RedacaoRelatorio(unittest.TestCase):
+    def setUp(self):
+        self.markdown = (HERE / 'relatorio_uso_ia.md').read_text()
+
+    def test_relatorio_atual(self):
+        verificar_redacao(self.markdown)
+
+    def test_vazio(self):
+        with self.assertRaisesRegex(ValueError, 'rótulo'):
+            verificar_redacao('')
+
+    def test_erro_ortografico(self):
+        with self.assertRaisesRegex(ValueError, 'erro de português'):
+            verificar_redacao(self.markdown + '\n' + 'fa' + 'ca tudo')
+
+    def test_sem_rotulo(self):
+        with self.assertRaisesRegex(ValueError, 'rótulo'):
+            verificar_redacao(self.markdown.replace('Pedido do aluno (redação revisada)', 'Pedido'))
+
+    def test_sem_atribuicao_dos_testes(self):
+        with self.assertRaisesRegex(ValueError, 'Declaração do aluno incompleta'):
+            verificar_redacao(self.markdown.replace('Os testes automatizados foram escritos e executados pela IA.', ''))
+
+
+if __name__ == '__main__':
+    unittest.main()

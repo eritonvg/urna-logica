@@ -1,0 +1,117 @@
+{
+  "chave": "eb36f9116046e7e2f70afd823c5707bd678699730401a3f5fb854303379ac1af",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 4835000,
+      "text": "Bem-vindo"
+    },
+    {
+      "offset": 5924580,
+      "duration": 471659,
+      "text": "a"
+    },
+    {
+      "offset": 6514160,
+      "duration": 5188750,
+      "text": "Verídia"
+    },
+    {
+      "offset": 14150830,
+      "duration": 2594160,
+      "text": "Dois"
+    },
+    {
+      "offset": 16863330,
+      "duration": 5188750,
+      "text": "detetives"
+    },
+    {
+      "offset": 22170000,
+      "duration": 3302080,
+      "text": "usam"
+    },
+    {
+      "offset": 25589580,
+      "duration": 4481250,
+      "text": "fichas"
+    },
+    {
+      "offset": 30896250,
+      "duration": 4717080,
+      "text": "criaturas"
+    },
+    {
+      "offset": 35731250,
+      "duration": 943330,
+      "text": "e"
+    },
+    {
+      "offset": 36792500,
+      "duration": 6485830,
+      "text": "raciocínio"
+    },
+    {
+      "offset": 43514160,
+      "duration": 1415000,
+      "text": "para"
+    },
+    {
+      "offset": 45047080,
+      "duration": 3773750,
+      "text": "aprender"
+    },
+    {
+      "offset": 48938750,
+      "duration": 7782910,
+      "text": "algoritmos"
+    },
+    {
+      "offset": 59197910,
+      "duration": 2947910,
+      "text": "Vamos"
+    },
+    {
+      "offset": 62264160,
+      "duration": 4363330,
+      "text": "conhecer"
+    },
+    {
+      "offset": 66745410,
+      "duration": 589580,
+      "text": "a"
+    },
+    {
+      "offset": 67452910,
+      "duration": 4009580,
+      "text": "mesa"
+    },
+    {
+      "offset": 71580000,
+      "duration": 353750,
+      "text": "e"
+    },
+    {
+      "offset": 72052080,
+      "duration": 3302080,
+      "text": "jogar"
+    },
+    {
+      "offset": 75471660,
+      "duration": 825410,
+      "text": "um"
+    },
+    {
+      "offset": 76415000,
+      "duration": 3537910,
+      "text": "duelo"
+    },
+    {
+      "offset": 80070830,
+      "duration": 5896250,
+      "text": "completo"
+    }
+  ]
+}

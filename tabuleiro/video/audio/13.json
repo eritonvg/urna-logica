@@ -1,0 +1,82 @@
+{
+  "chave": "b1517dbd947808bc75f19631b91a81f4203a78e7b69752ba599cfda8e9190cfb",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 6603750,
+      "text": "Intercale"
+    },
+    {
+      "offset": 9580000,
+      "duration": 3065830,
+      "text": "três"
+    },
+    {
+      "offset": 12764160,
+      "duration": 1886660,
+      "text": "vem"
+    },
+    {
+      "offset": 14768750,
+      "duration": 2830000,
+      "text": "antes"
+    },
+    {
+      "offset": 17717080,
+      "duration": 943330,
+      "text": "de"
+    },
+    {
+      "offset": 18778330,
+      "duration": 5188750,
+      "text": "sete"
+    },
+    {
+      "offset": 26415000,
+      "duration": 1061250,
+      "text": "O"
+    },
+    {
+      "offset": 27594160,
+      "duration": 2004580,
+      "text": "par"
+    },
+    {
+      "offset": 29717080,
+      "duration": 2594160,
+      "text": "fica"
+    },
+    {
+      "offset": 32429160,
+      "duration": 2947910,
+      "text": "três"
+    },
+    {
+      "offset": 35495410,
+      "duration": 2122500,
+      "text": "B"
+    },
+    {
+      "offset": 38207500,
+      "duration": 3302080,
+      "text": "sete"
+    },
+    {
+      "offset": 41627500,
+      "duration": 235829,
+      "text": "A."
+    },
+    {
+      "offset": 41981250,
+      "duration": 3655830,
+      "text": "Primeira"
+    },
+    {
+      "offset": 45754580,
+      "duration": 6721660,
+      "text": "comparação"
+    }
+  ]
+}

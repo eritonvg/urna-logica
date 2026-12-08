@@ -1,0 +1,107 @@
+{
+  "chave": "1cbe8706bec2a2ffd2fe500ddd27c79d24b517209c4f596dce94501fee376852",
+  "voz": "pt-BR-FranciscaNeural",
+  "ritmo": "+6%",
+  "palavras": [
+    {
+      "offset": 971660,
+      "duration": 2476250,
+      "text": "Ana"
+    },
+    {
+      "offset": 3565830,
+      "duration": 3891660,
+      "text": "divide"
+    },
+    {
+      "offset": 7575410,
+      "duration": 707500,
+      "text": "em"
+    },
+    {
+      "offset": 8400830,
+      "duration": 2830000,
+      "text": "dois"
+    },
+    {
+      "offset": 11349160,
+      "duration": 4245410,
+      "text": "pares"
+    },
+    {
+      "offset": 17599160,
+      "duration": 3420000,
+      "text": "sete"
+    },
+    {
+      "offset": 21136660,
+      "duration": 353750,
+      "text": "e"
+    },
+    {
+      "offset": 21608330,
+      "duration": 3655830,
+      "text": "três"
+    },
+    {
+      "offset": 27858330,
+      "duration": 3420000,
+      "text": "nove"
+    },
+    {
+      "offset": 31514160,
+      "duration": 589580,
+      "text": "e"
+    },
+    {
+      "offset": 32221660,
+      "duration": 1886660,
+      "text": "um"
+    },
+    {
+      "offset": 36556660,
+      "duration": 5070830,
+      "text": "Dividir"
+    },
+    {
+      "offset": 41745410,
+      "duration": 2004580,
+      "text": "não"
+    },
+    {
+      "offset": 43867910,
+      "duration": 3420000,
+      "text": "compara"
+    },
+    {
+      "offset": 47405830,
+      "duration": 5778330,
+      "text": "valores"
+    },
+    {
+      "offset": 55660410,
+      "duration": 825410,
+      "text": "O"
+    },
+    {
+      "offset": 56603750,
+      "duration": 4717080,
+      "text": "contador"
+    },
+    {
+      "offset": 61438750,
+      "duration": 2240410,
+      "text": "está"
+    },
+    {
+      "offset": 63797080,
+      "duration": 1061250,
+      "text": "em"
+    },
+    {
+      "offset": 64976250,
+      "duration": 3773750,
+      "text": "zero"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+PERCURSO: 36 casas laterais + 4 cantos = 40 posições.
+DUPLEX: 77 cartas; 9 pares; 4 espaços vazios; versos espelhados, mesma linha, IDs conferidos (0,15 pt em X).
+FRENTES: 9 páginas iguais às frentes duplex.
+MANUAL: 18 páginas; exemplo de duelo nas páginas 8–9.
+PDFS: 10 arquivos, todos abaixo de 40 MB; texto a 5 mm das bordas; fontes DejaVu embutidas.

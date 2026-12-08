@@ -1,0 +1,101 @@
+[
+  {
+    "fonte": "avl.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 132697,
+    "sha256_original": "7ee223dfbcfea504a60a004989d792ff81ec42c26b3569f450a4bec1697666e6"
+  },
+  {
+    "fonte": "avl_lendario.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 394649,
+    "sha256_original": "0c1cedeea733b4164a7ffa77e7489509c070724a0a0344989ff962739eb18b9c"
+  },
+  {
+    "fonte": "bubble.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 93201,
+    "sha256_original": "baf6fef2086cbf3f36de8bd6918c416dae2863b614bf0b1c358a79b613fc9bdb"
+  },
+  {
+    "fonte": "bubble_lendario.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 305660,
+    "sha256_original": "b8e3cadfc515b0f728609744251cd9821aa80455a108b711d2b55c2afbbcd8f5"
+  },
+  {
+    "fonte": "cidade.png",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "bytes": 745821,
+    "sha256_original": "7436def94282d645a20dfd4785ba28c97b4ec1f8992ed9f5e1e87785980ba730"
+  },
+  {
+    "fonte": "merge.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 177376,
+    "sha256_original": "3f880ec04925d12465698f25488f6bd3d6938047776c8069fc29e60107d63c47"
+  },
+  {
+    "fonte": "merge_lendario.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 411984,
+    "sha256_original": "3e10c3145f0f907957531b81a1513b999c7998c0a47b2a4a6697bf67dc27999f"
+  },
+  {
+    "fonte": "quick.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 148335,
+    "sha256_original": "635ca4d5d6e69cd64ed95099b8a21dadef6ab1588f7f09730be7d44a80a69367"
+  },
+  {
+    "fonte": "quick_lendario.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 312986,
+    "sha256_original": "7c64649d42f2ffac20a37c84a5ec6435f3e6fbd675ce46d862eb0593b14f55e7"
+  },
+  {
+    "fonte": "triagem.png",
+    "pixels": [
+      750,
+      750
+    ],
+    "bytes": 88505,
+    "sha256_original": "58c8dae00cbb937ef296a277e21193b0474b98951ea229cc16811d1dee17c2ee"
+  },
+  {
+    "fonte": "verso.png",
+    "pixels": [
+      700,
+      1050
+    ],
+    "bytes": 334093,
+    "sha256_original": "30acd6faf56dea73034e681d3bd54fa51610b136ef4a0be7ecdd97d471ecadf4"
+  }
+]

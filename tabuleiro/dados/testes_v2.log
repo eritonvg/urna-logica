@@ -1,0 +1,11 @@
+test_bubble_sem_parada_e_estabilidade (__main__.EdicaoDois) ... ok
+test_casos_conhecidos (__main__.EdicaoDois) ... ok
+test_exemplo_duelo (__main__.EdicaoDois) ... ok
+test_inventario_e_equilibrio (__main__.EdicaoDois) ... ok
+test_tabela_e_confrontos (__main__.EdicaoDois) ... ok
+test_validacao_original (__main__.EdicaoDois) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK

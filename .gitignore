@@ -10,3 +10,10 @@
 !/resultados/.gitkeep
 /verificacao_*.txt
 /dados/*temporario.txt
+__pycache__/
+*.py[cod]
+*.zip
+/docs/preview_*/
+/tabuleiro/preview/
+/tabuleiro/build/cartas
+/tabuleiro/video/build/traco_avl
